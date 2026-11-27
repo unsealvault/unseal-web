@@ -27,7 +27,7 @@ const principles: Principle[] = [
   {
     icon: EyeOff,
     tag: 'PRIVACY BY MATHEMATICS',
-    title: 'Zero-Knowledge Cryptography',
+    title: 'Client-Side AES-256 Encryption',
     description:
       'We do not ask for your trust; we provide cryptographic proof. Every message is sealed directly inside your web browser with client-side AES-GCM-256 before leaving your machine. We store only ciphertext—no engineer, database admin, or AI scraper can decipher your words.',
   },
@@ -36,7 +36,7 @@ const principles: Principle[] = [
     tag: 'THE TIME-LOCK PROTOCOL',
     title: 'Uncompromising Temporal Locks',
     description:
-      'In a hyper-connected world addicted to instant notifications, true value lies in patient waiting[cite: 1, 4]. Once a capsule timer is set, the protocol respects the designated passage of time[cite: 3]. There are no early-access overrides, shortcuts, or premium acceleration fees.',
+      'In a hyper-connected world addicted to instant notifications, true value lies in patient waiting. Once a capsule timer is set, the protocol respects the designated passage of time. There are no early-access overrides, shortcuts, or premium acceleration fees.',
   },
   {
     icon: Flame,
@@ -50,7 +50,7 @@ const principles: Principle[] = [
     tag: 'RADICAL INTENTIONALITY',
     title: 'A Sanctum for Deliberate Thought',
     description:
-      'Modern internet platforms are designed for the next 24 hours of ephemeral feeds[cite: 2]. Unseal is designed for who you will become three, five, or ten years down the road—a safe harbor for confessions, forgotten promises, and unedited truths.',
+      'Modern internet platforms are designed for the next 24 hours of ephemeral feeds. Unseal is designed for who you will become three, five, or ten years down the road—a safe harbor for confessions, forgotten promises, and unedited truths.',
   },
 ];
 
@@ -101,7 +101,7 @@ export default function AboutPage() {
               </h2>
               <div className="font-serif text-sm sm:text-base text-muted-foreground font-light space-y-4 leading-relaxed">
                 <p>
-                  Every major cloud service today operates on surveillance incentives: your photos are parsed for training machine learning models, your drafts are scanned for advertising affinity, and your private notes sit unencrypted in corporate data warehouses[cite: 2].
+                  Every major cloud service today operates on surveillance incentives: your photos are parsed for training machine learning models, your drafts are scanned for advertising affinity, and your private notes sit unencrypted in corporate data warehouses.
                 </p>
                 <p>
                   Unseal was created under a radically different premise: <strong className="text-foreground font-medium">zero-knowledge architecture</strong>. We engineered our platform so that even if subpoenaed by authorities, breached by adversaries, or managed by rogue operators, your letters remain mathematically inaccessible until their unlock day arrives.
@@ -227,7 +227,7 @@ export default function AboutPage() {
               Speak to Who You Will Become.
             </h3>
             <p className="font-serif text-sm text-muted-foreground font-light max-w-md mx-auto leading-relaxed">
-              Seal your first capsule today. The words will remain untouched until the hour of their unsealing arrives[cite: 2, 4].
+              Seal your first capsule today. The words will remain untouched until the hour of their unsealing arrives.
             </p>
           </div>
 

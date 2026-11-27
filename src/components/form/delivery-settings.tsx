@@ -79,8 +79,18 @@ export function DeliverySettings({
                 className="cursor-pointer py-2.5"
               >
                 <span className="font-medium">1 Year</span>
-                <span className="text-rose-400/80 ml-2 font-mono text-[10px]">
+                <span className="text-white/40 ml-2 font-mono text-[10px]">
                   — Next Year's Self
+                </span>
+              </SelectItem>
+
+              <SelectItem
+                value="2_year"
+                className="cursor-pointer py-2.5"
+              >
+                <span className="font-medium">2 Year</span>
+                <span className="text-white/40 ml-2 font-mono text-[10px]">
+                  — Two Year Capsule
                 </span>
               </SelectItem>
 
@@ -89,7 +99,7 @@ export function DeliverySettings({
                 className="cursor-pointer py-2.5"
               >
                 <span className="font-medium">3 Years</span>
-                <span className="text-white/40 ml-2 font-mono text-[10px]">
+                <span className="text-rose-400/80 ml-2 font-mono text-[10px]">
                   — Career & Growth
                 </span>
               </SelectItem>
@@ -99,7 +109,7 @@ export function DeliverySettings({
                 className="cursor-pointer py-2.5"
               >
                 <span className="font-medium">5 Years</span>
-                <span className="text-white/40 ml-2 font-mono text-[10px]">
+                <span className="text-rose-400/80 ml-2 font-mono text-[10px]">
                   — Long-term Capsule
                 </span>
               </SelectItem>

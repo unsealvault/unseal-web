@@ -16,6 +16,7 @@ interface IUserProviderValues {
   isLoading: boolean;
   setUser: (user: IUser | null) => void;
   refetchUser: () => void;
+  hasActiveSeal?: boolean;
 }
 
 const UserContext = createContext<IUserProviderValues | undefined>(undefined);
@@ -26,7 +27,7 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
   // get user from graphql hook
   const { user: currentUser, isLoading, refetchMe } = useGetCurrentUser();
 
-  console.log("user from user.provider", user)
+  // console.log("user from user.provider", user)
 
   useEffect(() => {
     // 1. isLoading end & user data exists (logged in)

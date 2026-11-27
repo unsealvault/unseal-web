@@ -28,6 +28,26 @@ export const SEAL_LETTER_MUTATION = gql`
   }
 `;
 
+export const GET_PUBLIC_LETTERS_QUERY = gql`
+  query GetPublicLetters {
+    publicLetters {
+      _id
+    recipientEmail
+    encryptedContent
+    status
+    deliverAt
+    audience
+    visibility
+    authorName
+    status
+    images
+    audio
+    videos
+    files
+    createdAt 
+    }
+  }
+`;
 
 export const GET_MY_LETTERS_QUERY = gql`
   query GetMyVaultLetters {

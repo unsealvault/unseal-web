@@ -31,19 +31,21 @@ export interface LoginVariables {
   };
 }
 
+// signUp / verifyEmail / resendVerificationEmail — তিনটাই শুধু message ফেরত দেয়
+export interface AuthMessage {
+  statusCode: number;
+  success: boolean;
+  message: string;
+}
+
 export interface RegisterResponse {
-  signUp: {
-    statusCode: number;
-    success: boolean;
-    message: string;
-    accessToken: string;
-    refreshToken: string;
-    user: {
-      _id: string;
-      email: string;
-      name?: string;
-      role: string;
-      status: string;
-    };
-  };
+  signUp: AuthMessage;
+}
+
+export interface VerifyEmailResponse {
+  verifyEmail: AuthMessage;
+}
+
+export interface ResendVerificationResponse {
+  resendVerificationEmail: AuthMessage;
 }

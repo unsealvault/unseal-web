@@ -56,7 +56,7 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
       setIsDecrypting(true);
       try {
         const keyToUse =
-          letter.visibility === 'public_anonymous'
+          letter.visibility === 'public'
             ? PUBLIC_VAULT_KEY
             : letter.recipientEmail.trim();
 

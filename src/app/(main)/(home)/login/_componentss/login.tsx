@@ -8,7 +8,7 @@ import { useUser } from '@/providers/user.provider';
 import { FieldValues, SubmitHandler } from "react-hook-form";
 import ReusableForm from '@/components/reuse/ReusableForm';
 import { FormInput } from '@/components/reuse/form-input';
-import { useLogin } from '@/hooks/use-auth';
+import { useLogin, useResendVerification } from '@/hooks/use-auth';
 
 type LoginPageProps = {
     redirect?: string;
@@ -21,11 +21,17 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
     const [isMagicLink, setIsMagicLink] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+
     const { login, isLoading } = useLogin();
+    const { resend, isLoading: isResending } = useResendVerification();
     const { refetchUser } = useUser();
 
 
     const onSubmit: SubmitHandler<FieldValues> = async (data) => {
+        setError(null);
+        setUnverifiedEmail(null);
+
         try {
             const res = await login(data.email, data.password);
 
@@ -36,8 +42,21 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                 router.push(target);
                 router.refresh();
             }
-        } catch (err) {
+        } catch (err: any) {
+            // ইমেইল verify করা না থাকলে resend অপশন দেখাও
+            if (err?.code === 'EMAIL_NOT_VERIFIED') {
+                setUnverifiedEmail(String(data.email).trim().toLowerCase());
+            }
             console.error("Login Error:", err);
+        }
+    };
+
+    const handleResend = async () => {
+        if (!unverifiedEmail) return;
+        try {
+            await resend(unverifiedEmail);
+        } catch {
+            /* toast hook-এই দেখানো হয়েছে */
         }
     };
 
@@ -66,6 +85,21 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                     {error && (
                         <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-rose-300 text-xs text-center font-mono">
                             {error}
+                        </div>
+                    )}
+
+                    {/* Email not verified notice */}
+                    {unverifiedEmail && (
+                        <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300 text-xs text-center space-y-2">
+                            <p>Your email address isn&apos;t verified yet. Please check your inbox for the verification link.</p>
+                            <button
+                                type="button"
+                                onClick={handleResend}
+                                disabled={isResending}
+                                className="font-medium underline underline-offset-2 disabled:opacity-60 cursor-pointer"
+                            >
+                                {isResending ? 'Sending...' : 'Resend verification email'}
+                            </button>
                         </div>
                     )}
 

@@ -28,27 +28,6 @@ import { useUser } from '@/providers/user.provider';
 import { useSealLetter } from '@/hooks/use-letter';
 
 /* =========================================================
-   Lemon Squeezy Types
-========================================================= */
-
-declare global {
-  interface Window {
-    LemonSqueezy?: {
-      Url: {
-        Open: (url: string) => void;
-        Close: () => void;
-      };
-      Setup: (options?: {
-        eventHandler?: (event: {
-          event: string;
-          data?: any;
-        }) => void;
-      }) => void;
-    };
-  }
-}
-
-/* =========================================================
    Component
 ========================================================= */
 
@@ -61,25 +40,19 @@ export function CapsuleForm() {
   ========================================================= */
 
   const [audience, setAudience] = useState<'self' | 'someone_else'>('self');
-  const [visibility, setVisibility] = useState<'private' | 'public_anonymous'>('private');
+  const [visibility, setVisibility] = useState<'private' | 'public'>('private');
   const [authorName, setAuthorName] = useState('');
   const [content, setContent] = useState('');
   const [email, setEmail] = useState('');
   const [duration, setDuration] = useState('1_year');
   const [customDate, setCustomDate] = useState('');
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-
-  // Payment state
-  const [isPaid, setIsPaid] = useState(false);
   const [isSealing, setIsSealing] = useState(false);
   const [isSealed, setIsSealed] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { sealLetter } = useSealLetter();
 
-  /* =========================================================
-     REF: লেটেস্ট স্টেট ধরে রাখার জন্য (Lemon Squeezy ফিক্স)
-  ========================================================= */
 
   const formDataRef = useRef({
     email,
@@ -126,97 +99,6 @@ export function CapsuleForm() {
       setEmail(user.email);
     }
   }, [audience, user?.email, email]);
-
-  /* =========================================================
-     LEMON SQUEEZY CHECKOUT URL
-  ========================================================= */
-
-  const checkoutUrl =
-    'https://unseal.lemonsqueezy.com/checkout/buy/18fdd167-2832-4644-bfa4-84e386db32fe?embed=1';
-
-  /* =========================================================
-     CHECK LEMON SQUEEZY SCRIPT
-  ========================================================= */
-
-  useEffect(() => {
-    const checkLemonSqueezy = () => {
-      if (window.LemonSqueezy) {
-        console.log('🍋 Lemon Squeezy loaded');
-        return true;
-      }
-
-      console.warn('⏳ Lemon Squeezy is not loaded yet');
-      return false;
-    };
-
-    checkLemonSqueezy();
-  }, []);
-
-  /* =========================================================
-     LEMON SQUEEZY EVENT HANDLER
-  ========================================================= */
-
-  useEffect(() => {
-    if (!window.LemonSqueezy) {
-      console.warn(
-        '🍋 Lemon Squeezy is not available when event handler was initialized.',
-      );
-      return;
-    }
-
-    console.log('🍋 Setting up Lemon Squeezy event handler');
-
-    window.LemonSqueezy.Setup({
-      eventHandler: async (event) => {
-        console.log('🍋 Lemon Squeezy Event:', event);
-
-        /* -----------------------------------------------
-           PAYMENT SUCCESS
-        ------------------------------------------------ */
-
-        if (event.event === 'Checkout.Success') {
-          console.log('✅ Lemon Squeezy payment successful');
-          console.log('Payment data:', event.data);
-
-          setIsPaid(true);
-
-          // লেটেস্ট স্টেট সহ সিলিং এক্সিকিউট করা হবে
-          await executeSealingProcess();
-
-          if (window.LemonSqueezy?.Url?.Close) {
-            window.LemonSqueezy.Url.Close();
-          }
-        }
-
-        /* -----------------------------------------------
-           CHECKOUT CLOSED
-        ------------------------------------------------ */
-
-        if (event.event === 'Checkout.Closed') {
-          console.log('ℹ️ Lemon Squeezy checkout closed');
-        }
-
-        /* -----------------------------------------------
-           CHECKOUT ERROR
-        ------------------------------------------------ */
-
-        if (event.event === 'Checkout.Error') {
-          console.error(
-            '❌ Lemon Squeezy checkout error:',
-            event.data,
-          );
-
-          setErrorMessage(
-            'Payment could not be completed. Please try again.',
-          );
-        }
-      },
-    });
-
-    return () => {
-      console.log('🍋 Lemon Squeezy event handler cleanup');
-    };
-  }, []);
 
   /* =========================================================
      LOGIC: CHECK IF DELIVERY DATE IS MORE THAN 2 YEARS
@@ -381,7 +263,7 @@ export function CapsuleForm() {
       console.log('🔐 Encrypting letter...');
 
       const encryptionKey =
-        currentVisibility === 'public_anonymous'
+        currentVisibility === 'public'
           ? PUBLIC_VAULT_KEY
           : finalEmail;
 
@@ -418,7 +300,7 @@ export function CapsuleForm() {
       ------------------------------------------------ */
 
       console.log('🚀 SEAL LETTER PAYLOAD:', {
-        userId: currentUserData?._id,
+        userId: currentUser,
         recipientEmail: finalEmail,
         encryptedContentLength: encryptedBase64?.length,
         deliverAt,
@@ -432,7 +314,7 @@ export function CapsuleForm() {
       });
 
       const saveSealLetter = await sealLetter({
-        userId: currentUserData?._id,
+        userId: currentUser,
         recipientEmail: finalEmail,
         encryptedContent: encryptedBase64,
         deliverAt,
@@ -445,6 +327,7 @@ export function CapsuleForm() {
         files,
       });
 
+      console.log("saveSealLetter", saveSealLetter);
       if (!saveSealLetter) {
         throw new Error('Failed to seal letter on the server.');
       }
@@ -488,8 +371,6 @@ export function CapsuleForm() {
 
     console.log('isFormValid:', isFormValid);
     console.log('requiresPayment:', requiresPayment);
-    console.log('isPaid:', isPaid);
-    console.log('LemonSqueezy:', window.LemonSqueezy);
 
     if (!isFormValid || isSealing) {
       console.warn(
@@ -498,42 +379,11 @@ export function CapsuleForm() {
       return;
     }
 
-    /* =====================================================
-       PAYMENT REQUIRED
-    ===================================================== */
 
-    if (requiresPayment && !isPaid) {
-      console.log('💳 Payment required before sealing.');
-
-      if (
-        typeof window === 'undefined' ||
-        !window.LemonSqueezy?.Url?.Open
-      ) {
-        console.error('❌ Lemon Squeezy is not loaded.');
-
-        setErrorMessage(
-          'Payment checkout is still loading. Please wait a moment and try again.',
-        );
-        return;
-      }
-
-      console.log('🟢 Opening Lemon Squeezy checkout...');
-      console.log('Checkout URL:', checkoutUrl);
-
-      try {
-        window.LemonSqueezy.Url.Open(checkoutUrl);
-        console.log('✅ Lemon Squeezy checkout open command executed.');
-      } catch (error) {
-        console.error(
-          '❌ Failed to open Lemon Squeezy checkout:',
-          error,
-        );
-
-        setErrorMessage(
-          'Unable to open payment checkout. Please try again.',
-        );
-      }
-
+    if (requiresPayment) {
+      setErrorMessage(
+        'Long-term vault capsules (2+ years) are temporarily unavailable. Please choose a delivery date within 2 years.',
+      );
       return;
     }
 
@@ -557,8 +407,6 @@ export function CapsuleForm() {
     setCustomDate('');
     setAttachedFiles([]);
     setErrorMessage(null);
-    setIsPaid(false);
-
     setAudience('self');
     setVisibility('private');
     setDuration('1_year');
@@ -624,12 +472,10 @@ export function CapsuleForm() {
             customDate={customDate}
             onDurationChange={(val) => {
               setDuration(val);
-              setIsPaid(false);
             }}
             onEmailChange={setEmail}
             onCustomDateChange={(val) => {
               setCustomDate(val);
-              setIsPaid(false);
             }}
           />
 
@@ -656,10 +502,9 @@ export function CapsuleForm() {
                 <div className="text-xs font-semibold text-amber-200 font-mono tracking-wide">
                   Extended Vault Storage (2+ Years Milestone)
                 </div>
-
                 <p className="text-xs sm:text-[13px] text-amber-300/80 leading-relaxed">
-                  Long-term automated scheduling requires a one-time maintenance
-                  pass ($2.99), charged during sealing.
+                  Long-term vault capsules (2+ years) are temporarily
+                  unavailable. Please choose a delivery date within 2 years.
                 </p>
               </div>
             </div>

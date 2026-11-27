@@ -174,7 +174,7 @@ const UnsealHero = () => {
             </div>
 
             {/* Social Proof & Trust Counter (খালি জায়গা ব্যালান্স করার জন্য) */}
-            <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-zinc-400">
+            {/* <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-zinc-400">
               <div className="flex -space-x-1.5 overflow-hidden">
                 <div className="inline-block size-5 rounded-full ring-1 ring-zinc-800 bg-red-900/60" />
                 <div className="inline-block size-5 rounded-full ring-1 ring-zinc-800 bg-rose-800/60" />
@@ -183,7 +183,7 @@ const UnsealHero = () => {
               <span className="text-zinc-400/80">
                 <strong className="text-zinc-200 font-semibold">1,400+</strong> letters sealed in time
               </span>
-            </div>
+            </div> */}
 
           </div>
 

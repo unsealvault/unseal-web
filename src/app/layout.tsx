@@ -2,8 +2,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css"; 
-import { Providers } from "@/providers";
-import Script from "next/script";
+import { Providers } from "@/providers"; 
 import { ReactNode } from "react";
 
 // Inter Sans Font
@@ -21,8 +20,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://unsealme.com"),
   title: "Unseal — Letter to the Future",
-  description: "Write encrypted letters to your future self.",
+  description: "UnSeal is a web application that allows you to write letters to your future self and schedule them for delivery at a later date. It uses encryption to ensure that your letters remain private until the specified delivery time.",
 };
 
 export default function RootLayout({
@@ -32,15 +32,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${mono.variable} font-sans antialiased`}>
-        
+      <body className={`${inter.variable} ${mono.variable} font-sans antialiased`}> 
         <Providers>
           {children}
-        </Providers>
-          <Script
-          src="/lemon.js"
-          strategy="beforeInteractive"
-        />
+        </Providers> 
       </body>
     </html>
   );

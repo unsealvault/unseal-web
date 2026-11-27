@@ -4,10 +4,10 @@ import { Globe, Lock, UserCircle2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 interface PrivacySettingProps {
-  visibility: 'private' | 'public_anonymous';
+  visibility: 'private' | 'public';
   authorName: string;
   onVisibilityChange: (
-    value: 'private' | 'public_anonymous'
+    value: 'private' | 'public'
   ) => void;
   onAuthorNameChange: (value: string) => void;
 }
@@ -46,16 +46,16 @@ export function PrivacySetting({
 
         <button
           type="button"
-          onClick={() => onVisibilityChange('public_anonymous')}
+          onClick={() => onVisibilityChange('public')}
           className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-            visibility === 'public_anonymous'
+            visibility === 'public'
               ? 'border-red-600 bg-red-950/30 text-white font-semibold'
               : 'border-white/10 bg-white/5 text-white/60 hover:text-white'
           }`}
         >
           <Globe
             className={`w-3.5 h-3.5 ${
-              visibility === 'public_anonymous'
+              visibility === 'public'
                 ? 'text-red-500'
                 : 'text-white/50'
             }`}
@@ -64,7 +64,7 @@ export function PrivacySetting({
         </button>
       </div>
 
-      {visibility === 'public_anonymous' && (
+      {visibility === 'public' && (
         <div className="pt-1.5 space-y-1.5 animate-in fade-in duration-200">
           <div className="relative">
             <Input

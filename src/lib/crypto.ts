@@ -45,8 +45,6 @@ export async function encryptLetterContent(
   return btoa(String.fromCharCode(...combined));
 }
 
-// src/lib/crypto.ts
-
 // বিদ্যমান encryptLetterContent এর নিচে এটি যোগ করুন:
 export async function decryptLetterContent(
   encryptedBase64: string,
@@ -96,7 +94,7 @@ export async function decryptPublicLetter(encryptedBase64: string): Promise<stri
   try {
     return await decryptLetterContent(encryptedBase64, PUBLIC_VAULT_KEY);
   } catch {
-    // যদি কোনো চিঠি সরাসরি প্লেইনটেক্সট বা পুরনো ফরম্যাটে থাকে
+    // If decryption fails, return the original encrypted string
     return encryptedBase64;
   }
 }

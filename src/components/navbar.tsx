@@ -109,14 +109,14 @@ export function Navbar() {
                   Log In
                 </Link>
 
-                <Button type="button" onClick={() => router.push('/register')} className="group relative hidden h-9 overflow-hidden rounded-full bg-linear-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] px-4 text-[11px] font-semibold tracking-wider text-white shadow-[0_0_20px_rgba(220,38,38,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(239,68,68,0.75)] active:scale-[0.98] sm:inline-flex sm:h-10 sm:px-5 sm:text-[12px] lg:h-11 lg:px-5 lg:text-[13px]">
+                <Link href="/register" className="group cursor-pointer relative hidden h-9 overflow-hidden rounded-full bg-linear-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] px-4 text-[11px] font-semibold tracking-wider text-white shadow-[0_0_20px_rgba(220,38,38,0.45)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(239,68,68,0.75)] active:scale-[0.98] sm:inline-flex sm:h-10 sm:px-5 sm:text-[12px] lg:h-11 lg:px-5 lg:text-[13px]">
                   <span className="pointer-events-none absolute inset-y-0 -left-25 w-24 bg-linear-to-r from-transparent via-white/30 to-transparent animate-shimmer-infinite" />
                   <span className="relative z-10 flex items-center gap-1.5">
                     <span className="hidden sm:inline">Track Your Seals</span>
                     <span className="sm:hidden">Get Started</span>
                     <ChevronRight className="size-4.25 text-white/90 transition-transform duration-300 group-hover:translate-x-1 sm:size-5" />
                   </span>
-                </Button>
+                </Link>
               </>
             )}
 

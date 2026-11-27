@@ -2,8 +2,17 @@
 
 import envconfig from "@/config/envConfig";
 
-
 const GRAPHQL_ENDPOINT = envconfig.graphqlApi as string;
+
+// backend-এর error code (যেমন EMAIL_NOT_VERIFIED) ফ্রন্টএন্ডে পৌঁছে দেওয়ার জন্য
+export class GraphQLRequestError extends Error {
+  code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = "GraphQLRequestError";
+    this.code = code;
+  }
+}
 
 export const graphqlRequest = async (query: string, variables: Record<string, any> = {}) => {
   const res = await fetch(GRAPHQL_ENDPOINT, {
@@ -21,7 +30,11 @@ export const graphqlRequest = async (query: string, variables: Record<string, an
   const result = await res.json();
 
   if (result.errors) {
-    throw new Error(result.errors[0].message || "GraphQL Error");
+    const first = result.errors[0];
+    throw new GraphQLRequestError(
+      first?.message || "GraphQL Error",
+      first?.extensions?.code,
+    );
   }
 
   return result.data;

@@ -2,6 +2,7 @@
 
 import React, { useState, forwardRef } from 'react';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useFormContext } from 'react-hook-form';
@@ -47,15 +48,15 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
       <div className={cn('w-full space-y-1.5', containerClassName)}>
         {/* Label */}
         {label && (
-          <label
+          <Label
             htmlFor={inputId}
-            className="block text-[11px] font-mono uppercase tracking-wider text-muted-foreground"
+            className="block text-[11px] font-mono font-normal uppercase tracking-wider text-muted-foreground"
           >
             {label}
             {required && (
               <span className="text-[#991b1b] dark:text-rose-400 ml-1">*</span>
             )}
-          </label>
+          </Label>
         )}
 
         {/* Input Field Container */}
@@ -65,12 +66,13 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             type={isPassword ? (showPassword ? 'text' : 'password') : type}
             required={required}
             className={cn(
-              'h-11 w-full rounded-lg bg-background border border-border text-sm placeholder:text-muted-foreground/50 transition-colors',
+              'w-full rounded-lg bg-background border border-border text-sm placeholder:text-muted-foreground/50 transition-colors',
               'focus-visible:ring-1 focus-visible:ring-[#991b1b] focus-visible:border-[#991b1b]',
               (icon || isPassword) && 'pr-10',
               displayError && 'border-red-500/50 focus-visible:ring-red-500',
               className
             )}
+            style={{ height: '44px' }}
             {...registerProps}
             {...props}
             ref={(e) => {

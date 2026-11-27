@@ -3,6 +3,7 @@
 import {
   GET_MY_LETTER_BY_ID,
   GET_MY_LETTERS_QUERY,
+  GET_PUBLIC_LETTERS_QUERY,
   GetMyLetterByIdResponse,
   GetMyLetterByIdVariables,
   SEAL_LETTER_MUTATION,
@@ -37,6 +38,23 @@ export const useSealLetter = () => {
 
   return { sealLetter, isLoading };
 };
+
+export const usePublicLetters = () => {
+  const { data, loading, error, refetch } = useQuery<{ publicLetters: UserLetter[] }>(
+    GET_PUBLIC_LETTERS_QUERY,
+    {
+      fetchPolicy: "cache-and-network",
+    },
+  );
+
+
+  return {
+    letters: data?.publicLetters ?? [],
+    isLoading: loading,
+    error: error?.message || null,
+    refetch,
+  };
+}
 
 interface MyLettersData {
   myLetters: UserLetter[];

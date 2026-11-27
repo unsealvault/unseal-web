@@ -64,7 +64,7 @@ export default function CapsuleDetailPage({
 
       try {
         const keyToUse =
-          singleLetterById.visibility === 'public_anonymous'
+          singleLetterById.visibility === 'public'
             ? PUBLIC_VAULT_KEY
             : singleLetterById.recipientEmail.trim();
 

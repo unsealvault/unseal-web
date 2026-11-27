@@ -7,6 +7,7 @@ export interface IUser {
   status: string;
   createdAt: string;
   updatedAt: string;
+  hasActiveSeal?: boolean;
 }
 
 export interface SealLetterData {

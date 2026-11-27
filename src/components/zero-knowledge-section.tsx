@@ -1,6 +1,7 @@
 // components/zero-knowledge-section.tsx
 
 import { ArrowRight, Lock } from 'lucide-react';
+import Link from 'next/link';
 
 const ZeroKnowledgeSection = () => {
   return (
@@ -16,20 +17,20 @@ const ZeroKnowledgeSection = () => {
           </p>
 
           <h2 className="text-3xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-4xl lg:text-[44px] dark:text-[#fbf8f3]">
-            Zero-Knowledge
+            Client-Side AES-256
             <br className="hidden sm:inline" />
             Encryption
           </h2>
 
           <p className="mx-auto max-w-md text-xs font-light leading-relaxed text-muted-foreground sm:text-sm lg:mx-0 dark:text-white/55">
-            Your message is encrypted in your browser using AES-GCM-256 before it ever reaches our servers. We can&apos;t read it. No one can.
+            Your letter text is encrypted in your browser using AES-256 before being saved, so your message is stored in encrypted form until its scheduled unseal date. Attached media and file links are stored separately as links and are not encrypted.
           </p>
 
           <div className="flex justify-center pt-1 lg:justify-start">
-            <button type="button" className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 px-4 py-2 text-xs font-mono tracking-wider text-[#991b1b] transition-all duration-300 hover:border-transparent hover:bg-[#991b1b] hover:text-white hover:shadow-[0_0_15px_rgba(153,27,27,0.3)] sm:px-5 sm:py-2.5 dark:border-rose-500/30 dark:bg-red-950/25 dark:text-rose-400 dark:hover:bg-[#991b1b]">
+            <Link href="/terms" className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 px-4 py-2 text-xs font-mono tracking-wider text-[#991b1b] transition-all duration-300 hover:border-transparent hover:bg-[#991b1b] hover:text-white hover:shadow-[0_0_15px_rgba(153,27,27,0.3)] sm:px-5 sm:py-2.5 dark:border-rose-500/30 dark:bg-red-950/25 dark:text-rose-400 dark:hover:bg-[#991b1b]">
               <span>Learn More</span>
               <ArrowRight className="size-3 sm:size-3.5" />
-            </button>
+            </Link>
           </div>
         </div>
 

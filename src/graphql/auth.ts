@@ -1,26 +1,42 @@
 
 import { graphqlRequest } from "@/lib/gqlClient";
-import { RegisterResponse } from "@/types/auth";
+import {
+  RegisterResponse,
+  ResendVerificationResponse,
+  VerifyEmailResponse,
+} from "@/types/auth";
 import { gql } from "@apollo/client";
 
 export const SIGN_UP_MUTATION = `
-  mutation Register($input: SignUpInput!) {
-    signUp(input: $input) {
-      statusCode
-      success
-      message
-      accessToken
-      refreshToken
-      user {
-        _id
-        email
-        role
-        status
-      }
-    }
+mutation SignUp($input: SignUpInput!) {
+  signUp(input: $input) {
+    statusCode
+    success
+    message
   }
+}
 `;
 
+
+export const VERIFY_EMAIL_MUTATION = `
+mutation VerifyEmail($input: VerifyEmailInput!) {
+  verifyEmail(input: $input) {
+    statusCode
+    success
+    message
+  }
+}
+`;
+
+export const RESEND_VERIFICATION_MUTATION = `
+mutation ResendVerificationEmail($input: ResendVerificationInput!) {
+  resendVerificationEmail(input: $input) {
+    statusCode
+    success
+    message
+  }
+}
+`;
 
 export const LOGIN_MUTATION = `
 mutation login($loginInput: LoginInput!) {
@@ -74,5 +90,14 @@ export const loginUser = async (email: string, password: string) => {
   });
 };
 
+export const verifyEmail = async (token: string): Promise<VerifyEmailResponse> => {
+  return graphqlRequest(VERIFY_EMAIL_MUTATION, { input: { token } });
+};
 
-
+export const resendVerificationEmail = async (
+  email: string,
+): Promise<ResendVerificationResponse> => {
+  return graphqlRequest(RESEND_VERIFICATION_MUTATION, {
+    input: { email: email.trim().toLowerCase() },
+  });
+};
