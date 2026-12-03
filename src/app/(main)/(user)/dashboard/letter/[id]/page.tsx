@@ -1,9 +1,6 @@
 'use client';
-
 import { useState, useEffect, use } from 'react';
-
 import Link from 'next/link';
-
 import {
   ArrowLeft,
   Calendar,
@@ -21,16 +18,13 @@ import {
   X,
   Share2,
   Check,
+  Lock,
 } from 'lucide-react';
-
 import { Button } from '@/components/ui/button';
-
-import {
-  decryptLetterContent,
-  PUBLIC_VAULT_KEY,
-} from '@/lib/crypto';
-
+import { hasReadableContent, resolveLetterText } from '@/lib/crypto';
+import { getFileNameFromUrl } from '@/lib/media';
 import { useMyLetterById } from '@/hooks/use-letter';
+import {   CountdownBoxes, formatCountdown, useCountdown, useUnlockRefetch } from '@/components/countdown';
 
 export default function CapsuleDetailPage({
   params,
@@ -43,7 +37,16 @@ export default function CapsuleDetailPage({
     singleLetterById,
     isLoading,
     error,
+    refetchLetter,
   } = useMyLetterById(id) as any;
+
+  // লাইভ কাউন্টডাউন। হুকগুলো early-return-এর আগে রাখা হয়েছে (Rules of Hooks)।
+  const countdown = useCountdown(singleLetterById?.deliverAt);
+  const isLocked = !!singleLetterById && !countdown.isDone;
+  const letterHasContent = !!singleLetterById && hasReadableContent(singleLetterById);
+  // কাউন্টডাউন শেষ হয়েছে কিন্তু সার্ভার থেকে লেখা এখনো আসেনি (ঘড়ির সামান্য ফারাক) — আবার আনা হচ্ছে
+  const awaitingServer = !!singleLetterById && countdown.justUnlocked && !letterHasContent;
+  useUnlockRefetch(countdown.justUnlocked, letterHasContent, refetchLetter);
 
   const [decryptedText, setDecryptedText] = useState('');
   const [isDecrypting, setIsDecrypting] = useState(false);
@@ -55,7 +58,8 @@ export default function CapsuleDetailPage({
   // ============================================
 
   useEffect(() => {
-    if (!singleLetterById?.encryptedContent) return;
+    // আনসিলের আগে কিছুই ডিক্রিপ্ট/দেখানো হয় না
+    if (!singleLetterById || isLocked) return;
 
     let isMounted = true;
 
@@ -63,26 +67,10 @@ export default function CapsuleDetailPage({
       setIsDecrypting(true);
 
       try {
-        const keyToUse =
-          singleLetterById.visibility === 'public'
-            ? PUBLIC_VAULT_KEY
-            : singleLetterById.recipientEmail.trim();
-
-        const plain = await decryptLetterContent(
-          singleLetterById.encryptedContent,
-          keyToUse,
-        );
+        const plain = await resolveLetterText(singleLetterById);
 
         if (isMounted) {
           setDecryptedText(plain);
-        }
-      } catch (err) {
-        console.error('Decryption failed:', err);
-
-        if (isMounted) {
-          setDecryptedText(
-            singleLetterById.encryptedContent,
-          );
         }
       } finally {
         if (isMounted) {
@@ -96,7 +84,7 @@ export default function CapsuleDetailPage({
     return () => {
       isMounted = false;
     };
-  }, [singleLetterById]);
+  }, [singleLetterById, isLocked]);
 
   // ============================================
   // ESC TO CLOSE IMAGE
@@ -144,21 +132,8 @@ export default function CapsuleDetailPage({
   // FILE NAME
   // ============================================
 
-  const getFileName = (url: string) => {
-    try {
-      const pathname = new URL(url).pathname;
-
-      return (
-        decodeURIComponent(
-          pathname.substring(
-            pathname.lastIndexOf('/') + 1,
-          ),
-        ) || 'document.pdf'
-      );
-    } catch {
-      return 'document.pdf';
-    }
-  };
+  // ✅ ডুপ্লিকেট ফিক্স: লোকাল getFileName সরিয়ে শেয়ার্ড getFileNameFromUrl (src/lib/media.ts)
+  const getFileName = (url: string) => getFileNameFromUrl(url, 'document.pdf');
 
   // ============================================
   // LOADING
@@ -216,8 +191,6 @@ export default function CapsuleDetailPage({
 
   const now = Date.now();
 
-  const isLocked = targetTime > now;
-
   const totalDays = Math.max(
     1,
     Math.ceil(
@@ -248,10 +221,11 @@ export default function CapsuleDetailPage({
       )
     : 100;
 
-  const images = singleLetterById.images || [];
-  const videos = singleLetterById.videos || [];
-  const audios = singleLetterById.audio || [];
-  const files = singleLetterById.files || [];
+  // লকড অবস্থায় কোনো মিডিয়া দেখানো হয় না (সার্ভারও পাঠায় না)
+  const images: string[] = isLocked ? [] : singleLetterById.images || [];
+  const videos: string[] = isLocked ? [] : singleLetterById.videos || [];
+  const audios: string[] = isLocked ? [] : singleLetterById.audio || [];
+  const files: string[] = isLocked ? [] : singleLetterById.files || [];
 
   const totalMedia =
     images.length +
@@ -415,7 +389,7 @@ export default function CapsuleDetailPage({
 
                     <span className="truncate">
                       {isLocked
-                        ? `${remainingDays} Days Left`
+                        ? `${formatCountdown(countdown)} left`
                         : 'Unlocked'}
                     </span>
                   </span>
@@ -456,20 +430,50 @@ export default function CapsuleDetailPage({
             <div className="w-full space-y-2.5">
 
               <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-                <span className="flex min-w-0 items-center gap-1.5 font-mono text-[9px] text-emerald-500 sm:text-[10px]">
-                  <Sparkles className="size-3.5 shrink-0" />
+                <span
+                  className={`flex min-w-0 items-center gap-1.5 font-mono text-[9px] sm:text-[10px] ${
+                    isLocked ? 'text-amber-500' : 'text-emerald-500'
+                  }`}
+                >
+                  {isLocked ? (
+                    <Lock className="size-3.5 shrink-0" />
+                  ) : (
+                    <Sparkles className="size-3.5 shrink-0" />
+                  )}
 
                   <span className="truncate">
-                    Decrypted Letter Content
+                    {isLocked
+                      ? 'Sealed Letter Content'
+                      : 'Decrypted Letter Content'}
                   </span>
                 </span>
 
                 <span className="font-mono text-[8px] text-muted-foreground sm:text-[9px]">
-                  Zero-Knowledge
+                  AES-256-GCM
                 </span>
               </div>
 
-              {isDecrypting ? (
+              {isLocked ? (
+                <div className="w-full space-y-5 rounded-xl border border-border bg-muted/20 px-4 py-8 text-center sm:px-6 sm:py-10">
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10">
+                    <Lock className="size-5 text-amber-500" />
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="font-serif text-base text-foreground sm:text-lg">
+                      This letter is sealed
+                    </p>
+                    <p className="font-mono text-[10px] text-muted-foreground sm:text-xs">
+                      It will open on{' '}
+                      {new Date(singleLetterById.deliverAt).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="mx-auto max-w-md">
+                    <CountdownBoxes countdown={countdown} variant="page" />
+                  </div>
+                </div>
+              ) : isDecrypting || awaitingServer ? (
                 <div className="w-full animate-pulse space-y-2 rounded-xl border border-border bg-muted/20 p-4 sm:p-5">
                   <div className="h-3 w-full rounded bg-muted" />
 

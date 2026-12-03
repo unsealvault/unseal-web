@@ -7,7 +7,9 @@ export interface PublicLetter {
   authorName?: string | null;
   createdAt: string;
   deliverAt: string;
-  encryptedContent: string;
+  encryptedContent?: string | null;
+  content?: string | null;
+  encryptionMode?: string | null;
   recipientEmail?: string | null;
   status?: string;
   visibility?: string;
@@ -58,8 +60,9 @@ export const VAULT_STEPS = [
 ];
 
 /**
- * Public Vault-এর চিঠিগুলো সিল করার সময় PUBLIC_VAULT_KEY দিয়ে
- * AES-GCM-256 (PBKDF2) এনক্রিপ্ট করা হয়, তাই এখানে একই কী দিয়ে ডিক্রিপ্ট করা হচ্ছে।
+ * নতুন চিঠি: সার্ভার ডিক্রিপ্ট করে `content` পাঠায়।
+ * পুরনো চিঠি: সিল করার সময় PUBLIC_VAULT_KEY দিয়ে AES-GCM-256 (PBKDF2) এনক্রিপ্ট করা ছিল,
+ * তাই এখানে একই কী দিয়ে ডিক্রিপ্ট করা হচ্ছে।
  */
 export async function decryptCapsuleContent(
   encryptedContent: string
@@ -105,7 +108,12 @@ export async function mapLetterToVaultLetter(
   raw: PublicLetter,
   index = 0
 ): Promise<VaultLetter> {
-  const plainText = await decryptCapsuleContent(raw.encryptedContent);
+  const plainText =
+    raw.content != null
+      ? raw.content
+      : raw.encryptionMode === 'server'
+        ? ''
+        : await decryptCapsuleContent(raw.encryptedContent ?? '');
   const year = new Date(raw.createdAt).getFullYear() || 2026;
   const suffix = raw._id ? raw._id.slice(-4).toUpperCase() : String(index + 1).padStart(3, '0');
 

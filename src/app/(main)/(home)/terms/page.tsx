@@ -54,7 +54,7 @@ const TermsPage = () => {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Nov 20, 2026</span>
+              <span>Updated: Nov 30, 2026</span>
             </div>
           </div>
 
@@ -72,7 +72,7 @@ const TermsPage = () => {
               </a>
               ), operated by{' '}
               <span className="font-mono text-foreground">
-                Skillora iT Ltd., Chattagram, Bangladesh
+                Mohammed Morshed Alam, Chattogram, Bangladesh
               </span>
               . By using our time-capsule platform, you agree to these terms.
             </p>
@@ -101,52 +101,49 @@ const TermsPage = () => {
             <ul className="space-y-2.5 text-sm text-muted-foreground list-disc pl-5 leading-relaxed">
               <li>
                 <strong className="text-foreground">Standard Capsule ($0 / Free):</strong>{' '}
-                Schedule delivery up to 2 years ahead with standard file limits displayed on
-                the site.
+                Schedule delivery up to 2 years ahead with 1 image per letter (no audio, video, or
+                additional files).
               </li>
               <li>
                 <strong className="text-foreground">
-                  Vault Pass (3–5 Years) ($12 / One-time):
+                  Extended Capsule (3–10 Years) ($2.99–$9.99 per letter / One-time):
                 </strong>{' '}
-                Unlocks scheduling from 3 to 5 years ahead and expanded media limits (5 images,
-                3 audios, 2 videos, and 5 files), with no recurring subscription or annual charge.
-              </li>
-              <li>
-                <strong className="text-foreground">
-                  Long-Term Vault Pass (5–10 Years) ($24 / One-time):
-                </strong>{' '}
-                Unlocks scheduling from 5 to 10 years ahead and expanded media limits (5 images,
-                3 audios, 2 videos, and 5 files), including priority automated time-lock delivery
-                checks, with no recurring subscription or annual charge.
+                Each payment allows one letter to be scheduled from 3 to 10 years ahead, with full
+                media support (images, audio, video, and files). No account is required. The one-time
+                price starts at $2.99 for 3 years and increases by $1 for each additional year, up
+                to $9.99 for 10 years, with no recurring subscription or annual charge. Prices are in
+                USD, and applicable taxes are shown at checkout.
               </li>
             </ul>
           </section>
 
-          {/* 2. Zero-Knowledge Encryption */}
+          {/* 2. Encryption */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <Lock className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                2. Zero-Knowledge Encryption &amp; User Responsibility
+                2. Encryption &amp; User Responsibility
               </h2>
             </div>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
-              Private capsules are encrypted client-side in your browser using{' '}
-              <strong className="text-foreground font-medium">AES-GCM-256</strong> before reaching
-              our servers. Because of our zero-knowledge architecture,{' '}
+              The text of each capsule is encrypted on our servers with{' '}
+              <strong className="text-foreground font-medium">AES-256-GCM</strong>, using a separate
+              key for every letter, before it is stored. The keys that protect those letters are kept
+              separately from the database.{' '}
               <strong className="text-foreground font-medium">
-                we cannot read private encrypted messages and cannot recover lost keys, passphrases,
-                or access links
+                UnSeal holds the keys needed to decrypt letters
               </strong>
-              .
+              . The service decrypts a letter only to show it to you or its recipient after the
+              delivery date, or to publish a letter you marked public. Capsules sealed with our
+              earlier browser-side encryption keep that protection and are opened in the browser.
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
               You are solely responsible for providing a valid, accessible recipient email address
-              and keeping any required access details safe.
+              and for keeping your account login and email access secure.
             </p>
           </section>
 
@@ -157,11 +154,11 @@ const TermsPage = () => {
                 <ShieldAlert className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                3. Prohibited Content & Acceptable Use
+                3. Prohibited Content &amp; Acceptable Use
               </h2>
             </div>
 
-            <p className="text- sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
               You agree not to use UnSeal to store, schedule, or transmit:
             </p>
 
@@ -199,9 +196,9 @@ const TermsPage = () => {
             </div>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
-              Paid upgrades and voluntary contributions on UnSeal are processed by{' '}
-              <strong className="text-foreground font-medium">Paddle</strong> (or the
-              applicable Paddle entity), acting as our{' '}
+              Paid upgrades on UnSeal are processed by{' '}
+              <strong className="text-foreground font-medium">Paddle</strong> (or the applicable
+              Paddle entity), acting as our{' '}
               <strong className="text-foreground font-medium">Merchant of Record</strong>. Checkout,
               applicable taxes (VAT/GST), and payment processing follow Paddle&apos;s checkout terms.
               For refund details, see our{' '}
@@ -222,7 +219,7 @@ const TermsPage = () => {
                 <Server className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                5. Public Vault & Service Availability
+                5. Public Vault &amp; Service Availability
               </h2>
             </div>
 

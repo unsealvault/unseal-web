@@ -14,16 +14,20 @@ import {
   FileText,
   Check,
   Copy,
+  Lock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { UserLetter } from '@/types';
-import { decryptLetterContent, PUBLIC_VAULT_KEY } from '@/lib/crypto';
+import { hasReadableContent, resolveLetterText } from '@/lib/crypto';
+import {   CountdownBoxes, formatCountdown, useCountdown, useUnlockRefetch } from '@/components/countdown';
 
 interface LetterCardProps {
   letter: UserLetter;
+  /** কাউন্টডাউন শেষ হলে তালিকা আবার আনতে (সার্ভার তখন লেখা পাঠায়) */
+  onUnlock?: () => unknown;
 }
 
-export function DashboardLetterCard({ letter }: LetterCardProps) {
+export function DashboardLetterCard({ letter, onUnlock }: LetterCardProps) {
   const [decryptedText, setDecryptedText] = useState<string>('');
   const [isDecrypting, setIsDecrypting] = useState<boolean>(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -33,9 +37,14 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
   const targetTime = new Date(letter.deliverAt).getTime();
   const now = Date.now();
 
+  // লাইভ কাউন্টডাউন; প্রতি সেকেন্ডে রি-রেন্ডার হয়, তাই নিচের প্রগ্রেসও লাইভ
+  const countdown = useCountdown(letter.deliverAt);
+  const hasContent = hasReadableContent(letter);
+  useUnlockRefetch(countdown.justUnlocked, hasContent, onUnlock);
+
   const totalDays = Math.max(1, Math.ceil((targetTime - createdTime) / (1000 * 60 * 60 * 24)));
   const remainingDays = Math.max(0, Math.ceil((targetTime - now) / (1000 * 60 * 60 * 24)));
-  const isLocked = targetTime > now;
+  const isLocked = !countdown.isDone;
   const progressPercent = isLocked
     ? Math.max(5, Math.min(100, Math.round(((totalDays - remainingDays) / totalDays) * 100)))
     : 100;
@@ -43,33 +52,25 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
   const deliverAtFormatted = new Date(letter.deliverAt).toISOString().split('T')[0];
 
   // মিডিয়া ফাইল গণনা
-  const imagesCount = letter.images?.length || 0;
-  const videoCount = letter.videos?.length || 0;
-  const audioCount = letter.audio?.length || 0;
-  const filesCount = letter.files?.length || 0;
+  // লকড অবস্থায় মিডিয়ার তথ্যও দেখানো হয় না
+  const imagesCount = isLocked ? 0 : letter.images?.length || 0;
+  const videoCount = isLocked ? 0 : letter.videos?.length || 0;
+  const audioCount = isLocked ? 0 : letter.audio?.length || 0;
+  const filesCount = isLocked ? 0 : letter.files?.length || 0;
   const fingerprint = letter?._id;
 
   useEffect(() => {
+    // আনসিলের আগে কিছুই ডিক্রিপ্ট/দেখানো হয় না
+    if (isLocked) return;
+
     let isMounted = true;
 
     async function autoDecrypt() {
       setIsDecrypting(true);
-      try {
-        const keyToUse =
-          letter.visibility === 'public'
-            ? PUBLIC_VAULT_KEY
-            : letter.recipientEmail.trim();
-
-        const plainText = await decryptLetterContent(letter.encryptedContent, keyToUse);
-        if (isMounted) {
-          setDecryptedText(plainText);
-          setIsDecrypting(false);
-        }
-      } catch {
-        if (isMounted) {
-          setDecryptedText(letter.encryptedContent);
-          setIsDecrypting(false);
-        }
+      const plainText = await resolveLetterText(letter);
+      if (isMounted) {
+        setDecryptedText(plainText);
+        setIsDecrypting(false);
       }
     }
 
@@ -78,7 +79,7 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
     return () => {
       isMounted = false;
     };
-  }, [letter.encryptedContent, letter.recipientEmail, letter.visibility]);
+  }, [letter, isLocked]);
 
   const copyHash = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -95,8 +96,8 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
           <div className="flex items-center gap-2">
             <span
               className={`size-2 rounded-full ${isLocked
-                  ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)] animate-pulse'
-                  : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]'
+                ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)] animate-pulse'
+                : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]'
                 }`}
             />
             <span className="font-mono text-[11px] uppercase tracking-wider text-white/70">
@@ -126,9 +127,11 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
         <div className="space-y-2">
           {/* এক লাইনে ডিক্রিপ্টেড লেবেল এবং মিডিয়া ফাইলের কাউন্টার ব্যাজ */}
           <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-            <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider flex items-center gap-1 shrink-0">
-              <Sparkles className="size-3 text-emerald-400" />
-              <span>Decrypted Message</span>
+            <span
+              className={`text-[10px] font-mono uppercase tracking-wider flex items-center gap-1 shrink-0 ${isLocked ? 'text-amber-400' : 'text-emerald-400'}`}
+            >
+              {isLocked ? <Lock className="size-3 text-amber-400" /> : <Sparkles className="size-3 text-emerald-400" />}
+              <span>{isLocked ? 'Sealed Message' : 'Decrypted Message'}</span>
             </span>
 
             {/* এক লাইনে মিডিয়া স্ট্যাটাস চিপস */}
@@ -162,7 +165,15 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
 
           {/* টেক্সট কন্টেন্ট এরিয়া (টেক্সট কাটা বন্ধ করতে line-clamp-4) */}
           <div className="p-4 bg-black/50 rounded-2xl border border-white/5 min-h-[115px] flex items-center">
-            {isDecrypting ? (
+            {isLocked ? (
+              <div className="w-full space-y-2.5 text-center">
+                <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-amber-400/90">
+                  <Lock className="size-3" />
+                  <span>Sealed until {deliverAtFormatted}</span>
+                </div>
+                <CountdownBoxes countdown={countdown} variant="card" />
+              </div>
+            ) : isDecrypting || (countdown.justUnlocked && !hasContent) ? (
               <div className="w-full space-y-2 animate-pulse">
                 <div className="h-3 bg-white/10 rounded w-5/6" />
                 <div className="h-3 bg-white/10 rounded w-full" />
@@ -181,7 +192,11 @@ export function DashboardLetterCard({ letter }: LetterCardProps) {
           <div className="flex items-center justify-between text-[11px] font-mono">
             <span className="text-white/40 flex items-center gap-1.5">
               <Clock3 className="size-3 text-[#dc2626]" />
-              {isLocked ? `${remainingDays} Days Remaining` : 'Unsealed on Schedule'}
+              {isLocked ? (
+                <span className="tabular-nums">{formatCountdown(countdown)} left</span>
+              ) : (
+                'Unsealed on Schedule'
+              )}
             </span>
             <span className="text-white/60 font-semibold">{progressPercent}%</span>
           </div>

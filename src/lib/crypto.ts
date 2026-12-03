@@ -1,51 +1,4 @@
 // src/lib/crypto.ts
-export async function encryptLetterContent(
-  plainText: string,
-  secretPass: string
-): Promise<string> {
-  const enc = new TextEncoder();
-  const salt = window.crypto.getRandomValues(new Uint8Array(16));
-  const iv = window.crypto.getRandomValues(new Uint8Array(12));
-
-  // পাসওয়ার্ড থেকে কী ডেরিভেশন
-  const keyMaterial = await window.crypto.subtle.importKey(
-    'raw',
-    enc.encode(secretPass),
-    'PBKDF2',
-    false,
-    ['deriveKey']
-  );
-
-  const key = await window.crypto.subtle.deriveKey(
-    {
-      name: 'PBKDF2',
-      salt,
-      iterations: 100000,
-      hash: 'SHA-256',
-    },
-    keyMaterial,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt']
-  );
-
-  // AES-GCM দিয়ে এনক্রিপশন
-  const encrypted = await window.crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv },
-    key,
-    enc.encode(plainText)
-  );
-
-  // Salt + IV + Encrypted Data একসাথে বাইন্ড করে Base64 স্ট্রিং তৈরি
-  const combined = new Uint8Array(salt.length + iv.length + encrypted.byteLength);
-  combined.set(salt, 0);
-  combined.set(iv, salt.length);
-  combined.set(new Uint8Array(encrypted), salt.length + iv.length);
-
-  return btoa(String.fromCharCode(...combined));
-}
-
-// বিদ্যমান encryptLetterContent এর নিচে এটি যোগ করুন:
 export async function decryptLetterContent(
   encryptedBase64: string,
   secretPass: string
@@ -96,5 +49,43 @@ export async function decryptPublicLetter(encryptedBase64: string): Promise<stri
   } catch {
     // If decryption fails, return the original encrypted string
     return encryptedBase64;
+  }
+}
+
+export interface ReadableLetter {
+  content?: string | null;
+  encryptedContent?: string | null;
+  encryptionMode?: string | null;
+  visibility?: string | null;
+  recipientEmail?: string | null;
+  deliverAt?: string | null;
+}
+
+export const SEALED_MESSAGE = 'This letter is sealed until its delivery date.';
+
+export function hasReadableContent(letter: ReadableLetter): boolean {
+  return letter.content != null || !!letter.encryptedContent;
+}
+
+export async function resolveLetterText(letter: ReadableLetter): Promise<string> {
+  const due = letter.deliverAt ? new Date(letter.deliverAt).getTime() : NaN;
+  if (!Number.isNaN(due) && due > Date.now()) return SEALED_MESSAGE;
+
+  if (letter.content != null) return letter.content;
+
+  if (letter.encryptionMode === 'server') {
+    return "This letter can't be opened right now. Please try again later.";
+  }
+
+  if (!letter.encryptedContent) return '';
+
+  try {
+    const key =
+      letter.visibility === 'public'
+        ? PUBLIC_VAULT_KEY
+        : (letter.recipientEmail ?? '').trim();
+    return await decryptLetterContent(letter.encryptedContent, key);
+  } catch {
+    return letter.encryptedContent;
   }
 }

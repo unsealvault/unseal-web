@@ -6,11 +6,14 @@ import { Button } from '@/components/ui/button';
 interface SealButtonProps {
   disabled: boolean;
   isValid: boolean;
+  /** বাটনের লেখা; পেইড চিঠিতে "Pay $X & Seal This Letter" */
+  label?: string;
 }
 
 export function SealButton({
   disabled,
   isValid,
+  label = 'Seal This Letter',
 }: SealButtonProps) {
   return (
     <Button
@@ -23,7 +26,7 @@ export function SealButton({
       }`}
     >
       <span className="flex items-center justify-center gap-2">
-        <span>Seal This Letter</span>
+        <span>{label}</span>
         <ArrowRight className="w-3.5 h-3.5 text-rose-200" />
       </span>
     </Button>

@@ -4,11 +4,10 @@
 import Link from 'next/link';
 import {
   User,
-  ScrollText,
-  KeyRound,
+  ScrollText, 
   Settings,
   LogOut,
-  ShieldAlert
+  CreditCard
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -34,7 +33,7 @@ export function AvatarDropdown() {
 
   const initials = user?.name
     .split(' ')
-    .map((n) => n[0])
+    .map((n: any[]) => n[0])
     .join('')
     .substring(0, 2)
     .toUpperCase();
@@ -129,16 +128,9 @@ export function AvatarDropdown() {
           </DropdownMenuItem>
 
           <DropdownMenuItem className="cursor-pointer rounded-lg text-xs py-2 focus:bg-[#991b1b]/10 focus:text-foreground">
-            <Link href="/security" className="flex items-center gap-2.5 w-full">
-              <KeyRound className="size-3.5 text-muted-foreground" />
-              <span>Encryption Keys</span>
-            </Link>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem className="cursor-pointer rounded-lg text-xs py-2 focus:bg-[#991b1b]/10 focus:text-foreground">
-            <Link href="/settings" className="flex items-center gap-2.5 w-full">
-              <Settings className="size-3.5 text-muted-foreground" />
-              <span>Settings</span>
+            <Link href="/payment-history" className="flex items-center gap-2.5 w-full">
+              <CreditCard className="size-3.5 text-muted-foreground" />
+              <span>Payment History</span>
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>

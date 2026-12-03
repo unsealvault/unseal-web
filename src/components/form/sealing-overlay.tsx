@@ -52,7 +52,7 @@ export function SealingOverlay({ isVisible }: SealingOverlayProps) {
             </span>
 
             <span className="text-[9px] font-mono font-medium tracking-[0.18em] text-rose-300">
-              ZERO-KNOWLEDGE SEAL
+              ENCRYPTED SEAL
             </span>
 
           </div>

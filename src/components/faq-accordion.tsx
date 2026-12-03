@@ -21,31 +21,31 @@ const faqs: FaqItem[] = [
     id: '01',
     question: 'Can anyone at Unseal read my letters?',
     answer:
-      'Never. Your letters are encrypted locally in your web browser using client-side AES-GCM-256 before leaving your device. We only store encrypted ciphertext on the server; even if our database were breached, nobody could read your words without your key.',
+      'Not as part of normal operation. Each letter is encrypted with AES-256-GCM using its own unique key before being stored, and the master keys are kept separately from the database so a leaked database or backup alone cannot expose your words. Because the service manages the keys required to wrap and unwrap them, it can technically decrypt a letter—doing so only to deliver it to you or the recipient after the delivery date, or to publish a letter you marked public.',
   },
   {
     id: '02',
     question: 'What if my destination email changes in the future?',
     answer:
-      'When your letter is sealed, an emergency recovery key is generated. You can securely authenticate with that key anytime prior to the unlock date to update the recipient address.',
+      'You can sign in to your account anytime before the scheduled delivery date to update the recipient email address. Once a letter is delivered, its recipient address can no longer be changed.',
   },
   {
     id: '03',
     question: 'Can I cancel or burn a letter before delivery?',
     answer:
-      'Yes. Through your cryptographically verified recovery key, you can initiate a permanent burn action to purge the payload from the vault forever.',
+      'Yes. Before the delivery date, you can sign in to your account and permanently delete your letter, removing its encrypted content and key data from our vault. Once a letter reaches its delivery date, it can no longer be deleted.',
   },
   {
     id: '04',
     question: 'How does the Public Vault work?',
     answer:
-      'If you toggle the visibility to "Public, Anonymous", your letter will be delivered privately to your inbox first, then simultaneously unsealed on the community archive without revealing your identity.',
+      'If you set visibility to "Public, Anonymous", your letter will be unsealed on the public page on its scheduled delivery date without revealing your identity. You can also choose to make your letter public after sealing it, but before the delivery date.',
   },
   {
     id: '05',
     question: 'How far into the future can I seal a capsule?',
     answer:
-      'You can time-lock a capsule anywhere from 6 months up to 5 years. Once locked into the time protocol, the delivery timer cannot be accelerated by anyone.',
+      'You can schedule a capsule up to 2 years ahead for free (with 1 image). For 3 to 10 years, you pay a one-time fee for each letter — $2.99 for 3 years, increasing by $1 per year up to $9.99 for 10 years — which also unlocks full media support for that letter. No account is required. Once sealed, the delivery date cannot be moved forward by anyone.',
   },
 ];
 
@@ -78,7 +78,7 @@ const FaqSection = () => {
           </h2>
 
           <p className="max-w-md text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
-            Everything you need to know about zero-knowledge encryption,
+            Everything you need to know about letter encryption,
             time-lock protocols, and cryptographic keys.
           </p>
 
@@ -91,15 +91,15 @@ const FaqSection = () => {
             </div>
 
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Read our technical whitepaper or reach out to our team directly.
+              Have questions about how this works? Reach out to our team directly.
             </p>
 
-            <Button 
+            <Button
               variant="outline"
               size="sm"
               className="h-9 cursor-pointer rounded-full px-4 text-xs font-mono"
             >
-              <Link href="mailto:unseal.vault@gmail.com">
+              <Link href="mailto:support@unseal.com" target="_blank" rel="noopener noreferrer">
                 Contact Support
               </Link>
             </Button>
@@ -113,11 +113,10 @@ const FaqSection = () => {
             return (
               <div
                 key={faq.id}
-                className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
-                  isOpen
+                className={`overflow-hidden rounded-2xl border transition-all duration-300 ${isOpen
                     ? 'border-[#991b1b]/50 bg-card shadow-lg shadow-[#991b1b]/5 dark:border-rose-500/40'
                     : 'border-border/70 bg-card/40 hover:border-border'
-                }`}
+                  }`}
               >
                 <button
                   type="button"
@@ -136,11 +135,10 @@ const FaqSection = () => {
                   </div>
 
                   <div
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-full border border-border transition-all duration-300 ${
-                      isOpen
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full border border-border transition-all duration-300 ${isOpen
                         ? 'rotate-180 border-[#991b1b]/30 bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400'
                         : 'text-muted-foreground'
-                    }`}
+                      }`}
                   >
                     <ChevronDown className="size-4" />
                   </div>
@@ -159,7 +157,7 @@ const FaqSection = () => {
 
           <div className="flex items-center gap-2 px-1 pt-2 text-[9px] font-mono text-muted-foreground sm:pt-3 sm:text-xs">
             <ShieldCheck className="size-4 shrink-0 text-[#991b1b] dark:text-rose-400" />
-            <span>Audited &amp; verified zero-knowledge protocol</span>
+            <span>AES-256-GCM, a separate key for every letter</span>
           </div>
         </div>
       </div>

@@ -2,19 +2,11 @@
 
 import { useEffect, useState, useRef } from 'react';
 import imageCompression from 'browser-image-compression';
-import { Sparkles } from 'lucide-react';
 
-import { LetterComposer } from '@/components/form/letter-composer';
-import { SuccessCard } from '@/components/success-card';
-import { SealingOverlay } from '@/components/form/sealing-overlay';
+import { LetterComposer } from '@/components/form/letter-composer'; 
 import ReusableForm from '../reuse/ReusableForm';
 import { CapsuleError } from '../capsule/capsule-error';
 import { SealButton } from '../capsule/seal-button';
-
-import {
-  encryptLetterContent,
-  PUBLIC_VAULT_KEY,
-} from '@/lib/crypto';
 
 import { calculateDeliveryDate } from '@/lib/utils';
 import { uploadFiles } from '@/lib/uploadthing';
@@ -23,9 +15,19 @@ import { AudienceSwitcher } from './audience-switcher';
 import { PrivacySetting } from './privacy-settings';
 import { DeliverySettings } from './delivery-settings';
 import { MediaUploader } from '../capsule/media-uploader';
+import { PaidLetterCheckout } from '../capsule/paid-letter-checkout';
 
 import { useUser } from '@/providers/user.provider';
 import { useSealLetter } from '@/hooks/use-letter';
+import { usePaymentCheckout } from '@/hooks/use-payment';
+import {
+  FREE_YEARS,
+  MAX_PAID_YEARS,
+  PAID_DURATION_YEARS,
+  YEAR_MS,
+  getLetterPrice,
+} from '@/lib/letter-pricing';
+import { VaultSealCard, VaultStatus } from './seal-modal';
 
 /* =========================================================
    Component
@@ -47,12 +49,16 @@ export function CapsuleForm() {
   const [duration, setDuration] = useState('1_year');
   const [customDate, setCustomDate] = useState('');
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-  const [isSealing, setIsSealing] = useState(false);
-  const [isSealed, setIsSealed] = useState(false);
+  const [vaultStatus, setVaultStatus] = useState<VaultStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const isSealing = vaultStatus === 'sealing';
+  const isSealed = vaultStatus === 'sealed';
 
   const { sealLetter } = useSealLetter();
 
+  // state async আপডেট হয়, তাই দুবার সাবমিট (click + form submit) ঠেকাতে ref লক
+  const sealingLockRef = useRef(false);
 
   const formDataRef = useRef({
     email,
@@ -91,7 +97,7 @@ export function CapsuleForm() {
   ]);
 
   /* =========================================================
-     ইউজার লগইন থাকলে 'self' অডিয়েন্সে ডিফল্ট ইমেইল বসানো
+     ইউজার লগইন থাকলে 'self' অডিয়েন্সে ডিফল্ট ইমেইল বসানো
   ========================================================= */
 
   useEffect(() => {
@@ -105,11 +111,8 @@ export function CapsuleForm() {
   ========================================================= */
 
   const isOverTwoYears = (): boolean => {
-    if (
-      duration === '3_years' ||
-      duration === '5_years' ||
-      duration === '10_years'
-    ) {
+    // ✅ ডুপ্লিকেট ফিক্স: আগে এখানে '3_years' / '5_years' / '10_years' হাতে লেখা ছিল; এখন শেয়ার্ড ম্যাপ থেকে
+    if (PAID_DURATION_YEARS[duration] !== undefined) {
       return true;
     }
 
@@ -118,7 +121,7 @@ export function CapsuleForm() {
         `${customDate}T00:00:00.000Z`,
       ).getTime();
 
-      const twoYearsInMs = 2 * 365.25 * 24 * 60 * 60 * 1000;
+      const twoYearsInMs = FREE_YEARS * YEAR_MS; // ✅ ইনলাইন 365.25*24*60*60*1000 সরিয়ে শেয়ার্ড YEAR_MS
       const twoYearsFromNow = Date.now() + twoYearsInMs;
 
       return selectedTime > twoYearsFromNow;
@@ -130,25 +133,70 @@ export function CapsuleForm() {
   const requiresPayment = isOverTwoYears();
 
   /* =========================================================
+     PER-LETTER PAYMENT: ২ বছরের বেশি হলে এই চিঠির জন্য একবার পেমেন্ট
+     (গেস্ট বা লগইন — দুজনের জন্যই একই নিয়ম)
+  ========================================================= */
+
+  // ✅ ডুপ্লিকেট ফিক্স: এখানকার লোকাল `const YEAR_MS = ...` সরানো হয়েছে (ওপরে ইমপোর্ট হচ্ছে)।
+  // তাছাড়া আগে YEAR_MS এখানে ঘোষণা হতো isOverTwoYears() কল হওয়ার পরে — ইমপোর্ট করায় সেই ক্রমের ঝুঁকিও গেল।
+
+  const getRequiredYears = (): number => {
+    const fixedYears = PAID_DURATION_YEARS[duration]; // ✅ 3/5/10 হাতে না লিখে শেয়ার্ড ম্যাপ থেকে
+    if (fixedYears !== undefined) return fixedYears;
+    if (duration === 'custom' && customDate) {
+      const selectedTime = new Date(`${customDate}T00:00:00.000Z`).getTime();
+      return Math.max(3, Math.ceil((selectedTime - Date.now()) / YEAR_MS));
+    }
+    return 0;
+  };
+
+  const requiredYears = requiresPayment ? getRequiredYears() : 0;
+
+  // পেমেন্ট confirm হলে সঙ্গে সঙ্গে চিঠি সিল হয় (executeSealingProcess নিচে সংজ্ঞায়িত)
+  const sealWithPaymentRef = useRef<((token: string) => Promise<void>) | null>(
+    null,
+  );
+
+  const payment = usePaymentCheckout({
+    onPaid: (paid) => {
+      void sealWithPaymentRef.current?.(paid.token);
+    },
+  });
+
+  const usablePayment = requiresPayment
+    ? payment.getUsablePayment(requiredYears)
+    : null;
+  const needsPayment = requiresPayment && !usablePayment;
+
+  // এই চিঠির জন্য অপর্যাপ্ত, কিন্তু আগে কেনা পেমেন্ট থাকলে তার সর্বোচ্চ বছর
+  const smallerPaidYears = needsPayment
+    ? payment.paidList.reduce((max, p) => Math.max(max, p.years), 0)
+    : 0;
+
+  /* =========================================================
      FORM VALIDATION
   ========================================================= */
 
-  const effectiveEmail = (email.trim() || (audience === 'self' ? user?.email : '') || '').trim();
-  const isDateValid = duration !== 'custom' || customDate.trim().length > 0;
+  const effectiveEmail = (
+    email.trim() ||
+    (audience === 'self' ? user?.email : '') ||
+    ''
+  ).trim();
+  const isDateValid =
+    duration !== 'custom' ||
+    (customDate.trim().length > 0 && requiredYears <= MAX_PAID_YEARS);
 
   const isFormValid =
-    content.trim().length > 0 &&
-    effectiveEmail.length > 0 &&
-    isDateValid;
+    content.trim().length > 0 && effectiveEmail.length > 0 && isDateValid;
 
   /* =========================================================
      SEAL EXECUTION
   ========================================================= */
 
-  const executeSealingProcess = async () => {
+  const executeSealingProcess = async (paymentToken?: string) => {
     console.log('🔐 Starting sealing process...');
 
-    // useRef থেকে লেটেস্ট ডাটা নেওয়া হচ্ছে
+    // useRef থেকে লেটেস্ট ডাটা নেওয়া হচ্ছে
     const {
       email: currentEmail,
       content: currentContent,
@@ -161,7 +209,8 @@ export function CapsuleForm() {
       user: currentUserData,
     } = formDataRef.current;
 
-    setIsSealing(true);
+    sealingLockRef.current = true;
+    setVaultStatus('sealing');
     setErrorMessage(null);
 
     try {
@@ -176,7 +225,7 @@ export function CapsuleForm() {
       }
 
       /* -----------------------------------------------
-         1. COMPRESS IMAGES
+1. COMPRESS IMAG
       ------------------------------------------------ */
 
       console.log('📦 Preparing files...');
@@ -196,19 +245,12 @@ export function CapsuleForm() {
                 compressionOptions,
               );
 
-              return new File(
-                [compressedBlob],
-                file.name,
-                {
-                  type: file.type,
-                  lastModified: Date.now(),
-                },
-              );
+              return new File([compressedBlob], file.name, {
+                type: file.type,
+                lastModified: Date.now(),
+              });
             } catch (err) {
-              console.warn(
-                '⚠️ Image compression fallback:',
-                err,
-              );
+              console.warn('⚠️ Image compression fallback:', err);
 
               return file;
             }
@@ -219,7 +261,7 @@ export function CapsuleForm() {
       );
 
       /* -----------------------------------------------
-         2. UPLOAD FILES
+2. UPLOAD FILES
       ------------------------------------------------ */
 
       const images: string[] = [];
@@ -228,52 +270,38 @@ export function CapsuleForm() {
       const files: string[] = [];
 
       if (preparedFiles.length > 0) {
-        console.log(
-          `📤 Uploading ${preparedFiles.length} file(s)...`,
-        );
+        console.log(`📤 Uploading ${preparedFiles.length} file(s)...`);
 
         const uploadRes = await uploadFiles('letterAttachment', {
           files: preparedFiles,
         });
 
-        uploadRes.forEach(
-          (uploaded: { url: string }, index: number) => {
-            const originalFile = preparedFiles[index];
-            const fileType = originalFile?.type || '';
+        uploadRes.forEach((uploaded: { url: string }, index: number) => {
+          const originalFile = preparedFiles[index];
+          const fileType = originalFile?.type || '';
 
-            if (fileType.startsWith('image/')) {
-              images.push(uploaded.url);
-            } else if (fileType.startsWith('audio/')) {
-              audio.push(uploaded.url);
-            } else if (fileType.startsWith('video/')) {
-              videos.push(uploaded.url);
-            } else {
-              files.push(uploaded.url);
-            }
-          },
-        );
+          if (fileType.startsWith('image/')) {
+            images.push(uploaded.url);
+          } else if (fileType.startsWith('audio/')) {
+            audio.push(uploaded.url);
+          } else if (fileType.startsWith('video/')) {
+            videos.push(uploaded.url);
+          } else {
+            files.push(uploaded.url);
+          }
+        });
 
         console.log('✅ Files uploaded');
       }
 
       /* -----------------------------------------------
-         3. ENCRYPT LETTER
+3. LETTER CONTENT
+         চিঠির লেখা TLS-এর ওপর দিয়ে সার্ভারে যায়; সার্ভার প্রতি চিঠির আলাদা চাবিতে
+         AES-256-GCM দিয়ে এনক্রিপ্ট করে সংরক্ষণ করে।
       ------------------------------------------------ */
 
-      console.log('🔐 Encrypting letter...');
-
-      const encryptionKey =
-        currentVisibility === 'public'
-          ? PUBLIC_VAULT_KEY
-          : finalEmail;
-
-      const encryptedBase64 = await encryptLetterContent(
-        currentContent,
-        encryptionKey,
-      );
-
       /* -----------------------------------------------
-         4. CALCULATE DELIVERY DATE
+4. CALCULATE DELIVERY DATE
       ------------------------------------------------ */
 
       let deliverAt: string;
@@ -282,11 +310,7 @@ export function CapsuleForm() {
         const target = new Date(currentCustomDate);
         const now = new Date();
 
-        target.setHours(
-          now.getHours(),
-          now.getMinutes(),
-          now.getSeconds(),
-        );
+        target.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
 
         deliverAt = target.toISOString();
       } else {
@@ -296,13 +320,13 @@ export function CapsuleForm() {
       console.log('📅 Delivery date:', deliverAt);
 
       /* -----------------------------------------------
-         5. SAVE TO BACKEND
+5. SAVE TO BACKEND
       ------------------------------------------------ */
 
       console.log('🚀 SEAL LETTER PAYLOAD:', {
         userId: currentUser,
         recipientEmail: finalEmail,
-        encryptedContentLength: encryptedBase64?.length,
+        contentLength: currentContent?.length,
         deliverAt,
         audience: currentAudience,
         visibility: currentVisibility,
@@ -316,7 +340,7 @@ export function CapsuleForm() {
       const saveSealLetter = await sealLetter({
         userId: currentUser,
         recipientEmail: finalEmail,
-        encryptedContent: encryptedBase64,
+        content: currentContent,
         deliverAt,
         audience: currentAudience,
         visibility: currentVisibility,
@@ -325,38 +349,41 @@ export function CapsuleForm() {
         audio,
         videos,
         files,
+        // ২ বছরের বেশি হলে এই চিঠির পেমেন্টের গোপন টোকেন
+        ...(paymentToken ? { paymentToken } : {}),
       });
 
-      console.log("saveSealLetter", saveSealLetter);
+      console.log('saveSealLetter', saveSealLetter);
       if (!saveSealLetter) {
         throw new Error('Failed to seal letter on the server.');
       }
 
-      console.log(
-        '✅ Letter Sealed Successfully:',
-        saveSealLetter,
-      );
+      console.log('✅ Letter Sealed Successfully:', saveSealLetter);
+
+      // সার্ভার পেমেন্ট "খরচ" করলেই (paymentId ফেরত এলে) টোকেন মুছি; নইলে ভবিষ্যতের জন্য থাকে
+      if (
+        paymentToken &&
+        (saveSealLetter as { paymentId?: string | null }).paymentId
+      ) {
+        payment.removePayment(paymentToken);
+      }
 
       /* -----------------------------------------------
-         6. SHOW SUCCESS CARD
+6. SHOW SUCCESS CARD
       ------------------------------------------------ */
 
       setTimeout(() => {
-        setIsSealing(false);
-        setIsSealed(true);
+        setVaultStatus('sealed');
       }, 1200);
     } catch (error: any) {
-      console.error(
-        '❌ Failed to seal capsule:',
-        error,
-      );
+      console.error('❌ Failed to seal capsule:', error);
 
       setErrorMessage(
-        error?.message ||
-          'Error uploading files or connecting to vault.',
+        error?.message || 'Error uploading files or connecting to vault.',
       );
 
-      setIsSealing(false);
+      sealingLockRef.current = false;
+      setVaultStatus('idle');
     }
   };
 
@@ -372,27 +399,42 @@ export function CapsuleForm() {
     console.log('isFormValid:', isFormValid);
     console.log('requiresPayment:', requiresPayment);
 
-    if (!isFormValid || isSealing) {
+    if (!isFormValid || isSealing || sealingLockRef.current) {
       console.warn(
         '❌ Seal blocked: form invalid or sealing already in progress.',
       );
       return;
     }
 
+    // পেমেন্ট শুরু/confirm চলাকালীন আবার চাপলে কিছু হবে না
+    if (payment.isBusy) return;
+
+    /* =====================================================
+       PAID LETTER (২ বছরের বেশি): আগে পেমেন্ট, confirm হলে স্বয়ংক্রিয়ভাবে সিল
+    ===================================================== */
 
     if (requiresPayment) {
-      setErrorMessage(
-        'Long-term vault capsules (2+ years) are temporarily unavailable. Please choose a delivery date within 2 years.',
-      );
+      if (!usablePayment) {
+        setErrorMessage(null);
+        await payment.startPayment(requiredYears);
+        return;
+      }
+
+      await executeSealingProcess(usablePayment.token);
       return;
     }
 
     /* =====================================================
-       FREE SEALING
+       FREE LETTER (২ বছর পর্যন্ত)
     ===================================================== */
 
-    console.log('🆓 No payment required. Starting sealing...');
     await executeSealingProcess();
+  };
+
+  // পেমেন্ট confirm হওয়ার পর hook এটি ডাকে
+  sealWithPaymentRef.current = async (token: string) => {
+    if (sealingLockRef.current) return;
+    await executeSealingProcess(token);
   };
 
   /* =========================================================
@@ -400,7 +442,8 @@ export function CapsuleForm() {
   ========================================================= */
 
   const resetForm = () => {
-    setIsSealed(false);
+    sealingLockRef.current = false;
+    setVaultStatus('idle');
     setContent('');
     setAuthorName('');
     setEmail(user?.email || '');
@@ -419,7 +462,8 @@ export function CapsuleForm() {
   if (isSealed) {
     return (
       <div className="w-full">
-        <SuccessCard
+        <VaultSealCard
+          status={vaultStatus}
           email={(email.trim() || user?.email || '').trim()}
           filesCount={attachedFiles.length}
           onReset={resetForm}
@@ -440,8 +484,15 @@ export function CapsuleForm() {
           : 'p-4 sm:p-5 space-y-4'
       }`}
     >
-      {/* SEALING OVERLAY */}
-      <SealingOverlay isVisible={isSealing} />
+      {/* SEALING STATE */}
+      {isSealing && (
+        <VaultSealCard
+          status="sealing"
+          email={(email.trim() || user?.email || '').trim()}
+          filesCount={attachedFiles.length}
+          onReset={resetForm}
+        />
+      )}
 
       {/* FORM CONTENT */}
       <div className={isSealing ? 'hidden' : 'space-y-5'}>
@@ -493,25 +544,25 @@ export function CapsuleForm() {
           />
 
           {requiresPayment && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-4.5 flex items-start gap-3.5 text-left animate-in fade-in duration-300">
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 shrink-0 mt-0.5">
-                <Sparkles className="size-4" />
-              </div>
-
-              <div className="space-y-0.5">
-                <div className="text-xs font-semibold text-amber-200 font-mono tracking-wide">
-                  Extended Vault Storage (2+ Years Milestone)
-                </div>
-                <p className="text-xs sm:text-[13px] text-amber-300/80 leading-relaxed">
-                  Long-term vault capsules (2+ years) are temporarily
-                  unavailable. Please choose a delivery date within 2 years.
-                </p>
-              </div>
-            </div>
+            <PaidLetterCheckout
+              requiredYears={requiredYears}
+              phase={payment.phase}
+              isPaid={!!usablePayment}
+              smallerPaidYears={smallerPaidYears}
+              onRecheck={payment.recheck}
+            />
           )}
 
           <div onClick={() => !isSealing && handleSeal()}>
-            <SealButton disabled={isSealing} isValid={isFormValid} />
+            <SealButton
+              disabled={isSealing || payment.isBusy}
+              isValid={isFormValid}
+              label={
+                needsPayment
+                  ? `Pay $${getLetterPrice(requiredYears).toFixed(2)} & Seal This Letter`
+                  : 'Seal This Letter'
+              }
+            />
           </div>
         </ReusableForm>
       </div>

@@ -107,8 +107,8 @@ const ContactPage = () => {
           </h1>
 
           <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
-            Questions about time-locked capsules, zero-knowledge encryption, or a
-            payment/refund for an Extended Vault pass? Send a note directly to
+            Questions about time-locked capsules, letter encryption, or a
+            payment/refund for an Extended Capsule letter? Send a note directly to
             our desk.
           </p>
         </div>
@@ -282,7 +282,7 @@ const ContactPage = () => {
                 <p>
                   <strong className="text-foreground font-medium">Address:</strong>{" "}
                   <span className="font-mono text-foreground">
-                    Cuet, Raozan, Chattagram, Bangladesh.
+                    Cuet, Raozan, Chattogram, Bangladesh.
                   </span>
                 </p>
                 <p>

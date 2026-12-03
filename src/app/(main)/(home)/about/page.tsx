@@ -2,19 +2,18 @@
 'use client';
 
 import Link from 'next/link';
-import { 
-  ShieldCheck, 
-  Hourglass, 
-  Lock, 
-  Sparkles, 
-  ArrowRight, 
-  EyeOff, 
-  KeyRound, 
-  Feather, 
+import {
+  Hourglass,
+  Lock,
+  Sparkles,
+  ArrowRight,
+  EyeOff,
+  Feather,
   Flame,
-  CheckCircle2
-} from 'lucide-react'; 
+  CheckCircle2,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { scrollToForm } from '@/lib/scroll-to-form';
 
 interface Principle {
   icon: React.ComponentType<{ className?: string }>;
@@ -26,24 +25,24 @@ interface Principle {
 const principles: Principle[] = [
   {
     icon: EyeOff,
-    tag: 'PRIVACY BY MATHEMATICS',
-    title: 'Client-Side AES-256 Encryption',
+    tag: 'ENCRYPTED AT REST',
+    title: 'Per-Letter AES-256 Encryption',
     description:
-      'We do not ask for your trust; we provide cryptographic proof. Every message is sealed directly inside your web browser with client-side AES-GCM-256 before leaving your machine. We store only ciphertext—no engineer, database admin, or AI scraper can decipher your words.',
+      'Every letter is encrypted with AES-256-GCM using its own key before storage, and keys are kept apart from the database so a leaked database or backup alone does not expose letter content. Because Unseal manages the keys, the server can decrypt a letter to deliver or show it once the delivery date arrives. File attachments are not encrypted.',
   },
   {
     icon: Hourglass,
-    tag: 'THE TIME-LOCK PROTOCOL',
+    tag: 'THE TIME-LOCK SCHEDULE',
     title: 'Uncompromising Temporal Locks',
     description:
-      'In a hyper-connected world addicted to instant notifications, true value lies in patient waiting. Once a capsule timer is set, the protocol respects the designated passage of time. There are no early-access overrides, shortcuts, or premium acceleration fees.',
+      'In a hyper-connected world addicted to instant notifications, true value lies in patient waiting. Once a capsule delivery date is set, the system respects the designated passage of time. There are no early-access overrides, shortcuts, or premium acceleration fees.',
   },
   {
     icon: Flame,
-    tag: 'SOVEREIGN RECOVERY',
-    title: 'Cryptographic Sovereignty',
+    tag: 'CAPSULE CONTROLS',
+    title: 'Recovery & Burn Controls',
     description:
-      'You hold the sovereign keys to your own past. Through decentralized emergency recovery tokens, creators can update destination emails or permanently burn their locked payload into digital ash whenever they decide.',
+      'Through emergency recovery tokens, creators can update destination emails or permanently burn their locked capsule before delivery whenever they decide—while key handling remains server-managed to support scheduled decryption and delivery.',
   },
   {
     icon: Feather,
@@ -55,22 +54,33 @@ const principles: Principle[] = [
 ];
 
 const milestones = [
-  { year: '2024', event: 'The Manifesto', detail: 'Conceived as an antidote to ephemeral social feeds and algorithmic surveillance.' },
-  { year: '2025', event: 'Zero-Knowledge Engine', detail: 'Transitioned to browser-native Web Crypto API with zero server-side plaintext custody.' },
-  { year: '2026', event: 'The Public Ledger', detail: 'Decrypted community archives launch, allowing unlocked anonymous reflections to inspire the world.' },
+  {
+    year: '2024',
+    event: 'The Manifesto',
+    detail: 'Conceived as an antidote to ephemeral social feeds and algorithmic surveillance.',
+  },
+  {
+    year: '2025',
+    event: 'Browser-Native Encryption',
+    detail: 'Launched with browser-side encryption using the Web Crypto API.',
+  },
+  {
+    year: '2026',
+    event: 'Server-Managed Per-Letter Keys & Public Ledger',
+    detail:
+      'Decrypted community archives launch, allowing unlocked anonymous reflections to inspire the world. Letters are encrypted with a separate key per letter while the service manages keys for scheduled decryption—and attachments remain unencrypted.',
+  },
 ];
 
 export default function AboutPage() {
   return (
     <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
-      
       {/* ব্যাকগ্রাউন্ড সিনেমাটিক গ্লো */}
       <div className="pointer-events-none fixed inset-0 flex justify-center">
-        <div className="w-[750px] h-[360px] bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
+        <div className="w-187.5 h-90 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
       </div>
- 
+
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-32 pb-24 flex-1 space-y-24">
-        
         {/* ================= ১. হিরো / ভিশন সেকশন ================= */}
         <div className="text-center space-y-6 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 text-[#991b1b] dark:text-rose-400 text-xs font-mono tracking-widest">
@@ -83,7 +93,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="font-serif text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
-            The internet became too fast, too loud, and entirely too forgetful. We built Unseal to restore the sacred ritual of writing to the future—guaranteed by mathematics, sealed with digital wax.
+            The internet became too fast, too loud, and too easy to forget. We built Unseal to bring back the unhurried ritual of writing to the future—protected by per-letter encryption and sealed until its time arrives.
           </p>
         </div>
 
@@ -101,37 +111,41 @@ export default function AboutPage() {
               </h2>
               <div className="font-serif text-sm sm:text-base text-muted-foreground font-light space-y-4 leading-relaxed">
                 <p>
-                  Every major cloud service today operates on surveillance incentives: your photos are parsed for training machine learning models, your drafts are scanned for advertising affinity, and your private notes sit unencrypted in corporate data warehouses.
+                  Every major cloud service today operates on surveillance incentives: your photos are parsed for training machine learning models, your drafts are scanned for advertising affinity, and your private notes sit in corporate data warehouses.
                 </p>
                 <p>
-                  Unseal was created under a radically different premise: <strong className="text-foreground font-medium">zero-knowledge architecture</strong>. We engineered our platform so that even if subpoenaed by authorities, breached by adversaries, or managed by rogue operators, your letters remain mathematically inaccessible until their unlock day arrives.
+                  Unseal was created under a different premise: privacy by design with clear boundaries. Every letter is encrypted with its own unique key and keys are stored separately from the database, so a leaked database or backup alone cannot expose letter text. Because the service manages the keys, the server can decrypt a letter to deliver or display it once its scheduled delivery date arrives—and attachments are not encrypted.
                 </p>
               </div>
             </div>
 
-            {/* ডান পাশের স্ট্যাটস / কোট কার্ড */}
+            {/* ডান পাশের আর্কিটেকচারাল নোট কার্ড */}
             <div className="lg:col-span-5 p-7 sm:p-9 rounded-2xl border border-border bg-muted/20 space-y-6">
               <div className="space-y-1">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-[#991b1b] dark:text-rose-400">
-                  OUR ARCHITECTURAL PROMISE
+                  HOW ENCRYPTION WORKS
                 </span>
-                <p className="font-serif text-xl text-foreground font-medium italic">
-                  &ldquo;If our servers are ever compromised, the attackers walk away with pure static.&rdquo;
+                <p className="font-serif text-lg text-foreground font-normal leading-snug">
+                  Letters are encrypted per item with keys separated from the database, decrypted by the server at delivery time, and paired with unencrypted attachments.
                 </p>
               </div>
 
               <div className="pt-4 border-t border-border/60 space-y-2.5 text-xs font-mono">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <CheckCircle2 className="size-4 text-[#991b1b] dark:text-rose-400 shrink-0" />
-                  <span>Client-Side AES-GCM-256 Encryption</span>
+                  <span>Per-Letter AES-256-GCM Encryption</span>
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <CheckCircle2 className="size-4 text-[#991b1b] dark:text-rose-400 shrink-0" />
-                  <span>No Plaintext Database Storage</span>
+                  <span>Keys Stored Separately from Database</span>
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <CheckCircle2 className="size-4 text-[#991b1b] dark:text-rose-400 shrink-0" />
-                  <span>Deterministic Temporal Cron Delivery</span>
+                  <span>Server Decryption at Scheduled Delivery</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <CheckCircle2 className="size-4 text-[#991b1b] dark:text-rose-400 shrink-0" />
+                  <span>Attachments Are Not Encrypted</span>
                 </div>
               </div>
             </div>
@@ -145,7 +159,7 @@ export default function AboutPage() {
               PILLARS
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-normal text-foreground">
-              Built on Unbending Principles
+              Built on Clear Principles
             </h2>
           </div>
 
@@ -227,23 +241,23 @@ export default function AboutPage() {
               Speak to Who You Will Become.
             </h3>
             <p className="font-serif text-sm text-muted-foreground font-light max-w-md mx-auto leading-relaxed">
-              Seal your first capsule today. The words will remain untouched until the hour of their unsealing arrives.
+              Seal your first capsule today. Your letter stays sealed until its scheduled hour arrives, with attachments stored unencrypted as noted in our Privacy Policy.
             </p>
           </div>
 
           <div className="relative z-10 pt-2">
-            <Button 
+            <Button
+              onClick={scrollToForm}
               className="h-12 px-8 rounded-full bg-linear-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] text-xs font-mono uppercase tracking-wider font-semibold text-white shadow-[0_0_25px_rgba(220,38,38,0.3)] hover:shadow-[0_0_35px_rgba(220,38,38,0.5)] transition-all cursor-pointer"
             >
-              <Link href="/create" className="flex items-center gap-2">
+              <Link href="/" className="flex items-center gap-2">
                 <span>Create a Time Capsule</span>
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
           </div>
         </div>
-
-      </div> 
+      </div>
     </main>
   );
 }

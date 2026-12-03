@@ -1,18 +1,13 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
-import { LockKeyhole, ShieldCheck, Clock3, Sparkles, Feather } from 'lucide-react';
+import { LockKeyhole, ShieldCheck, Clock3, Sparkles, Feather, Layers3 } from 'lucide-react';
 import { CapsuleForm } from '@/components/form/capsule-form';
-import { Button } from './ui/button';
+import { Button } from './ui/button'; 
+import { scrollToForm } from '@/lib/scroll-to-form';
 
 const UnsealHero = () => {
-  const scrollToForm = () => {
-    const formElement = document.querySelector('textarea');
-    if (formElement) {
-      formElement.focus();
-      formElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
+  
 
   return (
     <section className="relative flex w-full items-center overflow-hidden bg-[#07080a] pt-28 pb-12 sm:pb-16 md:pt-28 md:pb-20">
@@ -143,8 +138,9 @@ const UnsealHero = () => {
             </div>
 
             {/* Security Features */}
+
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/10 pt-4 font-mono text-[9px] text-white/60 sm:gap-x-5 sm:gap-y-4 sm:text-[10px] md:gap-x-6 md:text-[11px]">
-              {/* AES */}
+              {/* AES Encryption */}
               <div className="flex items-center gap-2">
                 <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-900/40 bg-red-950/40 sm:size-7">
                   <LockKeyhole className="size-3 text-[#dc2626] sm:size-3.5" />
@@ -154,12 +150,12 @@ const UnsealHero = () => {
 
               <span className="hidden h-4 w-px bg-white/10 sm:block" />
 
-              {/* Zero Knowledge */}
+              {/* Envelope Encryption */}
               <div className="flex items-center gap-2">
                 <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-900/40 bg-red-950/40 sm:size-7">
-                  <ShieldCheck className="size-3 text-[#dc2626] sm:size-3.5" />
+                  <Layers3 className="size-3 text-[#dc2626] sm:size-3.5" />
                 </div>
-                <span>Zero-Knowledge</span>
+                <span>Envelope Encryption</span>
               </div>
 
               <span className="hidden h-4 w-px bg-white/10 sm:block" />
@@ -172,6 +168,7 @@ const UnsealHero = () => {
                 <span>Time-Locked</span>
               </div>
             </div>
+
 
             {/* Social Proof & Trust Counter (খালি জায়গা ব্যালান্স করার জন্য) */}
             {/* <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-zinc-400">

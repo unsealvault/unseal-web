@@ -65,7 +65,7 @@ export const POSTS: BlogPost[] = [
       {
         type: 'ol',
         items: [
-          'Greet your future self and say today\u2019s date and how you are feeling.',
+          'Greet your future self and say today’s date and how you are feeling.',
           'Describe your current life in concrete detail.',
           'Share your hopes, fears and open questions.',
           'Make one or two predictions you can check later.',
@@ -75,7 +75,7 @@ export const POSTS: BlogPost[] = [
       { type: 'h2', text: 'Choosing when it should arrive' },
       {
         type: 'p',
-        text: 'Short horizons of one or two years suit goals and personal progress. Longer horizons suit milestones such as graduation, a first job, or a child\u2019s birthday. Pick a date that feels slightly further away than is comfortable. The distance is what gives the letter its weight.',
+        text: 'Short horizons of one or two years suit goals and personal progress. Longer horizons suit milestones such as graduation, a first job, or a child’s birthday. Pick a date that feels slightly further away than is comfortable. The distance is what gives the letter its weight.',
       },
       { type: 'h2', text: 'Common mistakes' },
       {
@@ -93,7 +93,7 @@ export const POSTS: BlogPost[] = [
     slug: 'how-unseal-protects-your-letters',
     title: 'How UnSeal Protects Your Letters: Encryption, Storage and Delivery',
     description:
-      'A plain-language explanation of how UnSeal encrypts your letter in the browser, what we store, how scheduled delivery works, and what you should keep in mind.',
+      'A plain-language explanation of how UnSeal encrypts your letter, what we store, how scheduled delivery works, and what you should keep in mind.',
     category: 'Security',
     readTime: '5 min read',
     publishedAt: '2026-11-12',
@@ -102,27 +102,27 @@ export const POSTS: BlogPost[] = [
         type: 'p',
         text: 'People often ask what actually happens to a letter after they press the seal button. This article explains the process step by step, including the limits of what we can and cannot promise.',
       },
-      { type: 'h2', text: 'Step 1: Encryption happens in your browser' },
+      { type: 'h2', text: 'Step 1: Encryption happens before your letter is stored' },
       {
         type: 'p',
-        text: 'When you seal a letter, the text is encrypted on your device before it is sent to our servers. UnSeal uses the standard Web Crypto API built into modern browsers. The letter is encrypted with AES-GCM using a 256-bit key. That key is derived with PBKDF2 (SHA-256, 100,000 iterations) from a secret, using a random 16-byte salt and a random 12-byte initialization vector for each letter.',
+        text: 'When you seal a letter, the text is sent to our servers over an encrypted HTTPS connection. The server immediately encrypts it with AES-256-GCM, using a new random 256-bit key generated for that letter alone. That letter key is itself encrypted with a master key that is kept outside the database. Only the encrypted text and the encrypted letter key are stored.',
       },
       { type: 'h2', text: 'Step 2: What our servers store' },
       {
         type: 'p',
-        text: 'Our servers store the encrypted text, the scheduled delivery date, and the recipient\u2019s email address, which is needed to notify them. Attached media files are uploaded to a third-party storage provider. Your account details are stored as described in our Privacy Policy.',
+        text: 'Our servers store the encrypted text, the encrypted letter key, the scheduled delivery date, and the recipient’s email address, which is needed to notify them. Attached media files are uploaded to a third-party storage provider. Your account details are stored as described in our Privacy Policy.',
       },
       { type: 'h2', text: 'Step 3: Scheduled delivery' },
       {
         type: 'p',
-        text: 'A scheduler on our backend checks every minute for letters whose delivery date has passed. When a letter is due, we email the recipient a link to open it. The letter stays sealed until that date. Opening it requires the decryption step, which also runs in the browser.',
+        text: 'A scheduler on our backend checks every minute for letters whose delivery date has passed. When a letter is due, we email the recipient a link to open it. The letter stays sealed until that date. To open it, the recipient logs in with the email address it was sent to, and the server decrypts the letter for them. Each private read is recorded in an audit log.',
       },
       { type: 'h2', text: 'What this protects against' },
       {
         type: 'ul',
         items: [
-          'Your letter text is not sent over the network or stored in readable form.',
-          'Casual access to the database does not reveal the contents of a letter.',
+          'Your letter text is not stored in readable form.',
+          'A leaked database or a stolen backup on its own does not reveal the contents of a letter, because the keys are stored separately.',
           'Standard, well-reviewed algorithms are used instead of custom cryptography.',
         ],
       },
@@ -130,8 +130,10 @@ export const POSTS: BlogPost[] = [
       {
         type: 'ul',
         items: [
+          'Because the service manages encryption keys and decrypts letters when they are opened, someone who gained full control of our server could read them. We keep the keys apart from the database and log each private read, but those protections have limits.',
+          'Letters sealed with our earlier browser-side encryption keep that protection and are still opened in the browser.',
           'Letters set to public are intended to be shared and are handled differently from private letters.',
-          'Delivery depends on the recipient\u2019s email address staying valid. If you plan for ten years ahead, consider using an address you expect to keep.',
+          'Delivery depends on the recipient’s email address staying valid. If you plan for ten years ahead, consider using an address you expect to keep.',
           'No online service can guarantee anything for a decade. We recommend keeping a personal copy of anything truly irreplaceable.',
         ],
       },
@@ -157,7 +159,7 @@ export const POSTS: BlogPost[] = [
       {
         type: 'ol',
         items: [
-          'A child\u2019s 18th birthday: tell them what you saw in them when they were small.',
+          'A child’s 18th birthday: tell them what you saw in them when they were small.',
           'A graduation: share how proud you are, before they have even started.',
           'A wedding day: a letter to a friend or sibling, delivered on the morning itself.',
           'A first job or big move: encouragement for the nerves that come with new beginnings.',

@@ -28,7 +28,7 @@ export function UnsealUnlockCard({
           Letter Locked in Time
         </h2>
         <p className="text-xs text-white/50 max-w-sm mx-auto">
-          This capsule is protected with Zero-Knowledge AES-256-GCM. Enter the key to unseal it in your browser.
+          This capsule was sealed with our earlier browser-side encryption (AES-256-GCM). Enter the key to unseal it in your browser.
         </p>
       </div>
 

@@ -48,12 +48,12 @@ const PrivacyPage = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#991b1b]/20 bg-[#991b1b]/5 text-[11px] font-mono text-[#991b1b] dark:text-rose-300">
               <ShieldCheck className="w-3 h-3" />
-              <span>ZERO-KNOWLEDGE PRIVACY</span>
+              <span>ENCRYPTED AT REST</span>
             </div>
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Nov 20, 2026</span>
+              <span>Updated: Nov 30, 2026</span>
             </div>
           </div>
 
@@ -72,7 +72,7 @@ const PrivacyPage = () => {
               </a>
               ), operated by{' '}
               <span className="font-mono text-foreground">
-                Skillora iT Ltd., Chattagram, Bangladesh
+                Mohammed Morshed Alam, Chattogram, Bangladesh
               </span>
               , collects, handles, and safeguards data when you use our encrypted time-capsule
               platform.
@@ -98,9 +98,13 @@ const PrivacyPage = () => {
                 <strong className="text-foreground font-medium">
                   Encrypted Capsule Ciphertext:
                 </strong>{' '}
-                Private letters and attachments are encrypted locally in your browser using
-                AES-GCM-256 before transmission. We store only encrypted ciphertext and cannot read
-                your private content.
+                Letter text is encrypted on our servers with AES-256-GCM, using a separate key for
+                each letter, before it is stored. The keys are kept separately from the database.
+                The service can decrypt letters, and does so only to
+                show them to you or their recipient after the delivery date, or to publish letters
+                marked public. Private reads are recorded in an audit log. Attachments are stored
+                with our file-storage provider and are not encrypted by UnSeal. Capsules sealed with
+                our earlier browser-side encryption remain encrypted in the browser.
               </li>
               <li>
                 <strong className="text-foreground font-medium">
@@ -147,8 +151,8 @@ const PrivacyPage = () => {
                 Store, time-lock, and deliver scheduled capsules at the designated future date.
               </li>
               <li>
-                Activate paid features, including the $12 Vault Pass (3–5 Years) and $24 Long-Term
-                Vault Pass (5–10 Years), and respond to customer support inquiries.
+                Activate paid features, including the one-time Extended Capsule payment (3–10 Years,
+                $2.99–$9.99), and respond to customer support inquiries.
               </li>
               <li>
                 Maintain infrastructure security, prevent spam or abuse, and comply with legal
@@ -174,7 +178,7 @@ const PrivacyPage = () => {
             </div>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
-When you purchase a Vault Pass (3–5 Years, $12) or Long-Term Vault Pass (5–10 Years, $24),
+When you pay for an Extended Capsule letter (3–10 Years, $2.99–$9.99),
               payment credentials (such as card details) are collected and processed directly by{' '}
               <strong className="text-foreground font-medium">Paddle</strong>, our Merchant of
               Record. UnSeal does not store raw payment card numbers on its servers. Paddle may
@@ -212,7 +216,7 @@ When you purchase a Vault Pass (3–5 Years, $12) or Long-Term Vault Pass (5–1
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
               UnSeal uses strictly necessary browser storage and session cookies to support
-              authentication, client-side encryption state, and core site functionality.
+              authentication, your login session, and core site functionality.
             </p>
           </section>
 
@@ -229,8 +233,8 @@ When you purchase a Vault Pass (3–5 Years, $12) or Long-Term Vault Pass (5–1
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
               Depending on your jurisdiction, you may request access to, correction of, or deletion
-              of personal data associated with your account or support correspondence (excluding
-              encrypted ciphertext that cannot be decrypted without your key). To submit a privacy
+              of personal data associated with your account, your letters, or support correspondence.
+              To submit a privacy
               request, email{' '}
               <a
                 href="mailto:support@unsealme.com"

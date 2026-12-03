@@ -1,13 +1,10 @@
-
-
+import EncryptionPage from "@/components/encryptionPage";
 import FaqSection from "@/components/faq-accordion";
 import UnsealHero from "@/components/hero-banner";
 import HowItWorks from "@/components/how-it-works";
 import PricingSection from "@/components/pricing-section";
 import PublicVaultTeaser from "@/components/public-vault-teaser";
-import QuoteBanner from "@/components/quote-banner";
-import { SupportSection } from "@/components/SupportSection";
-import ZeroKnowledgeSection from "@/components/zero-knowledge-section";
+import QuoteBanner from "@/components/quote-banner";  
 
 export default function HomePage() {
   return (
@@ -15,12 +12,11 @@ export default function HomePage() {
       <section className="relative">
         <UnsealHero />
         <HowItWorks />
-        <ZeroKnowledgeSection />
+        <EncryptionPage />
         <PublicVaultTeaser />
         <FaqSection />
         <QuoteBanner />
-        <PricingSection />
-        <SupportSection />
+        <PricingSection /> 
       </section>
     </main>
   );

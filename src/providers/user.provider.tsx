@@ -16,7 +16,6 @@ interface IUserProviderValues {
   isLoading: boolean;
   setUser: (user: IUser | null) => void;
   refetchUser: () => void;
-  hasActiveSeal?: boolean;
 }
 
 const UserContext = createContext<IUserProviderValues | undefined>(undefined);

@@ -2,13 +2,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { decryptPublicLetter } from '@/lib/crypto';
+import { resolveLetterText } from '@/lib/crypto';
 import { Quote, Sparkles, Calendar, Lock } from 'lucide-react';
 
 interface PublicLetterProps {
   letter: {
     id: string;
-    encryptedContent: string;
+    encryptedContent?: string | null;
+    content?: string | null;
+    encryptionMode?: string | null;
     authorName?: string;
     deliverAt: string;
     createdAt: string;
@@ -24,7 +26,7 @@ export function PublicLetterCard({ letter }: PublicLetterProps) {
 
     async function runDecryption() {
       setIsDecrypting(true);
-      const text = await decryptPublicLetter(letter.encryptedContent);
+      const text = await resolveLetterText({ ...letter, visibility: 'public' });
       if (isMounted) {
         setDecryptedText(text);
         setIsDecrypting(false);
@@ -35,7 +37,7 @@ export function PublicLetterCard({ letter }: PublicLetterProps) {
     return () => {
       isMounted = false;
     };
-  }, [letter.encryptedContent]);
+  }, [letter]);
 
   return (
     <div className="relative p-6 rounded-2xl border border-border/80 bg-card text-card-foreground flex flex-col justify-between hover:border-[#991b1b]/40 transition-all shadow-md group">

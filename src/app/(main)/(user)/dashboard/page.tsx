@@ -65,7 +65,7 @@ const Dashboard = () => {
 
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[9px] text-muted-foreground">
                   <ShieldCheck className="size-3 text-emerald-500" />
-                  Zero-Knowledge
+                  AES-256-GCM
                 </span>
               </div>
 
@@ -75,7 +75,7 @@ const Dashboard = () => {
                 </h1>
 
                 <p className="mt-1.5 max-w-2xl text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
-                  Client-side encrypted parcels resting in mathematical stasis until their assigned temporal milestone arrives.
+                  Encrypted parcels resting in mathematical stasis until their assigned temporal milestone arrives.
                 </p>
               </div>
             </div>
@@ -191,7 +191,7 @@ const Dashboard = () => {
             ) : (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {filteredLetters.map((letter: UserLetter) => (
-                  <DashboardLetterCard key={letter._id} letter={letter} />
+                  <DashboardLetterCard key={letter._id} letter={letter} onUnlock={refetch} />
                 ))}
               </div>
             )}

@@ -1,4 +1,4 @@
-import LoginPage from './_componentss/login';
+import LoginPage from './_components/login';
 
 type PageProps = {
   searchParams: Promise<{

@@ -12,9 +12,9 @@ export interface GetMyLetterByIdVariables {
 export const SEAL_LETTER_MUTATION = gql`
   mutation SealDirectLetter($input: CreateLetterInput!) {
     sealLetter(input: $input) {
+      _id
       userId
       recipientEmail
-      encryptedContent
       deliverAt
       audience
       visibility
@@ -31,15 +31,13 @@ export const SEAL_LETTER_MUTATION = gql`
 export const GET_PUBLIC_LETTERS_QUERY = gql`
   query GetPublicLetters {
     publicLetters {
-      _id
-    recipientEmail
+      _id 
     encryptedContent
+    content
+    encryptionMode
     status
-    deliverAt
     audience
-    visibility
     authorName
-    status
     images
     audio
     videos
@@ -55,6 +53,8 @@ export const GET_MY_LETTERS_QUERY = gql`
       _id
       recipientEmail
       encryptedContent
+      content
+      encryptionMode
       status
       deliverAt
       createdAt
@@ -80,6 +80,8 @@ export const GET_MY_LETTER_BY_ID = gql`
       createdAt
       deliverAt
       encryptedContent
+      content
+      encryptionMode
       files
       images
       recipientEmail

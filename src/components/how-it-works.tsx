@@ -18,7 +18,7 @@ const steps: StepItem[] = [
   {
     step: '02',
     title: 'Seal',
-    description: 'Your message is encrypted before it leaves your device.',
+    description: 'Your message travels over HTTPS and is encrypted with its own key before it is stored.',
     icon: Shield,
   },
   {

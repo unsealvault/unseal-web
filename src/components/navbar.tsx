@@ -71,7 +71,7 @@ export function Navbar() {
                 UnSeal
               </span>
               <p className="text-[11px] sm:text-xs text-muted-foreground font-light">
-                Your thoughts. Forever.
+                Written for tomorrow.
               </p>
             </div>
           </Link>

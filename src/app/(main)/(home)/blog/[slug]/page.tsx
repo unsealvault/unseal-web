@@ -122,7 +122,7 @@ export default async function BlogPostPage({ params }: Props) {
           </p>
         </header>
 
-        <div className="mt-8 space-y-5 font-serif text-base leading-8 text-foreground/90 sm:text-lg">
+        <div className="mt-8 space-y-5 font-serif text-base leading-8 text-[#c4bdb8] sm:text-lg">
           {post.content.map(renderBlock)}
         </div>
 

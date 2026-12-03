@@ -10,11 +10,17 @@ export function calculateDeliveryDate(duration: string): string {
     case '1_year':
       targetDate.setFullYear(targetDate.getFullYear() + 1);
       break;
+    case '2_year':
+      targetDate.setFullYear(targetDate.getFullYear() + 2);
+      break;
     case '3_years':
       targetDate.setFullYear(targetDate.getFullYear() + 3);
       break;
     case '5_years':
       targetDate.setFullYear(targetDate.getFullYear() + 5);
+      break;
+    case '10_years':
+      targetDate.setFullYear(targetDate.getFullYear() + 10);
       break;
     default:
       targetDate.setFullYear(targetDate.getFullYear() + 1);

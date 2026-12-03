@@ -29,6 +29,16 @@ export function DeliverySettings({
   onEmailChange,
   onCustomDateChange,
 }: DeliverySettingsProps) {
+  // সর্বোচ্চ ১০ বছর (পেইড চিঠির সীমা)
+  const getMaxDateString = () => {
+    const max = new Date();
+    max.setDate(max.getDate() + 10 * 365);
+    const year = max.getFullYear();
+    const month = String(max.getMonth() + 1).padStart(2, '0');
+    const day = String(max.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const getTomorrowString = () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -162,7 +172,7 @@ export function DeliverySettings({
             </label>
 
             <span className="text-[10px] font-mono text-white/40">
-              Must be a future date
+              Future date, up to 10 years
             </span>
           </div>
 
@@ -170,6 +180,7 @@ export function DeliverySettings({
             type="date"
             required={duration === 'custom'}
             min={getTomorrowString()}
+            max={getMaxDateString()}
             value={customDate}
             onChange={(e) => {
               onCustomDateChange(e.target.value);

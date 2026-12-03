@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Sparkles
 } from 'lucide-react';
+import { getFileNameFromUrl } from '@/lib/media';
 
 interface UnsealMediaViewerProps {
   mediaUrls: string[];
@@ -29,15 +30,8 @@ export function UnsealMediaViewer({ mediaUrls }: UnsealMediaViewerProps) {
     }
   };
 
-  const getFileName = (url: string) => {
-    try {
-      const pathname = new URL(url).pathname;
-      const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
-      return decodeURIComponent(fileName) || 'attachment-file';
-    } catch {
-      return 'memory-attachment';
-    }
-  };
+  // ✅ ডুপ্লিকেট ফিক্স: লোকাল getFileName সরিয়ে শেয়ার্ড getFileNameFromUrl (src/lib/media.ts)
+  const getFileName = (url: string) => getFileNameFromUrl(url, 'attachment-file');
 
   const images = mediaUrls.filter((u) => getFileType(u) === 'image');
   const videos = mediaUrls.filter((u) => getFileType(u) === 'video');

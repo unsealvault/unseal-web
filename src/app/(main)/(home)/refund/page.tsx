@@ -52,7 +52,7 @@ const RefundPage = () => {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Nov 20, 2026</span>
+              <span>Updated: Nov 30, 2026</span>
             </div>
           </div>
 
@@ -71,7 +71,7 @@ const RefundPage = () => {
               </a>
               ), including the{' '}
               <strong className="text-foreground font-medium">
-                Vault Pass (3–5 Years) and Long-Term Vault Pass (5–10 Years)
+                Extended Capsule (3–10 Years, $2.99–$9.99 per letter)
               </strong>, processed via{' '}
               <strong className="text-foreground font-medium">Paddle</strong>.
             </p>
@@ -87,24 +87,26 @@ const RefundPage = () => {
                 <CheckCircle2 className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                1. Vault Pass Refunds
+                1. Extended Capsule Refunds
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
-              UnSeal offers two one-time Vault Passes: the Vault Pass (3–5 Years) for $12, which
-              unlocks scheduling 3 to 5 years ahead, and the Long-Term Vault Pass (5–10 Years) for
-              $24, which unlocks scheduling 5 to 10 years ahead. Both include expanded media limits
-              (5 images, 3 audios, 2 videos, and 5 files) and have no recurring subscriptions or
-              annual charges. You may request a refund within{' '}
+            <p className="text-sm text-muted-foreground font-light leading-relaxed">
+              UnSeal offers an Extended Capsule that lets you schedule a letter 3 to 10 years
+              ahead, along with full media support (images, audio, video, and files). Each
+              payment covers one letter. The price
+              depends on the delivery horizon you choose: $2.99 for 3 years, increasing by $1 for
+              each additional year, up to $9.99 for 10 years. Capsules scheduled up to 2 years
+              ahead are free and are not subject to a refund. The Extended Capsule has no recurring
+              subscription or annual charges. You may request a refund within{' '}
               <strong className="text-foreground font-medium">14 calendar days</strong> of purchase
               if:
             </p>
 
-            <ul className="space-y-2 text-xs text-muted-foreground list-disc pl-5 leading-relaxed">
+            <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5 leading-relaxed">
               <li>
                 A technical issue or billing error (such as a duplicate charge) prevented you from
-                receiving or using the purchased pass, and our support team was unable to resolve
+                scheduling the letter you paid for, and our support team was unable to resolve
                 it; or
               </li>
               <li>
@@ -125,34 +127,36 @@ const RefundPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-sm text-muted-foreground font-light leading-relaxed">
 If you believe you were charged incorrectly, including a duplicate payment or an incorrect
-              amount for a Vault Pass, contact support within 14 calendar days of the transaction.
+              amount for an Extended Capsule (for example, being charged a price that does not match the
+              horizon you selected), contact support within 14 calendar days of the transaction.
               We will review the transaction and, where appropriate, arrange a correction or refund
               in accordance with applicable law and the payment provider’s policies.
             </p>
           </section>
 
-          {/* 3. Non-Refundable Cases & Zero-Knowledge Note */}
+          {/* 3. Non-Refundable Cases */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <XCircle className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                3. Non-Refundable Situations &amp; Zero-Knowledge Note
+                3. Non-Refundable Situations
               </h2>
             </div>
 
-            <ul className="space-y-2 text-xs text-muted-foreground list-disc pl-5 leading-relaxed">
+            <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5 leading-relaxed">
               <li>
                 Requests submitted outside the 14-calendar-day window (except where required by
                 applicable law).
               </li>
               <li>
-                Inability to access encrypted content due to a lost passphrase, key, or access link
-                under our zero-knowledge architecture, or an invalid/inactive recipient email
-                address entered by the user.
+                Inability to access a letter because the recipient email address entered by the
+                user is invalid or inactive, or because the user lost access to the account or
+                email address it was sent to (or, for capsules sealed with our earlier
+                browser-side encryption, lost the key).
               </li>
               <li>
                 Accounts or capsules suspended due to violations of our{' '}
