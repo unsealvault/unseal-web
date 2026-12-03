@@ -1,33 +1,170 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { LockKeyhole, ShieldCheck, Clock3, Sparkles, Feather, Layers3 } from 'lucide-react';
+import { LockKeyhole, Clock3, Sparkles, Feather, Layers3 } from 'lucide-react';
 import { CapsuleForm } from '@/components/form/capsule-form';
-import { Button } from './ui/button'; 
+import { Button } from './ui/button';
 import { scrollToForm } from '@/lib/scroll-to-form';
 
-const UnsealHero = () => {
-  
+/**
+ * টাইম ডায়াল: মাঝখানে স্পষ্ট, কিনারায় মিলিয়ে যায়।
+ */
+const DIAL_MASK =
+  'radial-gradient(circle at 50% 50%, #000 25%, transparent 70%)';
 
+/**
+ * হালকা গ্রিড: শুধু ২৪px ছোট ঘর।
+ * বাঁ পাশে (ডায়ালের চারপাশে) স্পষ্ট, ডানে মিলিয়ে যায়।
+ */
+const GRID_MASK =
+  'radial-gradient(ellipse 70% 80% at 25% 50%, #000 20%, transparent 100%)';
+
+const SOFT_GRID_STYLE: CSSProperties = {
+  backgroundImage: [
+    'linear-gradient(to right, rgb(var(--grid-line) / 0.035) 1px, transparent 1px)',
+    'linear-gradient(to bottom, rgb(var(--grid-line) / 0.035) 1px, transparent 1px)',
+  ].join(','),
+  backgroundSize: '24px 24px, 24px 24px',
+  backgroundPosition: 'center top',
+  WebkitMaskImage: GRID_MASK,
+  maskImage: GRID_MASK,
+};
+
+/**
+ * ভাসমান ধুলিকণা (বাম পাশে কেন্দ্রীভূত)।
+ * বাড়াতে বা কমাতে এই অ্যারে এডিট করুন।
+ */
+const MOTES = [
+  { left: '4%',  bottom: '12%', delay: '0s', dur: '11s', size: 3 },
+  { left: '9%',  bottom: '30%', delay: '3s', dur: '14s', size: 2 },
+  { left: '14%', bottom: '8%',  delay: '6s', dur: '12s', size: 3 },
+  { left: '19%', bottom: '22%', delay: '1s', dur: '15s', size: 2 },
+  { left: '24%', bottom: '5%',  delay: '8s', dur: '13s', size: 3 },
+  { left: '29%', bottom: '28%', delay: '4s', dur: '16s', size: 2 },
+  { left: '34%', bottom: '10%', delay: '2s', dur: '12s', size: 3 },
+  { left: '39%', bottom: '20%', delay: '7s', dur: '14s', size: 2 },
+  { left: '12%', bottom: '45%', delay: '5s', dur: '15s', size: 3 },
+  { left: '26%', bottom: '50%', delay: '9s', dur: '11s', size: 2 },
+];
+
+const UnsealHero = () => {
   return (
-    <section className="relative flex w-full items-center overflow-hidden bg-[#07080a] pt-28 pb-12 sm:pb-16 md:pt-28 md:pb-20">
+    <section className="relative flex w-full items-center overflow-hidden bg-[#faf8f5] pt-28 pb-12 dark:bg-[#07080a] sm:pb-16 md:pt-28 md:pb-20">
       {/* Background Envelope Image */}
-      <div className="pointer-events-none absolute inset-0 z-0 bg-no-repeat bg-size-[auto_70%] bg-position-[left_-120px_center] opacity-[0.12] sm:bg-size-[auto_75%] sm:bg-position-[left_-80px_center] sm:opacity-[0.16] md:bg-size-[auto_80%] md:bg-position-[left_-50px_center] md:opacity-[0.2] lg:bg-cover lg:bg-position-[left_-20px_center] lg:opacity-[0.25] xl:bg-position-[left_center] xl:opacity-[0.3]" style={{ backgroundImage: "url('/unseal-hero-bg.png')" }} />
+      <div className="pointer-events-none absolute inset-0 z-0 opacity-40 dark:opacity-100">
+        <div
+          className="absolute inset-0 bg-no-repeat bg-size-[auto_70%] bg-position-[left_-120px_center] opacity-[0.12] sm:bg-size-[auto_75%] sm:bg-position-[left_-80px_center] sm:opacity-[0.16] md:bg-size-[auto_80%] md:bg-position-[left_-50px_center] md:opacity-[0.2] lg:bg-cover lg:bg-position-[left_-20px_center] lg:opacity-[0.25] xl:bg-position-[left_center] xl:opacity-[0.3]"
+          style={{ backgroundImage: "url('/unseal-hero-bg.png')" }}
+        />
+      </div>
 
       {/* Main Overlay */}
-      <div className="absolute inset-0 z-1 bg-linear-to-b from-[#07080a] via-[#07080a]/90 via-40% to-[#07080a]/60 lg:via-[#07080a]/80 lg:via-55% lg:to-[#07080a]/40" />
+      <div className="absolute inset-0 z-1 bg-linear-to-b from-[#faf8f5] via-[#faf8f5]/90 via-40% to-[#faf8f5]/60 dark:from-[#07080a] dark:via-[#07080a]/90 dark:to-[#07080a]/60 lg:via-[#faf8f5]/80 lg:via-55% lg:to-[#faf8f5]/40 lg:dark:via-[#07080a]/80 lg:dark:to-[#07080a]/40" />
+
+      {/* Soft Grid + Time Dial + Floating Motes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-1 overflow-hidden [--grid-line:153_27_27] dark:[--grid-line:255_255_255]"
+      >
+        {/* হালকা গ্রিড (শুধু ছোট ঘর) */}
+        <div className="absolute inset-0 dark:opacity-70" style={SOFT_GRID_STYLE} />
+
+        {/* ডায়াল (বাম পাশে) */}
+        <div
+          className="absolute left-1/2 top-1/2 size-[640px] -translate-x-1/2 -translate-y-1/2 text-red-800/25 dark:text-red-400/20 sm:size-[780px] lg:left-[-12%] lg:right-auto lg:top-1/2 lg:size-[900px] lg:translate-x-0"
+          style={{ WebkitMaskImage: DIAL_MASK, maskImage: DIAL_MASK }}
+        >
+          <svg viewBox="0 0 800 800" fill="none" className="size-full">
+            {/* বাইরের ঘন্টার দাগ (ধীরে ঘড়ির কাঁটার দিকে) */}
+            <g className="animate-dial-cw">
+              <circle
+                cx="400"
+                cy="400"
+                r="380"
+                stroke="currentColor"
+                strokeWidth="14"
+                strokeDasharray="1.5 18.4"
+              />
+              <circle cx="400" cy="400" r="368" stroke="currentColor" strokeWidth="1" />
+            </g>
+
+            {/* মাঝের রিং (উল্টো দিকে) */}
+            <g className="animate-dial-ccw">
+              <circle
+                cx="400"
+                cy="400"
+                r="300"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeDasharray="4 10"
+              />
+              <circle
+                cx="400"
+                cy="400"
+                r="250"
+                stroke="currentColor"
+                strokeWidth="6"
+                strokeDasharray="1 14.7"
+              />
+            </g>
+
+            {/* ভেতরের স্থির রিং */}
+            <circle cx="400" cy="400" r="190" stroke="currentColor" strokeWidth="1" />
+            <circle
+              cx="400"
+              cy="400"
+              r="130"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="2 6"
+            />
+
+            {/* সময়ের কাঁটা */}
+            <g className="animate-dial-hand">
+              <line
+                x1="400"
+                y1="400"
+                x2="400"
+                y2="40"
+                stroke="#dc2626"
+                strokeOpacity="0.7"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <circle cx="400" cy="400" r="4" fill="#dc2626" fillOpacity="0.8" />
+            </g>
+          </svg>
+        </div>
+
+        {/* ভাসমান ধুলিকণা */}
+        {MOTES.map((m, i) => (
+          <span
+            key={i}
+            className="absolute animate-mote rounded-full bg-amber-500/60 blur-[0.5px] dark:bg-amber-200/70"
+            style={{
+              left: m.left,
+              bottom: m.bottom,
+              width: m.size,
+              height: m.size,
+              animationDelay: m.delay,
+              animationDuration: m.dur,
+            }}
+          />
+        ))}
+      </div>
 
       {/* Top Navbar Blend */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-2 h-40 bg-linear-to-b from-[#07080a] via-[#07080a]/80 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-2 h-40 bg-linear-to-b from-[#faf8f5] via-[#faf8f5]/80 to-transparent dark:from-[#07080a] dark:via-[#07080a]/80" />
 
       {/* Bottom Fade */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-2 h-40 bg-linear-to-t from-[#07080a] via-[#07080a]/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-2 h-40 bg-linear-to-t from-[#faf8f5] via-[#faf8f5]/70 to-transparent dark:from-[#07080a] dark:via-[#07080a]/70" />
 
       {/* Ambient Red Glow */}
-      <div className="pointer-events-none absolute right-[-15%] top-[20%] z-1 size-64 rounded-full bg-red-950/20 blur-[100px] sm:right-[-5%] sm:size-80 md:right-[5%] md:size-96 md:blur-[130px] lg:right-[15%] lg:top-[25%] lg:size-87.5 lg:blur-[140px]" />
+      <div className="pointer-events-none absolute right-[-15%] top-[20%] z-1 size-64 rounded-full bg-red-300/30 blur-[100px] dark:bg-red-950/20 sm:right-[-5%] sm:size-80 md:right-[5%] md:size-96 md:blur-[130px] lg:right-[15%] lg:top-[25%] lg:size-87.5 lg:blur-[140px]" />
 
       {/* Secondary Glow */}
-      <div className="pointer-events-none absolute bottom-[10%] left-[-20%] z-1 size-56 rounded-full bg-red-950/10 blur-[100px] sm:left-[-10%] sm:size-72 lg:hidden" />
+      <div className="pointer-events-none absolute bottom-[10%] left-[-20%] z-1 size-56 rounded-full bg-red-200/30 blur-[100px] dark:bg-red-950/10 sm:left-[-10%] sm:size-72 lg:hidden" />
 
       {/* Main Content */}
       <div className="relative z-10 mx-auto w-full max-w-337.5 px-6">
@@ -36,56 +173,51 @@ const UnsealHero = () => {
           <div className="flex flex-col space-y-5 sm:space-y-8 lg:col-span-6">
             {/* Badge & Live Pulse */}
             <div className="flex items-center gap-3">
-              <Badge variant="outline" className="inline-flex items-center gap-1.5 rounded-full border-red-500/25 bg-red-950/30 px-3 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-red-400 shadow-[0_0_15px_rgba(239,68,68,0.1)] backdrop-blur-sm sm:px-3.5 sm:text-[10px] sm:tracking-[0.3em]">
-                <Sparkles className="size-3 text-red-400" />
+              <Badge
+                variant="outline"
+                className="inline-flex items-center gap-1.5 rounded-full border-red-600/30 bg-red-50 px-3 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-red-700 shadow-[0_0_15px_rgba(239,68,68,0.08)] backdrop-blur-sm dark:border-red-500/25 dark:bg-red-950/30 dark:text-red-400 dark:shadow-[0_0_15px_rgba(239,68,68,0.1)] sm:px-3.5 sm:text-[10px] sm:tracking-[0.3em]"
+              >
+                <Sparkles className="size-3 text-red-600 dark:text-red-400" />
                 Digital Time Capsule
               </Badge>
-              <div className="flex items-center gap-1.5 font-mono text-[10px] text-emerald-400/80">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] text-emerald-600 dark:text-emerald-400/80">
                 <span className="relative flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75 dark:bg-emerald-400" />
                   <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                 </span>
                 <span>Vault Active</span>
               </div>
             </div>
 
-            <div className="relative inline-block max-w-2xl select-none group">
-
-
+            <div className="group relative inline-block max-w-2xl select-none">
               <h1 className="leading-[1.08] tracking-tight">
-                {/* প্রথম লাইন: Write it. + Feel it. */}
-                <span className="block text-4xl sm:text-[52px] font-serif">
-                  <span className="text-[#fcfbf9] font-semibold drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-                    Write it.{" "}
+                <span className="block font-serif text-4xl sm:text-[52px]">
+                  <span className="font-semibold text-zinc-900 dark:text-[#fcfbf9] dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+                    Write it.{' '}
                   </span>
-                  {/* Feel it: উষ্ণ সোনালী আলো যা হোভারে উজ্জ্বল হয় */}
-                  <span className="inline-block italic font-semibold bg-gradient-to-r from-amber-200 via-amber-100 to-amber-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(245,158,11,0.4)] transition-all duration-300 hover:drop-shadow-[0_0_28px_rgba(245,158,11,0.7)]">
+                  <span className="inline-block bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700 bg-clip-text font-semibold italic text-transparent transition-all duration-300 dark:from-amber-200 dark:via-amber-100 dark:to-amber-300 dark:drop-shadow-[0_0_18px_rgba(245,158,11,0.4)] dark:hover:drop-shadow-[0_0_28px_rgba(245,158,11,0.7)]">
                     Feel it.
                   </span>
                 </span>
 
-                {/* দ্বিতীয় লাইন: সিনেমাটিক ফ্লুইড রেড গ্রেডিয়েন্ট (স্বয়ংক্রিয় চলমান আলো) */}
-                <span className="relative mt-1 block font-serif italic text-4xl sm:text-[52px] mfont-normal">
-                  {/* পেছনের রক্তিম ডাইনামিক আভা (Aura) */}
+                <span className="relative mt-1 block font-serif text-4xl font-normal italic sm:text-[52px]">
                   <span
-                    className="pointer-events-none absolute -inset-x-4 -inset-y-1 -z-10 rounded-2xl bg-gradient-to-r from-red-600/30 via-rose-500/20 to-transparent blur-xl animate-aura"
+                    className="pointer-events-none absolute -inset-x-4 -inset-y-1 -z-10 animate-aura rounded-2xl bg-gradient-to-r from-red-500/15 via-rose-400/10 to-transparent blur-xl dark:from-red-600/30 dark:via-rose-500/20"
                     aria-hidden="true"
                   />
-
-                  {/* টেক্সটের ভেতরে রঙের চলমান স্রোত */}
-                  <span className="animate-text-flow bg-clip-text text-transparent font-semibold bg-gradient-to-r from-[#ef4444] via-[#fb7185] via-50% to-[#b91c1c] drop-shadow-[0_0_22px_rgba(244,63,94,0.4)]">
+                  <span className="animate-text-flow bg-gradient-to-r from-[#dc2626] via-[#e11d48] via-50% to-[#991b1b] bg-clip-text font-semibold text-transparent dark:from-[#ef4444] dark:via-[#fb7185] dark:to-[#b91c1c] dark:drop-shadow-[0_0_22px_rgba(244,63,94,0.4)]">
                     Seal it. Become it.
                   </span>
                 </span>
               </h1>
 
-              {/* নিচের বাঁকা রেড আর্ক (Arc Stroke) - পালসিং লাইট ইফেক্ট সহ */}
-              <div className="relative -mt-1 sm:-mt-2 flex w-full justify-center pointer-events-none">
+              {/* Arc Stroke */}
+              <div className="pointer-events-none relative -mt-1 flex w-full justify-center sm:-mt-2">
                 <svg
                   viewBox="0 0 320 20"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-[75%] sm:w-[70%] max-w-[340px] overflow-visible animate-arc-glow transition-transform duration-500 group-hover:scale-105"
+                  className="w-[75%] max-w-[340px] animate-arc-glow overflow-visible transition-transform duration-500 group-hover:scale-105 sm:w-[70%]"
                 >
                   <defs>
                     <linearGradient id="arcGlowAnimated" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -107,20 +239,19 @@ const UnsealHero = () => {
             </div>
 
             {/* Description */}
-            <p className="max-w-xl text-xs font-light leading-relaxed text-white/60 sm:text-base ">
+            <p className="max-w-xl text-xs font-light leading-relaxed text-zinc-600 dark:text-white/60 sm:text-base">
               A private digital time capsule for your thoughts, memories,
               letters, and future confessions. Write what matters today.
               Open it when the time is right.
             </p>
 
-
-            {/* Emotional Message & Action Block (Plain, Universal English) */}
-            <div className="space-y-4 pt-1 max-w-xl">
-              <div className="space-y-1.5 border-l-2 border-red-700/60 pl-3.5 sm:pl-4">
-                <p className="font-serif italic text-sm sm:text-base leading-relaxed text-zinc-200">
+            {/* Emotional Message & Action Block */}
+            <div className="max-w-xl space-y-4 pt-1">
+              <div className="space-y-1.5 border-l-2 border-red-600/60 pl-3.5 dark:border-red-700/60 sm:pl-4">
+                <p className="font-serif text-sm italic leading-relaxed text-zinc-800 dark:text-zinc-200 sm:text-base">
                   “Some words are meant for tomorrow.”
                 </p>
-                <p className="text-xs sm:text-[13px] font-light leading-relaxed text-zinc-400">
+                <p className="text-xs font-light leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-[13px]">
                   Write a private letter to your future self or someone you love. Sealed safely in time until the day you choose to open it.
                 </p>
               </div>
@@ -128,60 +259,41 @@ const UnsealHero = () => {
               <div className="pt-1">
                 <Button
                   onClick={scrollToForm}
-                  className="group relative inline-flex h-11 items-center gap-2.5 rounded-lg bg-gradient-to-r from-[#b91c1c] via-[#991b1b] to-[#7f1d1d] px-6 text-xs font-medium uppercase tracking-wider text-white shadow-[0_0_25px_rgba(185,28,28,0.4)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(225,29,72,0.6)] cursor-pointer"
+                  className="group relative inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-lg bg-gradient-to-r from-[#b91c1c] via-[#991b1b] to-[#7f1d1d] px-6 text-xs font-medium uppercase tracking-wider text-white shadow-[0_4px_20px_rgba(185,28,28,0.3)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_6px_28px_rgba(225,29,72,0.4)] dark:shadow-[0_0_25px_rgba(185,28,28,0.4)] dark:hover:shadow-[0_0_35px_rgba(225,29,72,0.6)]"
                 >
                   <Feather className="size-4 text-rose-200 transition-transform duration-300 group-hover:-rotate-12" />
                   <span> Seal a Letter </span>
                 </Button>
               </div>
-
             </div>
 
             {/* Security Features */}
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/10 pt-4 font-mono text-[9px] text-white/60 sm:gap-x-5 sm:gap-y-4 sm:text-[10px] md:gap-x-6 md:text-[11px]">
-              {/* AES Encryption */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-black/10 pt-4 font-mono text-[9px] text-zinc-600 dark:border-white/10 dark:text-white/60 sm:gap-x-5 sm:gap-y-4 sm:text-[10px] md:gap-x-6 md:text-[11px]">
               <div className="flex items-center gap-2">
-                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-900/40 bg-red-950/40 sm:size-7">
+                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/40 sm:size-7">
                   <LockKeyhole className="size-3 text-[#dc2626] sm:size-3.5" />
                 </div>
                 <span>AES-256 Encrypted</span>
               </div>
 
-              <span className="hidden h-4 w-px bg-white/10 sm:block" />
+              <span className="hidden h-4 w-px bg-black/10 dark:bg-white/10 sm:block" />
 
-              {/* Envelope Encryption */}
               <div className="flex items-center gap-2">
-                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-900/40 bg-red-950/40 sm:size-7">
+                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/40 sm:size-7">
                   <Layers3 className="size-3 text-[#dc2626] sm:size-3.5" />
                 </div>
                 <span>Envelope Encryption</span>
               </div>
 
-              <span className="hidden h-4 w-px bg-white/10 sm:block" />
+              <span className="hidden h-4 w-px bg-black/10 dark:bg-white/10 sm:block" />
 
-              {/* Time Locked */}
               <div className="flex items-center gap-2">
-                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-900/40 bg-red-950/40 sm:size-7">
+                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/40 sm:size-7">
                   <Clock3 className="size-3 text-[#dc2626] sm:size-3.5" />
                 </div>
                 <span>Time-Locked</span>
               </div>
             </div>
-
-
-            {/* Social Proof & Trust Counter (খালি জায়গা ব্যালান্স করার জন্য) */}
-            {/* <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-zinc-400">
-              <div className="flex -space-x-1.5 overflow-hidden">
-                <div className="inline-block size-5 rounded-full ring-1 ring-zinc-800 bg-red-900/60" />
-                <div className="inline-block size-5 rounded-full ring-1 ring-zinc-800 bg-rose-800/60" />
-                <div className="inline-block size-5 rounded-full ring-1 ring-zinc-800 bg-amber-900/60" />
-              </div>
-              <span className="text-zinc-400/80">
-                <strong className="text-zinc-200 font-semibold">1,400+</strong> letters sealed in time
-              </span>
-            </div> */}
-
           </div>
 
           {/* Right Column - Capsule Form */}

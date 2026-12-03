@@ -20,6 +20,16 @@ interface DeliverySettingsProps {
   onCustomDateChange: (value: string) => void;
 }
 
+const LABEL =
+  'text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-white/50 block';
+const FIELD =
+  'w-full rounded-lg bg-white/60 border border-black/10 px-3 text-xs text-zinc-900 box-border dark:bg-white/5 dark:border-white/10 dark:text-white';
+const FOCUS_RING =
+  'focus:ring-1 focus:ring-[#991b1b] focus:border-[#991b1b]';
+const HINT_MUTED = 'text-zinc-500 dark:text-white/40 ml-2 font-mono text-[10px]';
+const HINT_ROSE =
+  'text-rose-600 dark:text-rose-400/80 ml-2 font-mono text-[10px]';
+
 export function DeliverySettings({
   audience,
   duration,
@@ -53,9 +63,7 @@ export function DeliverySettings({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full items-start">
         {/* Duration Dropdown */}
         <div className="space-y-1.5 w-full">
-          <label className="text-[11px] font-mono uppercase tracking-wider text-white/50 block">
-            Unseal after
-          </label>
+          <label className={LABEL}>Unseal after</label>
 
           <Select
             value={duration}
@@ -68,70 +76,40 @@ export function DeliverySettings({
           >
             <SelectTrigger
               style={{ height: '44px' }}
-              className="w-full rounded-lg bg-white/5 border border-white/10 px-3 text-xs text-white flex items-center justify-between box-border focus:ring-1 focus:ring-[#991b1b] focus:border-[#991b1b]"
+              className={`${FIELD} ${FOCUS_RING} flex items-center justify-between`}
             >
               <SelectValue placeholder="When should this open?" />
             </SelectTrigger>
 
-            <SelectContent className="max-h-64 bg-[#0c0d12] border-white/10 text-white text-xs py-1 z-50">
-              <SelectItem
-                value="6_months"
-                className="cursor-pointer py-2.5"
-              >
+            <SelectContent className="max-h-64 bg-white border-black/10 text-zinc-900 dark:bg-[#0c0d12] dark:border-white/10 dark:text-white text-xs py-1 z-50">
+              <SelectItem value="6_months" className="cursor-pointer py-2.5">
                 <span className="font-medium">6 Months</span>
-                <span className="text-white/40 ml-2 font-mono text-[10px]">
-                  — Mid-Year Reflection
-                </span>
+                <span className={HINT_MUTED}>— Mid-Year Reflection</span>
               </SelectItem>
 
-              <SelectItem
-                value="1_year"
-                className="cursor-pointer py-2.5"
-              >
+              <SelectItem value="1_year" className="cursor-pointer py-2.5">
                 <span className="font-medium">1 Year</span>
-                <span className="text-white/40 ml-2 font-mono text-[10px]">
-                  — Next Year's Self
-                </span>
+                <span className={HINT_MUTED}>— Next Year's Self</span>
               </SelectItem>
 
-              <SelectItem
-                value="2_year"
-                className="cursor-pointer py-2.5"
-              >
+              <SelectItem value="2_year" className="cursor-pointer py-2.5">
                 <span className="font-medium">2 Year</span>
-                <span className="text-white/40 ml-2 font-mono text-[10px]">
-                  — Two Year Capsule
-                </span>
+                <span className={HINT_MUTED}>— Two Year Capsule</span>
               </SelectItem>
 
-              <SelectItem
-                value="3_years"
-                className="cursor-pointer py-2.5"
-              >
+              <SelectItem value="3_years" className="cursor-pointer py-2.5">
                 <span className="font-medium">3 Years</span>
-                <span className="text-rose-400/80 ml-2 font-mono text-[10px]">
-                  — Career & Growth
-                </span>
+                <span className={HINT_ROSE}>— Career & Growth</span>
               </SelectItem>
 
-              <SelectItem
-                value="5_years"
-                className="cursor-pointer py-2.5"
-              >
+              <SelectItem value="5_years" className="cursor-pointer py-2.5">
                 <span className="font-medium">5 Years</span>
-                <span className="text-rose-400/80 ml-2 font-mono text-[10px]">
-                  — Long-term Capsule
-                </span>
+                <span className={HINT_ROSE}>— Long-term Capsule</span>
               </SelectItem>
 
-              <SelectItem
-                value="custom"
-                className="cursor-pointer py-2.5"
-              >
+              <SelectItem value="custom" className="cursor-pointer py-2.5">
                 <span className="font-medium">Specific Date</span>
-                <span className="text-rose-400/80 ml-2 font-mono text-[10px]">
-                  — Pick calendar date
-                </span>
+                <span className={HINT_ROSE}>— Pick calendar date</span>
               </SelectItem>
             </SelectContent>
           </Select>
@@ -139,10 +117,8 @@ export function DeliverySettings({
 
         {/* Destination Email */}
         <div className="space-y-1.5 w-full">
-          <label className="text-[11px] font-mono uppercase tracking-wider text-white/50 block">
-            {audience === 'self'
-              ? 'Your Future Email'
-              : 'Recipient Email'}
+          <label className={LABEL}>
+            {audience === 'self' ? 'Your Future Email' : 'Recipient Email'}
           </label>
 
           <Input
@@ -157,7 +133,7 @@ export function DeliverySettings({
                 : 'recipient.email@address.com'
             }
             style={{ height: '44px' }}
-            className="w-full rounded-lg bg-white/5 border border-white/10 px-3 text-xs text-white placeholder:text-white/40 box-border focus-visible:ring-1 focus-visible:ring-[#991b1b] focus-visible:border-[#991b1b] disabled:opacity-70 disabled:cursor-not-allowed"
+            className={`${FIELD} placeholder:text-zinc-500 dark:placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-[#991b1b] focus-visible:border-[#991b1b] disabled:opacity-70 disabled:cursor-not-allowed`}
           />
         </div>
       </div>
@@ -166,12 +142,12 @@ export function DeliverySettings({
       {duration === 'custom' && (
         <div className="w-full space-y-1.5 pt-1 animate-in fade-in-50 duration-200">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-mono uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+            <label className="text-[11px] font-mono uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" />
               <span>Target Unseal Date</span>
             </label>
 
-            <span className="text-[10px] font-mono text-white/40">
+            <span className="text-[10px] font-mono text-zinc-500 dark:text-white/40">
               Future date, up to 10 years
             </span>
           </div>
@@ -186,7 +162,7 @@ export function DeliverySettings({
               onCustomDateChange(e.target.value);
             }}
             style={{ height: '44px' }}
-            className="w-full rounded-lg bg-white/5 border border-rose-900/40 focus-visible:border-rose-500/50 text-xs text-white cursor-pointer px-3 box-border [color-scheme:dark]"
+            className="w-full rounded-lg bg-white/60 border border-rose-300/60 text-zinc-900 dark:bg-white/5 dark:border-rose-900/40 dark:text-white focus-visible:border-rose-500/50 text-xs cursor-pointer px-3 box-border [color-scheme:light] dark:[color-scheme:dark]"
           />
         </div>
       )}

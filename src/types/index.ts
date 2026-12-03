@@ -9,6 +9,45 @@ export interface IUser {
   updatedAt: string;
 }
 
+export interface IUserPreferences {
+  defaultPublicAnonymous: boolean;
+  reminderOneMonth: boolean;
+  reminderOneWeek: boolean;
+}
+
+export interface IUserProfile {
+  _id: string;
+  name?: string | null;
+  email: string;
+  createdAt: string;
+  penName?: string | null;
+  bio?: string | null;
+  backupEmail?: string | null;
+  preferences: IUserPreferences;
+}
+
+// Dashboard's Total / Locked / Unsealed matches with this 
+export interface ILetterStats {
+  total: number;
+  locked: number;
+  unsealed: number;
+}
+
+// Emty string received = penName / bio / backupEmail will be deleted
+export interface UpdateProfileInput {
+  name?: string;
+  penName?: string;
+  bio?: string;
+  backupEmail?: string;
+}
+
+export type UpdatePreferencesInput = Partial<IUserPreferences>;
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface SealLetterData {
   sealLetter: {
     _id: string;
@@ -28,10 +67,8 @@ export interface SealLetterData {
 
 export interface UserLetter {
   _id: string;
-  recipientEmail: string;
-  // পুরনো (client-mode) চিঠিতে ciphertext; নতুন চিঠিতে null
-  encryptedContent?: string | null;
-  // সার্ভার ডিক্রিপ্ট করা লেখা (ডেলিভারি তারিখের পর, শুধু owner/recipient)
+  recipientEmail: string; 
+  encryptedContent?: string | null; 
   content?: string | null;
   encryptionMode?: 'server' | 'client' | string;
   status: string;
@@ -49,15 +86,11 @@ export interface UserLetter {
 
 export interface PaymentHistoryItem {
   _id: string;
-  transactionId?: string | null;
-  // Paddle invoice number (পুরনো রেকর্ডে না-ও থাকতে পারে)
-  invoiceNumber?: string | null;
-  // "Visa •••• 4242" / "PayPal" ... (অজানা হলে null)
-  paymentMethod?: string | null;
-  // completed | refunded | chargeback
+  transactionId?: string | null; 
+  invoiceNumber?: string | null; 
+  paymentMethod?: string | null; 
   status: string;
-  years: number;
-  // সেন্টে (499 = $4.99)
+  years: number; 
   amountCents?: number | null;
   currency?: string | null;
   consumed: boolean;
@@ -65,7 +98,6 @@ export interface PaymentHistoryItem {
   recipientEmail?: string | null;
   deliverAt?: string | null;
   paidAt?: string | null;
-  refundedAt?: string | null;
-  // লগইন ছাড়া (গেস্ট) পেমেন্ট, ইমেইল মিলে অ্যাকাউন্টে দেখানো হচ্ছে
+  refundedAt?: string | null; 
   paidAsGuest?: boolean;
 }

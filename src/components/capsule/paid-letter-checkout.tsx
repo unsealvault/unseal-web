@@ -20,9 +20,13 @@ interface PaidLetterCheckoutProps {
 }
 
 const WRAPPER =
-  'rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-4.5 flex items-start gap-3.5 text-left animate-in fade-in duration-300';
-const TITLE = 'text-xs font-semibold text-amber-200 font-mono tracking-wide';
-const BODY = 'text-xs sm:text-[13px] text-amber-300/80 leading-relaxed';
+  'rounded-xl border border-amber-500/40 bg-amber-500/10 dark:border-amber-500/30 dark:bg-amber-500/5 p-4 sm:p-4.5 flex items-start gap-3.5 text-left animate-in fade-in duration-300';
+const TITLE =
+  'text-xs font-semibold text-amber-800 dark:text-amber-200 font-mono tracking-wide';
+const BODY =
+  'text-xs sm:text-[13px] text-amber-900/80 dark:text-amber-300/80 leading-relaxed';
+const ICON_BOX =
+  'p-2 rounded-lg bg-amber-500/15 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5';
 
 export function PaidLetterCheckout({
   requiredYears,
@@ -37,7 +41,7 @@ export function PaidLetterCheckout({
   if (phase === 'confirming') {
     return (
       <div id="letter-payment" className={WRAPPER} role="status">
-        <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 shrink-0 mt-0.5">
+        <div className={ICON_BOX}>
           <Loader2 className="size-4 animate-spin" />
         </div>
         <div className="space-y-0.5">
@@ -55,7 +59,7 @@ export function PaidLetterCheckout({
   if (phase === 'delayed' || phase === 'external') {
     return (
       <div id="letter-payment" className={WRAPPER} role="status">
-        <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 shrink-0 mt-0.5">
+        <div className={ICON_BOX}>
           <Sparkles className="size-4" />
         </div>
         <div className="space-y-2">
@@ -72,7 +76,7 @@ export function PaidLetterCheckout({
           <Button
             type="button"
             onClick={onRecheck}
-            className="h-8 cursor-pointer bg-amber-500/15 px-3 text-[11px] text-amber-200 hover:bg-amber-500/25"
+            className="h-8 cursor-pointer bg-amber-500/20 px-3 text-[11px] text-amber-900 hover:bg-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
           >
             {phase === 'external' ? 'I’ve paid — check status' : 'Check again'}
           </Button>
@@ -85,7 +89,7 @@ export function PaidLetterCheckout({
   if (isPaid) {
     return (
       <div id="letter-payment" className={WRAPPER}>
-        <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 mt-0.5">
+        <div className="p-2 rounded-lg bg-emerald-500/15 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5">
           <CheckCircle2 className="size-4" />
         </div>
         <div className="space-y-0.5">
@@ -101,7 +105,7 @@ export function PaidLetterCheckout({
   /* ---------- পেমেন্ট লাগবে ---------- */
   return (
     <div id="letter-payment" className={WRAPPER}>
-      <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 shrink-0 mt-0.5">
+      <div className={ICON_BOX}>
         <Sparkles className="size-4" />
       </div>
       <div className="min-w-0 flex-1 space-y-1">
@@ -114,13 +118,13 @@ export function PaidLetterCheckout({
           needed, and each letter is paid separately.
         </p>
         {smallerPaidYears ? (
-          <p className="text-[11px] text-amber-300/70">
+          <p className="text-[11px] text-amber-800/80 dark:text-amber-300/70">
             You already have a payment covering up to {smallerPaidYears} years.
             Choose a date within that period to use it, or pay for this longer
             date.
           </p>
         ) : null}
-        <p className="text-[11px] text-amber-300/60">
+        <p className="text-[11px] text-amber-800/70 dark:text-amber-300/60">
           Taxes are shown at checkout.
         </p>
       </div>
