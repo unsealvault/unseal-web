@@ -11,6 +11,8 @@ import { AudienceSwitcher } from './audience-switcher';
 import { PrivacySetting } from './privacy-settings';
 import { DeliverySettings } from './delivery-settings';
 import { CapsuleFormState } from '@/hooks/use-capsule-form';
+import { TurnstileWidget } from '@/components/turnstile-widget';
+import { useUser } from '@/providers/user.provider';
  
 
 interface CapsuleFormBodyProps {
@@ -18,6 +20,8 @@ interface CapsuleFormBodyProps {
 }
 
 export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
+  // গেস্ট হলেই captcha লাগে (লগইন-করা ইউজারের জন্য API নিজেই বাদ দেয়)
+  const { user, isLoading: isUserLoading } = useUser();
   const {
     audience,
     visibility,
@@ -96,6 +100,8 @@ export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
             onRecheck={payment.recheck}
           />
         )}
+
+        {!isUserLoading && !user && <TurnstileWidget className="flex justify-center" />}
 
         <div onClick={() => !isSealing && handleSeal()}>
           <SealButton

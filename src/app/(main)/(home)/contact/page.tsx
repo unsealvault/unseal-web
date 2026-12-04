@@ -21,6 +21,7 @@ import { FormSelect } from "@/components/reuse/form-select";
 import { FormTextarea } from "@/components/reuse/form-textarea";
 import { useContact } from "@/hooks/use-contact";
 import { FormInput } from "@/components/reuse/form-input"; 
+import { TurnstileWidget } from "@/components/turnstile-widget";
 
 const TOPICS = [
   "General Support",
@@ -211,6 +212,8 @@ const ContactPage = () => {
                     placeholder="Share your question, order reference, or request..."
                     className="min-h-30 sm:min-h-37.5 dark:bg-transparent"
                   />
+
+                  <TurnstileWidget />
 
                   <Button
                     type="submit"

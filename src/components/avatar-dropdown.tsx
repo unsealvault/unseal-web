@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import {
   User,
-  ScrollText, 
+  ScrollText,
   Settings,
   LogOut,
   CreditCard
@@ -23,6 +23,8 @@ import { useUser } from '@/providers/user.provider';
 import { usePathname, useRouter } from 'next/navigation';
 import { protectedRoutes } from '@/constant';
 import { logout } from '@/actions/auth';
+import { logoutUser } from '@/graphql/auth';
+import { apolloClient } from '@/lib/apollo-client';
 
 
 export function AvatarDropdown() {
@@ -33,7 +35,7 @@ export function AvatarDropdown() {
 
   const initials = user?.name
     .split(' ')
-    .map((n: any[]) => n[0])
+    .map((n: string) => n[0])
     .join('')
     .substring(0, 2)
     .toUpperCase();
@@ -45,7 +47,11 @@ export function AvatarDropdown() {
 
   const handleLogout = async () => {
     try {
+      // ১) API cookie মুছবে (Set-Cookie ব্রাউজারে বসবে) — ব্যর্থ হলেও লোকাল logout চালিয়ে যাই
+      await logoutUser().catch((e) => console.error("API logout failed:", e));
+      // ২) Next host-এ থাকা বাড়তি cookie (থাকলে) মোছা
       await logout();
+      await apolloClient.clearStore(); // আগের ইউজারের cached data সরানো
       setUser(null);
       router.push("/login");
       if (protectedRoutes.some((route) => pathname.match(route))) {

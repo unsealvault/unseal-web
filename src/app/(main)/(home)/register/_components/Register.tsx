@@ -7,6 +7,7 @@ import { FieldValues, SubmitHandler } from 'react-hook-form';
 import ReusableForm from '@/components/reuse/ReusableForm';
 import { useRegister, useResendVerification } from '@/hooks/use-auth';
 import { FormInput } from '@/components/reuse/form-input';
+import { TurnstileWidget } from '@/components/turnstile-widget';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -171,6 +172,8 @@ const Register = () => {
                                 placeholder="Repeat your password"
                             />
                         </div>
+
+                        <TurnstileWidget className="flex justify-center pt-4" />
 
                         <div className="pt-4">
                             <Button

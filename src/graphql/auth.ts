@@ -54,6 +54,16 @@ mutation login($loginInput: LoginInput!) {
 `;
 
 
+export const LOGOUT_MUTATION = `
+mutation Logout {
+  logout {
+    statusCode
+    success
+    message
+  }
+}
+`;
+
 export const GET_ME = gql`
   query GetMe {
   me {
@@ -88,6 +98,11 @@ export const loginUser = async (email: string, password: string) => {
   return graphqlRequest(LOGIN_MUTATION, {
     loginInput: { email, password },
   });
+};
+
+// API-র সেট করা cookie শুধু API-ই মুছতে পারে — তাই browser থেকে (credentials: include) backend-এর logout কল করতে হয়
+export const logoutUser = async () => {
+  return graphqlRequest(LOGOUT_MUTATION);
 };
 
 export const verifyEmail = async (token: string): Promise<VerifyEmailResponse> => {

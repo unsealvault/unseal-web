@@ -9,6 +9,7 @@ import { FieldValues, SubmitHandler } from "react-hook-form";
 import ReusableForm from '@/components/reuse/ReusableForm';
 import { FormInput } from '@/components/reuse/form-input';
 import { useLogin, useResendVerification } from '@/hooks/use-auth';
+import { TurnstileWidget } from '@/components/turnstile-widget';
 
 type LoginPageProps = {
     redirect?: string;
@@ -158,6 +159,8 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                                 </div>
                             )}
                         </div>
+
+                        <TurnstileWidget className="flex justify-center" />
 
                         <div>
                             <Button

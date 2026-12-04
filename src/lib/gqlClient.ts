@@ -1,6 +1,7 @@
 // api/client.ts
 
 import envconfig from "@/config/envConfig";
+import { fetchWithRefresh } from "@/lib/auth-fetch";
 
 const GRAPHQL_ENDPOINT = envconfig.graphqlApi as string;
 
@@ -15,7 +16,7 @@ export class GraphQLRequestError extends Error {
 }
 
 export const graphqlRequest = async (query: string, variables: Record<string, any> = {}) => {
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetchWithRefresh(GRAPHQL_ENDPOINT, {
     method: "POST",
     credentials: "include",
     headers: {

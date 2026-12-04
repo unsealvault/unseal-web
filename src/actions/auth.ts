@@ -20,8 +20,12 @@ type GetMeQuery = {
   } | null;
 };
 
-export async function getCurrentUser(request: NextRequest) {
-  const client = await apolloServer();
+// accessToken দিলে cookie-র বদলে সেটা ব্যবহার হয় (proxy-তে refresh-এর পর নতুন token দিয়ে যাচাইয়ের জন্য)
+export async function getCurrentUser(
+  request: NextRequest,
+  accessToken?: string,
+) {
+  const client = await apolloServer(accessToken);
   
   const { data } = await client.query<GetMeQuery>({
     query: GET_ME
@@ -31,6 +35,8 @@ export async function getCurrentUser(request: NextRequest) {
   return userData;
 }
 
+// ⚠️ শুধু Next-এর নিজের host-এর cookie মোছে। API যে cookie সেট করেছে (ভিন্ন host/domain attribute) সেটা এখান থেকে
+// মোছা যায় না — সেজন্য আগে client থেকে `logoutUser()` (backend-এর `logout` mutation) কল করুন।
 export async function logout() {
   const cookieStore = cookies();
 

@@ -26,6 +26,8 @@ const PublicVaultTeaser = () => {
   const router = useRouter();
   const { letters: publicLetters, isLoading } = usePublicLetters();
 
+  console.log("public letter", publicLetters)
+
   const [preview, setPreview] = useState<VaultLetter[]>([]);
   const [isMapping, setIsMapping] = useState(false);
 
