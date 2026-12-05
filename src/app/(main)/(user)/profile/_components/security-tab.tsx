@@ -69,7 +69,7 @@ export function SecurityTab() {
               Change Password
             </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
-              Update your account password to keep your session and access secure.
+              Update your account password. You'll stay signed in here, but every other device will be signed out.
             </p>
           </div>
           <button

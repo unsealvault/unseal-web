@@ -10,6 +10,7 @@ import ReusableForm from '@/components/reuse/ReusableForm';
 import { FormInput } from '@/components/reuse/form-input';
 import { useLogin, useResendVerification } from '@/hooks/use-auth';
 import { TurnstileWidget } from '@/components/turnstile-widget';
+import { GoogleLoginSection } from '@/components/google-login-button';
 
 type LoginPageProps = {
     redirect?: string;
@@ -182,6 +183,8 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                             </Button>
                         </div>
                     </ReusableForm>
+
+                    <GoogleLoginSection redirect={redirect} />
 
                     {/* Footer Card */}
                     <div className="pt-2 border-t border-border/60 text-center space-y-2.5">

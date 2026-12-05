@@ -5,8 +5,11 @@ import { IUser } from '@/types';
 import {
   GET_ME,
   loginUser,
+  loginWithGoogleUser,
   registerUser,
+  requestPasswordReset,
   resendVerificationEmail,
+  resetPassword,
   verifyEmail,
 } from '@/graphql/auth';
 
@@ -82,6 +85,71 @@ export const useResendVerification = () => {
   };
 
   return { resend, isLoading };
+};
+
+// ইমেইল আছে কি না API বলে না — সবসময় generic message; তাই সফল হলে পেজ নিজেই "check your inbox" দেখায়
+export const useRequestPasswordReset = () => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const requestReset = async (email: string) => {
+    setIsLoading(true);
+    try {
+      const response = await requestPasswordReset(email);
+      const data = response?.requestPasswordReset;
+      if (!data?.success) {
+        throw new Error(data?.message || 'Could not send the reset link.');
+      }
+      return data;
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not send the reset link.');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return { requestReset, isLoading };
+};
+
+// toast এখানে দেওয়া হয়নি — reset পেজ নিজেই ফলাফল দেখায়
+export const useResetPassword = () => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const reset = async (token: string, newPassword: string) => {
+    setIsLoading(true);
+    try {
+      const response = await resetPassword(token, newPassword);
+      const data = response?.resetPassword;
+      if (!data?.success) {
+        throw new Error(data?.message || 'Could not reset your password.');
+      }
+      return data;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return { reset, isLoading };
+};
+
+export const useGoogleLogin = () => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const loginWithGoogle = async (idToken: string) => {
+    setIsLoading(true);
+    try {
+      const result = await loginWithGoogleUser(idToken);
+      toast.success(result?.loginWithGoogle?.message || 'Logged in successfully');
+      return result;
+    } catch (err: any) {
+      toast.error(err?.message || 'Google sign-in failed!');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return { loginWithGoogle, isLoading };
 };
 
 export const useLogin = () => {

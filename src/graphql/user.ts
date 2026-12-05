@@ -67,3 +67,46 @@ export const CHANGE_MY_PASSWORD = gql`
     }
   }
 `;
+
+export const DELETE_MY_ACCOUNT = gql`
+  mutation DeleteMyAccount($input: DeleteAccountInput!) {
+    deleteMyAccount(input: $input) {
+      statusCode
+      success
+      message
+    }
+  }
+`;
+
+// ---------- ADMIN ----------
+export const ADMIN_USERS = gql`
+  query AdminUsers($search: String, $limit: Int) {
+    adminUsers(search: $search, limit: $limit) {
+      _id
+      name
+      email
+      role
+      status
+      isEmailVerified
+      createdAt
+    }
+  }
+`;
+
+export const SUSPEND_USER = gql`
+  mutation SuspendUser($userId: ID!) {
+    suspendUser(userId: $userId) {
+      _id
+      status
+    }
+  }
+`;
+
+export const UNSUSPEND_USER = gql`
+  mutation UnsuspendUser($userId: ID!) {
+    unsuspendUser(userId: $userId) {
+      _id
+      status
+    }
+  }
+`;

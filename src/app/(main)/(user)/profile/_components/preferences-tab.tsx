@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useTheme } from "next-themes";
-import { AlertTriangle, Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { useUpdatePreferences } from "@/hooks/use-user";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
 import type { IUserPreferences } from "@/types";
 import { cardClass } from "./styles";
+import { DeleteAccountCard } from "./delete-account-card";
 
 const THEME_OPTIONS = [
   { id: "dark", label: "Dark", icon: Moon },
@@ -140,26 +140,7 @@ export function PreferencesTab({ initial }: { initial: IUserPreferences }) {
         ))}
       </div>
 
-      {/* Delete Account — এখনো self-serve নয়; সাপোর্টের মাধ্যমে */}
-      <div className="bg-rose-50/90 dark:bg-rose-950/15 border border-rose-300/80 dark:border-rose-900/40 rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-500 shrink-0 mt-0.5" />
-          <div>
-            <h3 className="text-base font-medium text-rose-900 dark:text-rose-200">
-              Delete Account
-            </h3>
-            <p className="text-xs text-rose-700/85 dark:text-rose-300/70 mt-1">
-              To delete your account and its associated data, please contact our support team.
-            </p>
-          </div>
-        </div>
-        <Link
-          href="/contact"
-          className="inline-flex items-center justify-center bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium px-5 py-2 rounded-xl transition"
-        >
-          Contact Support
-        </Link>
-      </div>
+      <DeleteAccountCard />
     </div>
   );
 }

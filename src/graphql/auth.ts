@@ -1,8 +1,10 @@
 
 import { graphqlRequest } from "@/lib/gqlClient";
 import {
+  ForgotPasswordResponse,
   RegisterResponse,
   ResendVerificationResponse,
+  ResetPasswordResponse,
   VerifyEmailResponse,
 } from "@/types/auth";
 import { gql } from "@apollo/client";
@@ -38,6 +40,26 @@ mutation ResendVerificationEmail($input: ResendVerificationInput!) {
 }
 `;
 
+export const REQUEST_PASSWORD_RESET_MUTATION = `
+mutation RequestPasswordReset($input: ForgotPasswordInput!) {
+  requestPasswordReset(input: $input) {
+    statusCode
+    success
+    message
+  }
+}
+`;
+
+export const RESET_PASSWORD_MUTATION = `
+mutation ResetPassword($input: ResetPasswordInput!) {
+  resetPassword(input: $input) {
+    statusCode
+    success
+    message
+  }
+}
+`;
+
 export const LOGIN_MUTATION = `
 mutation login($loginInput: LoginInput!) {
   login(loginInput: $loginInput) {
@@ -53,6 +75,19 @@ mutation login($loginInput: LoginInput!) {
 }
 `;
 
+
+export const GOOGLE_LOGIN_MUTATION = `
+mutation LoginWithGoogle($input: GoogleLoginInput!) {
+  loginWithGoogle(input: $input) {
+    statusCode
+    success
+    message
+    user {
+      _id
+    }
+  }
+}
+`;
 
 export const LOGOUT_MUTATION = `
 mutation Logout {
@@ -115,4 +150,27 @@ export const resendVerificationEmail = async (
   return graphqlRequest(RESEND_VERIFICATION_MUTATION, {
     input: { email: email.trim().toLowerCase() },
   });
+};
+
+// ⚠️ mutation-এর নাম `requestPasswordReset` — lib/auth-fetch.ts-এর CAPTCHA_OPERATION-এও আছে (Turnstile token যায়)
+export const requestPasswordReset = async (
+  email: string,
+): Promise<ForgotPasswordResponse> => {
+  return graphqlRequest(REQUEST_PASSWORD_RESET_MUTATION, {
+    input: { email: email.trim().toLowerCase() },
+  });
+};
+
+export const resetPassword = async (
+  token: string,
+  newPassword: string,
+): Promise<ResetPasswordResponse> => {
+  return graphqlRequest(RESET_PASSWORD_MUTATION, {
+    input: { token, newPassword },
+  });
+};
+
+// ⚠️ mutation-এর নাম `loginWithGoogle` — lib/auth-fetch.ts-এর AUTH_OPERATION-এও আছে (ব্যর্থ হলে refresh+retry হয় না)
+export const loginWithGoogleUser = async (idToken: string) => {
+  return graphqlRequest(GOOGLE_LOGIN_MUTATION, { input: { idToken } });
 };

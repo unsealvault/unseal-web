@@ -8,6 +8,7 @@ import ReusableForm from '@/components/reuse/ReusableForm';
 import { useRegister, useResendVerification } from '@/hooks/use-auth';
 import { FormInput } from '@/components/reuse/form-input';
 import { TurnstileWidget } from '@/components/turnstile-widget';
+import { GoogleLoginSection } from '@/components/google-login-button';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -195,6 +196,8 @@ const Register = () => {
                             </Button>
                         </div>
                     </ReusableForm>
+
+                    <GoogleLoginSection />
 
                     {/* Footer Card */}
                     <div className="pt-2 border-t border-border/60 text-center space-y-2.5">

@@ -3,9 +3,13 @@
 import { useMutation, useQuery } from "@apollo/client/react";
 import {
   CHANGE_MY_PASSWORD,
+  ADMIN_USERS,
+  DELETE_MY_ACCOUNT,
   GET_MY_LETTER_STATS,
   GET_MY_PROFILE,
   UPDATE_MY_PREFERENCES,
+  SUSPEND_USER,
+  UNSUSPEND_USER,
   UPDATE_MY_PROFILE,
 } from "@/graphql/user";
 import type {
@@ -99,4 +103,69 @@ export const useChangePassword = () => {
   };
 
   return { changePassword, isLoading: loading };
+};
+
+export const useDeleteAccount = () => {
+  const [mutate, { loading }] = useMutation<
+    { deleteMyAccount: { success: boolean; message: string } },
+    { input: { password: string } }
+  >(DELETE_MY_ACCOUNT);
+
+  const deleteAccount = async (password: string) => {
+    const res = await mutate({ variables: { input: { password } } });
+    const result = res.data?.deleteMyAccount;
+    if (!result?.success) {
+      throw new Error(result?.message || "Could not delete your account.");
+    }
+    return result.message;
+  };
+
+  return { deleteAccount, isLoading: loading };
+};
+
+// ---------- Admin ----------
+
+export interface IAdminUser {
+  _id: string;
+  name?: string | null;
+  email: string;
+  role: string;
+  status: string;
+  isEmailVerified: boolean;
+  createdAt: string;
+}
+
+export const useAdminUsers = (search: string) => {
+  const { data, loading, error } = useQuery<{ adminUsers: IAdminUser[] }>(
+    ADMIN_USERS,
+    {
+      variables: { search: search || undefined, limit: 100 },
+      fetchPolicy: "cache-and-network",
+    },
+  );
+
+  return {
+    users: data?.adminUsers ?? [],
+    isLoading: loading && !data,
+    error: error?.message || null,
+  };
+};
+
+// মিউটেশনের রেসপন্সে _id + status আসে, তাই Apollo cache-এ তালিকা নিজেই আপডেট হয়
+export const useSetUserSuspended = () => {
+  const [suspend, { loading: suspending }] = useMutation<
+    { suspendUser: { _id: string; status: string } },
+    { userId: string }
+  >(SUSPEND_USER);
+  const [unsuspend, { loading: unsuspending }] = useMutation<
+    { unsuspendUser: { _id: string; status: string } },
+    { userId: string }
+  >(UNSUSPEND_USER);
+
+  const setSuspended = async (userId: string, suspended: boolean) => {
+    if (suspended) await suspend({ variables: { userId } });
+    else await unsuspend({ variables: { userId } });
+  };
+
+  return { setSuspended, isLoading: suspending || unsuspending };
 };

@@ -39,6 +39,8 @@ export const useSealLetter = () => {
   return { sealLetter, isLoading };
 };
 
+const EMPTY_LETTERS: UserLetter[] = [];
+
 export const usePublicLetters = () => {
   const { data, loading, error, refetch } = useQuery<{ publicLetters: UserLetter[] }>(
     GET_PUBLIC_LETTERS_QUERY,
@@ -47,14 +49,13 @@ export const usePublicLetters = () => {
     },
   );
 
-
   return {
-    letters: data?.publicLetters ?? [],
+    letters: data?.publicLetters ?? EMPTY_LETTERS,
     isLoading: loading,
     error: error?.message || null,
     refetch,
   };
-}
+};
 
 interface MyLettersData {
   myLetters: UserLetter[];

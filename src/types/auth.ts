@@ -49,3 +49,11 @@ export interface VerifyEmailResponse {
 export interface ResendVerificationResponse {
   resendVerificationEmail: AuthMessage;
 }
+
+export interface ForgotPasswordResponse {
+  requestPasswordReset: AuthMessage;
+}
+
+export interface ResetPasswordResponse {
+  resetPassword: AuthMessage;
+}
