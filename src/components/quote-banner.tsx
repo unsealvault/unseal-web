@@ -47,7 +47,7 @@ const THEME_VARS = [
 const QuoteBanner = () => {
   return (
     <section
-      className={`${THEME_VARS} relative flex min-h-90 w-full select-none items-center justify-center overflow-hidden border-y border-border/40 bg-(--qb-bg) px-4 py-16 sm:min-h-105 sm:px-6 sm:py-20 lg:min-h-120 lg:px-12 lg:py-24`}
+      className={`${THEME_VARS} relative flex min-h-90 w-full select-none items-center justify-center overflow-hidden border-y border-border/40 bg-(--qb-bg) py-16 sm:min-h-105 sm:py-20 lg:min-h-120 lg:py-24`}
     >
       {/* Cinematic ambient glow */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_42%_58%,var(--qb-glow-a)_0%,var(--qb-glow-b)_35%,var(--qb-glow-c)_75%)]" />
@@ -182,7 +182,7 @@ const QuoteBanner = () => {
       </div>
 
       {/* Quote content */}
-      <div className="relative z-10 mx-auto max-w-4xl space-y-3 text-center sm:space-y-4">
+      <div className="page-container relative z-10 [--page-max:56rem] space-y-3 text-center sm:space-y-4">
         <p className="font-mono text-[9px] font-medium uppercase tracking-[0.28em] text-(--qb-kicker) sm:text-xs sm:tracking-[0.42em]">
           — A PLACE FOR WHAT MATTERS —
         </p>

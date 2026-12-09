@@ -13,12 +13,12 @@ export default function PaymentCheckoutPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-md py-24 text-center space-y-3">
+    <div className="page-pt page-pb mx-auto max-w-md px-4 text-center space-y-3">
       {error ? (
         <p className="text-sm text-red-500">{error}</p>
       ) : (
         <h1 className="text-xl">Opening secure checkout…</h1>
       )}
-    </main>
+    </div>
   );
 }

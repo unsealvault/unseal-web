@@ -7,7 +7,7 @@ const AuthRoutes = ["/login", "/register"];
 type Role = keyof typeof roleBasedRoutes;
 
 const roleBasedRoutes = {
-  USER: [/^\/dashboard/, /^\/profile/, /^\/payment-history/], 
+  USER: [/^\/dashboard/, /^\/profile/, /^\/payment-history/, /^\/points/], 
   ADMIN: [/^\/admin/],
 };
 
@@ -112,6 +112,7 @@ export const config = {
     "/dashboard/:path*",
     "/profile/:path*",
     "/payment-history/:path*",
+    "/points/:path*",
     "/admin/:path*",
   ],
 };

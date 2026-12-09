@@ -35,7 +35,7 @@ export default function AuthLayout({
 
       {/* Auth Footer */}
       <footer className="relative z-10 w-full max-w-4xl mx-auto px-6 py-6 text-center text-xs text-muted-foreground font-mono">
-        Letters encrypted with AES-256-GCM
+        Every letter is encrypted before it is stored
       </footer>
     </div>
   );

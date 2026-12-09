@@ -15,35 +15,26 @@ import {
 
 const TermsPage = () => {
   return (
-    <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
       {/* Ambient Crimson Glow */}
       <div className="pointer-events-none fixed inset-0 flex justify-center">
         <div className="w-180 h-90 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[130px] rounded-full" />
       </div>
 
       {/* Minimal Header */}
-      <header className="relative z-10 w-full max-w-5xl mx-auto px-6 py-6 flex items-center justify-between border-b border-border/70">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#991b1b] opacity-60" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#991b1b] shadow-[0_0_10px_#991b1b]" />
-          </div>
-          <span className="font-serif text-sm tracking-[0.2em] text-foreground uppercase">
-            UNSEAL
-          </span>
-        </Link>
+      <header className="page-container page-pt relative z-10 [--page-max:64rem]">
 
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Vault</span>
+          <span>Back to Home</span>
         </Link>
       </header>
 
       {/* Main Content */}
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-8 py-12 flex-1 space-y-8">
+      <div className="page-container page-pb relative z-10 flex-1 pt-6 [--page-max:64rem] space-y-8">
         {/* Minimal Hero Header */}
         <div className="rounded-2xl border border-border/80 bg-card/10 text-card-foreground p-7 sm:p-10 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -54,7 +45,7 @@ const TermsPage = () => {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Nov 30, 2026</span>
+              <span>Updated: Dec 9, 2026</span>
             </div>
           </div>
 
@@ -98,23 +89,39 @@ const TermsPage = () => {
               date or recipient.
             </p>
 
-            <ul className="space-y-2.5 text-sm text-muted-foreground list-disc pl-5 leading-relaxed">
-              <li>
-                <strong className="text-foreground">Standard Capsule ($0 / Free):</strong>{' '}
-                Schedule delivery up to 2 years ahead with 1 image per letter (no audio, video, or
-                additional files).
-              </li>
-              <li>
-                <strong className="text-foreground">
-                  Extended Capsule (3–10 Years) ($2.99–$9.99 per letter / One-time):
-                </strong>{' '}
-                Each payment allows one letter to be scheduled from 3 to 10 years ahead, with full
-                media support (images, audio, video, and files). No account is required. The one-time
-                price starts at $2.99 for 3 years and increases by $1 for each additional year, up
-                to $9.99 for 10 years, with no recurring subscription or annual charge. Prices are in
-                USD, and applicable taxes are shown at checkout.
-              </li>
-            </ul>
+            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+              Letters are sealed with Unseal Points, which require an account. New accounts receive
+              free bonus points, and more points can be bought at any time. A letter can be scheduled for any future date up to 10 years ahead and can include images, audio, video, and
+              files within the limits shown when you compose it. There is no subscription or annual
+              charge. Current details are on our{' '}
+              <Link
+                href="/pricing"
+                className="text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400 transition-colors"
+              >
+                Pricing
+              </Link>{' '}
+              page.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+              <strong className="text-foreground font-medium">Points.</strong> Purchased points
+              (including the extra points that come with a package) do not expire. Bonus points we
+              give, such as signup, referral, seasonal or birthday bonuses, expire after the
+              validity period shown when they are granted, have no cash value and are not
+              refundable; they are spent first. Points already spent on a letter are not returned to your balance. Changing
+              a letter&apos;s recipient email and unsealing a letter early cost points (see Pricing);
+              deleting a letter is free. If a payment is refunded or charged back, the points from
+              that payment are removed from your balance, which can leave it negative until you top
+              up again.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+              <strong className="text-foreground font-medium">Account deletion.</strong>{' '}
+              If you delete
+              your account, every letter you sealed, including letters not yet delivered, is
+              permanently deleted, and your remaining points can no longer be used. Payment records
+              are kept for accounting and tax purposes.
+            </p>
           </section>
 
           {/* 2. Encryption */}
@@ -138,7 +145,7 @@ const TermsPage = () => {
               </strong>
               . The service decrypts a letter only to show it to you or its recipient after the
               delivery date, or to publish a letter you marked public. Capsules sealed with our
-              earlier browser-side encryption keep that protection and are opened in the browser.
+              earlier browser-side encryption are opened in the browser, but use a weaker scheme: the key is derived from the recipient email (private letters) or from a publicly known value (public letters), so they are not confidential against anyone with database access.
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
@@ -196,12 +203,23 @@ const TermsPage = () => {
             </div>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
-              Paid upgrades on UnSeal are processed by{' '}
+              Purchases of Unseal Points on UnSeal are processed by{' '}
               <strong className="text-foreground font-medium">Paddle</strong> (or the applicable
               Paddle entity), acting as our{' '}
               <strong className="text-foreground font-medium">Merchant of Record</strong>. Checkout,
               applicable taxes (VAT/GST), and payment processing follow Paddle&apos;s checkout terms.
-              For refund details, see our{' '}
+              Our order process is conducted by our online reseller Paddle.com, which is the
+              Merchant of Record for all our orders and handles order-related customer service
+              inquiries, invoices and returns. You can contact Paddle at{' '}
+              <a
+                href="https://paddle.net"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400 transition-colors"
+              >
+                paddle.net
+              </a>
+              . For refund details, see our{' '}
               <Link
                 href="/refund"
                 className="text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400 transition-colors"
@@ -212,22 +230,22 @@ const TermsPage = () => {
             </p>
           </section>
 
-          {/* 5. Public Vault & Service Availability */}
+          {/* 5. Public Letters & Service Availability */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <Server className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                5. Public Vault &amp; Service Availability
+                5. Public Letters &amp; Service Availability
               </h2>
             </div>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
               Publishing a capsule to the{' '}
-              <strong className="text-foreground font-medium">Public Vault / Archive</strong> grants
+              <strong className="text-foreground font-medium">Public Letters / Archive</strong> grants
               UnSeal a non-exclusive, worldwide, royalty-free license to host and display that
-              unsealed content publicly. Do not share third-party personal data without consent.
+              unsealed content publicly. Making a letter public is permanent: it cannot be switched back to private, and once it is unsealed anyone can read its text and attachments on the public page. You can still delete a public letter at any time, but copies that others have already seen or saved cannot be recalled. Do not share third-party personal data without consent.
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
@@ -288,7 +306,7 @@ const TermsPage = () => {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

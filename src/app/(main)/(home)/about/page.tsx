@@ -26,61 +26,57 @@ const principles: Principle[] = [
   {
     icon: EyeOff,
     tag: 'ENCRYPTED AT REST',
-    title: 'Per-Letter AES-256 Encryption',
+    title: 'Per-Letter Encryption',
     description:
-      'Every letter is encrypted with AES-256-GCM using its own key before storage, and keys are kept apart from the database so a leaked database or backup alone does not expose letter content. Because Unseal manages the keys, the server can decrypt a letter to deliver or show it once the delivery date arrives. File attachments are not encrypted.',
+      'Every letter is encrypted with its own key before storage, and keys are kept apart from the database so a leaked database or backup alone does not expose letter content. Because Unseal manages the keys, the server can decrypt a letter to deliver or show it once the delivery date arrives. File attachments are not encrypted.',
   },
   {
     icon: Hourglass,
     tag: 'THE TIME-LOCK SCHEDULE',
-    title: 'Uncompromising Temporal Locks',
+    title: 'Time-Locked Delivery',
     description:
-      'In a hyper-connected world addicted to instant notifications, true value lies in patient waiting. Once a capsule delivery date is set, the system respects the designated passage of time. There are no early-access overrides, shortcuts, or premium acceleration fees.',
+      'Once a capsule is sealed, it opens on the delivery date you chose. Until then, the letter text and attachments are not shown to anyone, including the recipient. If you change your mind, the sender can unseal a letter early for a small points fee (see Pricing); this cannot be undone.',
   },
   {
     icon: Flame,
     tag: 'CAPSULE CONTROLS',
-    title: 'Recovery & Burn Controls',
+    title: 'Change & Delete Controls',
     description:
-      'Through emergency recovery tokens, creators can update destination emails or permanently burn their locked capsule before delivery whenever they decide—while key handling remains server-managed to support scheduled decryption and delivery.',
+      'While signed in, the sender can change the recipient email before the delivery date (for a small points fee) and can permanently delete a letter at any time. Deleting removes the letter text and its key data from our database; attached files are also deleted from our file-storage provider. Points already spent are not refunded.',
   },
   {
     icon: Feather,
     tag: 'RADICAL INTENTIONALITY',
-    title: 'A Sanctum for Deliberate Thought',
+    title: 'A Space for Deliberate Thought',
     description:
-      'Modern internet platforms are designed for the next 24 hours of ephemeral feeds. Unseal is designed for who you will become three, five, or ten years down the road—a safe harbor for confessions, forgotten promises, and unedited truths.',
+      'Modern internet platforms are designed for the next 24 hours of ephemeral feeds. Unseal is designed for who you will become three, five, or ten years down the road—a place for confessions, forgotten promises, and unedited words.',
   },
 ];
 
 const milestones = [
   {
-    year: '2024',
-    event: 'The Manifesto',
-    detail: 'Conceived as an antidote to ephemeral social feeds and algorithmic surveillance.',
-  },
-  {
-    year: '2025',
-    event: 'Browser-Native Encryption',
-    detail: 'Launched with browser-side encryption using the Web Crypto API.',
-  },
-  {
-    year: '2026',
-    event: 'Server-Managed Per-Letter Keys & Public Ledger',
+    year: 'Earlier',
+    event: 'Browser-Side Encryption',
     detail:
-      'Decrypted community archives launch, allowing unlocked anonymous reflections to inspire the world. Letters are encrypted with a separate key per letter while the service manages keys for scheduled decryption—and attachments remain unencrypted.',
+      'Early letters were encrypted in the browser. They can still be opened, but use a weaker scheme, as described in our Privacy Policy.',
+  },
+  {
+    year: 'Today',
+    event: 'Server-Managed Per-Letter Keys & Public Archive',
+    detail:
+      'Letters are encrypted with a separate key per letter while the service manages keys for scheduled decryption, and attachments remain unencrypted. Letters set to public appear in the public archive once they are unsealed.',
   },
 ];
 
 export default function AboutPage() {
   return (
-    <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
       {/* ব্যাকগ্রাউন্ড সিনেমাটিক গ্লো */}
       <div className="pointer-events-none fixed inset-0 flex justify-center">
         <div className="w-187.5 h-90 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-32 pb-24 flex-1 space-y-24">
+      <div className="page-container page-pt page-pb relative z-10 flex-1 space-y-16 sm:space-y-24">
         {/* ================= ১. হিরো / ভিশন সেকশন ================= */}
         <div className="text-center space-y-6 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 text-[#991b1b] dark:text-rose-400 text-xs font-mono tracking-widest">
@@ -111,10 +107,10 @@ export default function AboutPage() {
               </h2>
               <div className="font-serif text-sm sm:text-base text-muted-foreground font-light space-y-4 leading-relaxed">
                 <p>
-                  Every major cloud service today operates on surveillance incentives: your photos are parsed for training machine learning models, your drafts are scanned for advertising affinity, and your private notes sit in corporate data warehouses.
+                  Unseal is built around one purpose: holding your letters and delivering them on the date you chose. We do not sell personal data, run ad trackers, or scan private letters for advertising.
                 </p>
                 <p>
-                  Unseal was created under a different premise: privacy by design with clear boundaries. Every letter is encrypted with its own unique key and keys are stored separately from the database, so a leaked database or backup alone cannot expose letter text. Because the service manages the keys, the server can decrypt a letter to deliver or display it once its scheduled delivery date arrives—and attachments are not encrypted.
+                  Our approach is privacy by design with clear boundaries. Every letter is encrypted with its own unique key and keys are stored separately from the database, so a leaked database or backup alone cannot expose letter text. Because the service manages the keys, the server can decrypt a letter to deliver or display it once its scheduled delivery date arrives—and attachments are not encrypted.
                 </p>
               </div>
             </div>
@@ -241,7 +237,7 @@ export default function AboutPage() {
               Speak to Who You Will Become.
             </h3>
             <p className="font-serif text-sm text-muted-foreground font-light max-w-md mx-auto leading-relaxed">
-              Seal your first capsule today. Your letter stays sealed until its scheduled hour arrives, with attachments stored unencrypted as noted in our Privacy Policy.
+              Seal your first capsule today. Your letter is held until its scheduled date arrives, with attachments stored unencrypted as noted in our Privacy Policy.
             </p>
           </div>
 
@@ -258,6 +254,6 @@ export default function AboutPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

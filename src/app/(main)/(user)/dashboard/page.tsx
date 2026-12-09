@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { useMyLetters } from '@/hooks/use-letter';
 import { UserLetter } from '@/types';
 import { DashboardLetterCard } from './_components/letter-card';
+import { BonusOfferBanner } from './_components/bonus-offer-banner';
 
 const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -47,6 +48,8 @@ const Dashboard = () => {
 
   return (
     <div className="w-full space-y-6">
+        <BonusOfferBanner />
+
         {/* Header */}
         <section className="relative overflow-hidden rounded-2xl border border-border/80 bg-card/70 p-5 shadow-lg backdrop-blur-xl sm:p-6 lg:p-7">
           <div className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[#991b1b]/10 blur-3xl dark:bg-[#991b1b]/15" />
@@ -60,12 +63,12 @@ const Dashboard = () => {
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-70" />
                     <span className="relative inline-flex size-1.5 rounded-full bg-red-500" />
                   </span>
-                  Encrypted Cold Vault
+                  Sealed Letters
                 </span>
 
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[9px] text-muted-foreground">
                   <ShieldCheck className="size-3 text-emerald-500" />
-                  AES-256-GCM
+                  Encrypted
                 </span>
               </div>
 
@@ -75,7 +78,7 @@ const Dashboard = () => {
                 </h1>
 
                 <p className="mt-1.5 max-w-2xl text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
-                  Encrypted parcels resting in mathematical stasis until their assigned temporal milestone arrives.
+                  Letters encrypted at rest and held sealed until their delivery date arrives.
                 </p>
               </div>
             </div>
@@ -119,11 +122,11 @@ const Dashboard = () => {
 
             <div className="rounded-xl border border-border/70 bg-muted/30 p-3 transition-colors hover:bg-muted/50">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Cipher</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Keys</span>
                 <Radio className="size-3.5 text-rose-500" />
               </div>
-              <div className="truncate pt-0.5 font-mono text-base font-semibold tracking-tight text-foreground sm:text-lg">AES-GCM-256</div>
-              <p className="mt-0.5 truncate font-mono text-[9px] text-muted-foreground">SHA-256 + ECDSA</p>
+              <div className="truncate pt-0.5 font-mono text-base font-semibold tracking-tight text-foreground sm:text-lg">Per-letter</div>
+              <p className="mt-0.5 truncate font-mono text-[9px] text-muted-foreground">Stored separately</p>
             </div>
           </div>
         </section>

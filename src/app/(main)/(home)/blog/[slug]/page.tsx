@@ -88,13 +88,13 @@ export default async function BlogPostPage({ params }: Props) {
   };
 
   return (
-    <main className="relative min-h-screen bg-background text-foreground">
+    <div className="relative min-h-screen bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <article className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
+      <article className="page-pt page-pb relative z-10 mx-auto w-full max-w-3xl px-4 sm:px-6">
         <Link
           href="/blog"
           className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -162,6 +162,6 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         )}
       </article>
-    </main>
+    </div>
   );
 }

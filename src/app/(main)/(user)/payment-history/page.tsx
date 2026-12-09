@@ -16,9 +16,7 @@ import {
 } from "lucide-react";
 import { useMyPayments } from "@/hooks/use-payment";
 import type { PaymentHistoryItem } from "@/types";
-
-// ডাটাবেসের status (completed | refunded | chargeback) → UI লেবেল।
-// pending (অসম্পূর্ণ checkout) সার্ভার থেকেই আসে না।
+ 
 type PaymentStatus = "Paid" | "Refunded" | "Disputed";
 
 const STATUS_FILTERS = ["All", "Paid", "Refunded", "Disputed"] as const;
@@ -29,7 +27,6 @@ function toUiStatus(status: string): PaymentStatus {
     return "Paid";
 }
 
-// amountCents সেন্টে আসে (499 → $4.99)
 function formatMoney(cents?: number | null, currency?: string | null): string {
     if (cents == null) return "—";
     try {
@@ -57,17 +54,18 @@ function formatDate(iso?: string | null): string {
 const invoiceLabel = (p: PaymentHistoryItem) =>
     p.invoiceNumber || p.transactionId || "—";
 
-const termLabel = (p: PaymentHistoryItem) => `${p.years}-Year Seal`;
+// প্যাকেজের নাম + মোট পয়েন্ট (যেমন "Plus · 1,250 pts")
+const packageLabel = (p: PaymentHistoryItem) =>
+    p.packageName
+        ? `${p.packageName} · ${p.points.toLocaleString()} pts`
+        : `${p.points.toLocaleString()} pts`;
 
-// এই পেমেন্টে চিঠি সিল হয়েছে কি না (ইউজারের জন্য সবচেয়ে কাজের তথ্য)
-function usageLine(p: PaymentHistoryItem): string | null {
-    if (p.consumed) {
-        return p.recipientEmail
-            ? `Sealed for ${p.recipientEmail}`
-            : "Used for a sealed letter";
-    }
-    if (p.status === "completed") return "Not used yet";
-    return null;
+// base + extra ভাগ (ইউজারের জন্য সবচেয়ে কাজের তথ্য)
+function pointsBreakdown(p: PaymentHistoryItem): string | null {
+    if (!p.points) return null;
+    return p.extraPoints > 0
+        ? `${p.basePoints.toLocaleString()} base + ${p.extraPoints.toLocaleString()} extra`
+        : `${p.basePoints.toLocaleString()} points`;
 }
 
 function StatusBadge({ status }: { status: PaymentStatus }) {
@@ -125,32 +123,31 @@ export default function PaymentHistoryPage() {
                 !q ||
                 invoiceLabel(item).toLowerCase().includes(q) ||
                 (item.transactionId ?? "").toLowerCase().includes(q) ||
-                termLabel(item).toLowerCase().includes(q) ||
-                (item.recipientEmail ?? "").toLowerCase().includes(q) ||
+                packageLabel(item).toLowerCase().includes(q) ||
                 (item.paymentMethod ?? "").toLowerCase().includes(q);
             return matchesStatus && matchesQuery;
         });
     }, [payments, searchQuery, statusFilter]);
 
-    // Total Paid: শুধু completed পেমেন্ট (refund/chargeback বাদ)
-    const { totalSpent, paidCount, unusedCount } = useMemo(() => {
+    // Total Paid / Points: শুধু completed পেমেন্ট (refund/chargeback বাদ)
+    const { totalSpent, paidCount, pointsBought } = useMemo(() => {
         const paid = payments.filter((p) => p.status === "completed");
         const cents = paid.reduce((acc, p) => acc + (p.amountCents ?? 0), 0);
         return {
             totalSpent: formatMoney(cents, paid[0]?.currency),
             paidCount: paid.length,
-            unusedCount: paid.filter((p) => !p.consumed).length,
+            pointsBought: paid.reduce((acc, p) => acc + p.points, 0),
         };
     }, [payments]);
 
     const ready = !isLoading && !error;
 
     return (
-        <div className="min-h-screen relative overflow-hidden pb-20">
+        <div className="relative">
             {/* Subtle Ambient Glow */}
             <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-162.5 h-75 bg-rose-500/5 dark:bg-rose-950/20 blur-[120px] rounded-full" />
 
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 relative z-10 space-y-8">
+            <div className="max-w-5xl mx-auto relative z-10 space-y-8">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-6">
                     <div className="space-y-1.5">
@@ -162,7 +159,7 @@ export default function PaymentHistoryPage() {
                             Payment History
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            View invoices, verify pass activations, and download receipts for your sealed letters.
+                            View your Unseal Points purchases and download receipts.
                         </p>
                     </div>
                 </div>
@@ -183,14 +180,14 @@ export default function PaymentHistoryPage() {
 
                     <div className="rounded-xl border border-border bg-card p-5">
                         <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                            Ready to Use
+                            Points Purchased
                         </div>
                         <div className="text-2xl font-semibold mt-1.5 flex items-center gap-2">
                             <Sparkles className="w-4 h-4 text-rose-500" />
-                            <span>{ready ? unusedCount : "—"}</span>
+                            <span>{ready ? pointsBought.toLocaleString() : "—"}</span>
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
-                            Paid, but not yet used for a letter
+                            Base + extra points from completed orders
                         </div>
                     </div>
 
@@ -215,7 +212,7 @@ export default function PaymentHistoryPage() {
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search by invoice #, term, recipient, or method..."
+                            placeholder="Search by invoice #, package, or method..."
                             className="w-full h-10 rounded-lg border border-input bg-card pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-rose-500/60 transition-colors"
                         />
                     </div>
@@ -273,7 +270,7 @@ export default function PaymentHistoryPage() {
                                     <tr className="border-b border-border bg-muted/40 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
                                         <th className="py-3.5 px-4">Invoice</th>
                                         <th className="py-3.5 px-4">Date</th>
-                                        <th className="py-3.5 px-4">Pass & Seal Term</th>
+                                        <th className="py-3.5 px-4">Package</th>
                                         <th className="py-3.5 px-4">Payment Method</th>
                                         <th className="py-3.5 px-4">Status</th>
                                         <th className="py-3.5 px-4 text-right">Amount</th>
@@ -284,7 +281,7 @@ export default function PaymentHistoryPage() {
                                     {filteredPayments.length > 0 ? (
                                         filteredPayments.map((item) => {
                                             const status = toUiStatus(item.status);
-                                            const usage = usageLine(item);
+                                            const usage = pointsBreakdown(item);
                                             return (
                                                 <tr
                                                     key={item._id}
@@ -298,7 +295,7 @@ export default function PaymentHistoryPage() {
                                                     </td>
                                                     <td className="py-4 px-4">
                                                         <div className="text-xs text-muted-foreground">
-                                                            {termLabel(item)}
+                                                            {packageLabel(item)}
                                                         </div>
                                                         {usage && (
                                                             <div className="text-[11px] text-muted-foreground/70 mt-0.5 max-w-52 truncate">
@@ -345,14 +342,14 @@ export default function PaymentHistoryPage() {
                                                             No payments yet
                                                         </div>
                                                         <p className="text-xs max-w-sm mx-auto">
-                                                            Letters scheduled more than 2 years ahead need a one-time payment.
-                                                            Your receipts will appear here.
+                                                            Top up Unseal Points to seal bigger letters and longer
+                                                            delivery. Your receipts will appear here.
                                                         </p>
                                                         <Link
-                                                            href="/"
+                                                            href="/points"
                                                             className="inline-block text-xs font-medium text-rose-500 hover:text-rose-400"
                                                         >
-                                                            Write a letter
+                                                            Get points
                                                         </Link>
                                                     </div>
                                                 ) : (
@@ -427,8 +424,8 @@ export default function PaymentHistoryPage() {
                                 <StatusBadge status={toUiStatus(selectedInvoice.status)} />
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Duration</span>
-                                <span>{termLabel(selectedInvoice)}</span>
+                                <span className="text-muted-foreground">Package</span>
+                                <span>{selectedInvoice.packageName ?? "—"}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Date</span>
@@ -457,21 +454,16 @@ export default function PaymentHistoryPage() {
                                 </span>
                             </div>
                             <div className="flex justify-between gap-4">
-                                <span className="text-muted-foreground shrink-0">Letter</span>
-                                <span className="text-xs text-right break-all">
-                                    {usageLine(selectedInvoice) ?? "—"}
-                                    {selectedInvoice.deliverAt && (
+                                <span className="text-muted-foreground shrink-0">Points</span>
+                                <span className="text-xs text-right">
+                                    {selectedInvoice.points.toLocaleString()} total
+                                    {pointsBreakdown(selectedInvoice) && (
                                         <span className="block text-muted-foreground">
-                                            Delivers {formatDate(selectedInvoice.deliverAt)}
+                                            {pointsBreakdown(selectedInvoice)}
                                         </span>
                                     )}
                                 </span>
                             </div>
-                            {selectedInvoice.paidAsGuest && (
-                                <p className="text-[11px] text-muted-foreground">
-                                    Paid before signing in; matched to your account by email.
-                                </p>
-                            )}
                             <div className="flex justify-between items-center pt-3 border-t border-border">
                                 <span className="font-medium">Total</span>
                                 <span className="text-lg font-semibold font-mono text-rose-500">
@@ -481,14 +473,12 @@ export default function PaymentHistoryPage() {
                         </div>
 
                         <div className="no-print flex items-center justify-end gap-2.5 pt-2">
-                            {selectedInvoice.letterId && (
-                                <Link
-                                    href={`/dashboard/letter/${selectedInvoice.letterId}`}
-                                    className="mr-auto inline-flex items-center gap-1 text-xs font-medium text-rose-500 hover:text-rose-400"
-                                >
-                                    View letter
-                                </Link>
-                            )}
+                            <Link
+                                href="/points"
+                                className="mr-auto inline-flex items-center gap-1 text-xs font-medium text-rose-500 hover:text-rose-400"
+                            >
+                                My points
+                            </Link>
                             <button
                                 type="button"
                                 onClick={() => window.print()}

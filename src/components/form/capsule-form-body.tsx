@@ -1,27 +1,22 @@
 'use client';
 
 import { LetterComposer } from '@/components/form/letter-composer';
-import ReusableForm from '../reuse/ReusableForm';
-import { CapsuleError } from '../capsule/capsule-error';
-import { SealButton } from '../capsule/seal-button';
-import { MediaUploader } from '../capsule/media-uploader';
-import { PaidLetterCheckout } from '../capsule/paid-letter-checkout';
+import ReusableForm from '@/components/reuse/ReusableForm';
+import { CapsuleError } from '@/components/capsule/capsule-error';
+import { SealButton } from '@/components/capsule/seal-button';
+import { MediaUploader } from '@/components/capsule/media-uploader';
+import { PointsCostSummary } from '@/components/capsule/points-cost-summary';
 
 import { AudienceSwitcher } from './audience-switcher';
 import { PrivacySetting } from './privacy-settings';
 import { DeliverySettings } from './delivery-settings';
 import { CapsuleFormState } from '@/hooks/use-capsule-form';
-import { TurnstileWidget } from '@/components/turnstile-widget';
-import { useUser } from '@/providers/user.provider';
- 
 
 interface CapsuleFormBodyProps {
   form: CapsuleFormState;
 }
 
 export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
-  // গেস্ট হলেই captcha লাগে (লগইন-করা ইউজারের জন্য API নিজেই বাদ দেয়)
-  const { user, isLoading: isUserLoading } = useUser();
   const {
     audience,
     visibility,
@@ -34,12 +29,12 @@ export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
     errorMessage,
     isSealing,
     isFormValid,
-    payment,
-    requiresPayment,
-    requiredYears,
-    usablePayment,
-    smallerPaidYears,
+    isLoggedIn,
+    balance,
+    spend,
+    insufficientPoints,
     sealButtonLabel,
+    attachmentLimitError,
     setContent,
     setEmail,
     setAuthorName,
@@ -81,7 +76,6 @@ export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
         <MediaUploader
           attachedFiles={attachedFiles}
           onFilesChange={setAttachedFiles}
-          isLongTerm={requiresPayment}
         />
 
         <PrivacySetting
@@ -91,25 +85,18 @@ export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
           onAuthorNameChange={setAuthorName}
         />
 
-        {requiresPayment && (
-          <PaidLetterCheckout
-            requiredYears={requiredYears}
-            phase={payment.phase}
-            isPaid={!!usablePayment}
-            smallerPaidYears={smallerPaidYears}
-            onRecheck={payment.recheck}
-          />
-        )}
+        <PointsCostSummary
+          isLoggedIn={isLoggedIn}
+          balance={balance}
+          spend={spend}
+          limitError={attachmentLimitError}
+        />
 
-        {!isUserLoading && !user && <TurnstileWidget className="flex justify-center" />}
-
-        <div onClick={() => !isSealing && handleSeal()}>
-          <SealButton
-            disabled={isSealing || payment.isBusy}
-            isValid={isFormValid}
-            label={sealButtonLabel}
-          />
-        </div>
+        <SealButton
+          disabled={isSealing}
+          isValid={isFormValid && !insufficientPoints}
+          label={sealButtonLabel}
+        />
       </ReusableForm>
     </div>
   );

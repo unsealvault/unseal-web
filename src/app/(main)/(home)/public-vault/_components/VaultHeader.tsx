@@ -25,7 +25,7 @@ const VaultHeader = ({ totalCount }: VaultHeaderProps) => {
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-[9px] font-mono text-muted-foreground sm:gap-6 sm:text-[11px]">
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="size-3.5 text-[#991b1b] dark:text-rose-400" />
-          Verifiable AES-GCM-256
+          Sealed Until Unlock
         </span>
 
         <span className="hidden text-border sm:inline">•</span>

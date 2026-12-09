@@ -22,7 +22,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://unsealme.com"),
   title: "Unseal — Letter to the Future",
-  description: "UnSeal is a web application that allows you to write letters to your future self and schedule them for delivery at a later date. It uses encryption to ensure that your letters remain private until the specified delivery time.",
+  description: "UnSeal is a web application that allows you to write letters to your future self and schedule them for delivery at a later date. Letters are encrypted before they are stored and stay sealed until the specified delivery time.",
 };
 
 export default function RootLayout({

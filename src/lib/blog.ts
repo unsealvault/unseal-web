@@ -131,7 +131,7 @@ export const POSTS: BlogPost[] = [
         type: 'ul',
         items: [
           'Because the service manages encryption keys and decrypts letters when they are opened, someone who gained full control of our server could read them. We keep the keys apart from the database and log each private read, but those protections have limits.',
-          'Letters sealed with our earlier browser-side encryption keep that protection and are still opened in the browser.',
+          'Letters sealed with our earlier browser-side encryption are still opened in the browser, but they use a weaker scheme: the key is derived from the recipient email or, for public letters, from a publicly known value.',
           'Letters set to public are intended to be shared and are handled differently from private letters.',
           'Delivery depends on the recipient’s email address staying valid. If you plan for ten years ahead, consider using an address you expect to keep.',
           'No online service can guarantee anything for a decade. We recommend keeping a personal copy of anything truly irreplaceable.',

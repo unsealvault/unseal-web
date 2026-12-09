@@ -9,7 +9,6 @@ import {
   FileText,
   Globe,
   Hourglass,
-  PenLine,
 } from "lucide-react";
 import { usePublicLetters } from "@/hooks/use-letter";
 import {
@@ -24,12 +23,11 @@ const PREVIEW_COUNT = 3;
 
 const PublicVaultTeaser = () => {
   const router = useRouter();
-  const { letters: publicLetters, isLoading } = usePublicLetters();
-
-  console.log("public letter", publicLetters)
+  const { letters: publicLetters } = usePublicLetters();
 
   const [preview, setPreview] = useState<VaultLetter[]>([]);
-  const [isMapping, setIsMapping] = useState(false);
+  // Starts as true so the section never flashes before the first mapping finishes
+  const [isMapping, setIsMapping] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -41,6 +39,7 @@ const PublicVaultTeaser = () => {
 
       if (rawList.length === 0) {
         setPreview([]);
+        setIsMapping(false);
         return;
       }
 
@@ -102,7 +101,16 @@ const PublicVaultTeaser = () => {
     };
   }, [publicLetters]);
 
-  const showLoader = (isLoading && preview.length === 0) || isMapping;
+  const hasPublicLetters =
+    Array.isArray(publicLetters) && publicLetters.length > 0;
+
+  // No public letters (or mapping failed): hide the whole section on the homepage.
+  // This must stay below all hooks.
+  if (!hasPublicLetters || (!isMapping && preview.length === 0)) {
+    return null;
+  }
+
+  const showLoader = isMapping && preview.length === 0;
 
   return (
     <section className="relative w-full overflow-hidden border-t border-border/60 bg-background px-4 py-16 text-foreground transition-colors duration-300 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
@@ -139,34 +147,11 @@ const PublicVaultTeaser = () => {
           </div>
         </div>
 
-        {/* Content: real letters, loading, or honest empty state */}
+        {/* Public letters */}
         <div className="mt-8">
           {showLoader ? (
             <div className="rounded-2xl border border-border/60 bg-card/40 px-6 py-14 text-center text-xs font-mono text-muted-foreground">
               Loading unsealed public letters...
-            </div>
-          ) : preview.length === 0 ? (
-            <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border/80 bg-card/40 px-6 py-14 text-center">
-              <span className="flex size-11 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground">
-                <PenLine className="size-5" />
-              </span>
-              <div className="space-y-1.5">
-                <h3 className="font-serif text-lg font-medium text-foreground">
-                  No public letters have been unsealed yet
-                </h3>
-                <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  Letters appear here after their unlock date, if the author chose
-                  to make them public. Write one today and it could be among the
-                  first.
-                </p>
-              </div>
-              <Link
-                href="/create"
-                className="inline-flex items-center gap-2 rounded-full bg-[#991b1b] px-5 py-2.5 text-[11px] font-mono tracking-wider text-white transition-opacity hover:opacity-90"
-              >
-                Write a letter
-                <ArrowUpRight className="size-3.5" />
-              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">

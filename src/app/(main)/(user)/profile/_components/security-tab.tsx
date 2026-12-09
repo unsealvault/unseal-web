@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useChangePassword } from "@/hooks/use-user";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
@@ -137,21 +137,6 @@ export function SecurityTab() {
         </div>
       </form>
 
-      {/* 2FA এখনো তৈরি হয়নি — আগে এখানে একটা কাজ-না-করা টগল ছিল */}
-      <div className={`${cardClass} p-6 flex items-center justify-between gap-4`}>
-        <div>
-          <h3 className="text-base font-medium text-zinc-900 dark:text-white flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-            Two-Factor Authentication (2FA)
-          </h3>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-            An extra verification step when signing in to your account.
-          </p>
-        </div>
-        <span className="shrink-0 text-xs px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 font-medium">
-          Coming soon
-        </span>
-      </div>
     </div>
   );
 }

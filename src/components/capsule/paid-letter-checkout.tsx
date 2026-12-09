@@ -110,7 +110,7 @@ export function PaidLetterCheckout({
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <div className={TITLE}>
-          Extended Vault Storage (Beyond {FREE_YEARS} Years)
+          Extended Letter Storage (Beyond {FREE_YEARS} Years)
         </div>
         <p className={BODY}>
           Scheduling this letter {requiredYears} years ahead is a one-time

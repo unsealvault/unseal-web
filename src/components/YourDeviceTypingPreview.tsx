@@ -42,7 +42,7 @@ export const YourDeviceTypingPreview = () => {
 
   return (
     <div className="relative z-10 flex flex-1 flex-col items-center">
-      <div className="relative flex h-28 w-20 items-center justify-center sm:h-38 sm:w-28 lg:h-44 lg:w-32">
+      <div className="">
         {/* Ambient Device Backlight */}
         <div className="pointer-events-none absolute inset-4 rounded-2xl bg-red-500/10 blur-xl dark:bg-red-500/10" />
 
@@ -100,9 +100,9 @@ export const YourDeviceTypingPreview = () => {
         </div>
       </div>
 
-      <span className="mt-3 whitespace-nowrap text-center font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-muted-foreground sm:mt-5 sm:text-[10px] sm:tracking-[0.25em] lg:text-[11px]">
+      {/* <span className="mt-3 whitespace-nowrap text-center font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-muted-foreground sm:mt-5 sm:text-[10px] sm:tracking-[0.25em] lg:text-[11px]">
         YOUR DEVICE
-      </span>
+      </span> */}
     </div>
   );
 };

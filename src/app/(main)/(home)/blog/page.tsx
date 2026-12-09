@@ -8,13 +8,9 @@ import {
   Search,
   ArrowUpRight,
   Clock,
-  Sparkles,
   ArrowRight,
-  Mail,
-  ShieldCheck,
   Tag,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { POSTS, BLOG_AUTHOR, formatDate } from '@/lib/blog';
 
@@ -53,8 +49,6 @@ const posts: UiBlogPost[] = POSTS.map((post, index) => ({
 export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All Articles');
-  const [emailInput, setEmailInput] = useState('');
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
   const categories = useMemo(() => {
     const uniqueCategories = Array.from(
@@ -85,24 +79,14 @@ export default function BlogPage() {
     });
   }, [activeCategory, searchQuery]);
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanedEmail = emailInput.trim();
-    if (!cleanedEmail) return;
-
-    // TODO: Connect this form to your real newsletter endpoint/API when ready.
-    setSubmittedEmail(cleanedEmail);
-    setEmailInput('');
-  };
-
   return (
-    <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
       {/* ব্যাকগ্রাউন্ড সিনেমাটিক গ্লো */}
       <div className="pointer-events-none fixed inset-0 flex justify-center">
         <div className="w-175 h-85 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-32 pb-20 flex-1 space-y-16">
+      <div className="page-container page-pt page-pb relative z-10 flex-1 space-y-12 sm:space-y-16">
         {/* ================= ১. পেজ হেডার ================= */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 text-[#991b1b] dark:text-rose-400 text-xs font-mono tracking-widest">
@@ -115,7 +99,7 @@ export default function BlogPage() {
           </h1>
 
           <p className="text-sm sm:text-base text-muted-foreground font-light leading-relaxed">
-            Guides, ideas, and reflections on writing to your future self, per-letter AES-256-GCM encryption, and scheduled delivery behind UnSeal.
+            Guides, ideas, and reflections on writing to your future self, per-letter encryption, and scheduled delivery behind UnSeal.
           </p>
         </div>
 
@@ -289,59 +273,7 @@ export default function BlogPage() {
             ))}
           </div>
         )}
-
-        {/* ================= ৫. ডিসপ্যাচ নিউজলেটার সেকশন ================= */}
-        <div className="relative rounded-3xl border border-border/80 bg-card p-8 sm:p-12 text-center space-y-6 max-w-3xl mx-auto shadow-xl overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(153,27,27,0.08)_0%,transparent_70%)]" />
-
-          <div className="relative z-10 size-12 mx-auto rounded-full bg-[#991b1b]/10 border border-[#991b1b]/30 flex items-center justify-center text-[#991b1b] dark:text-rose-400 shadow-[0_0_20px_rgba(153,27,27,0.2)]">
-            <Mail className="size-5" />
-          </div>
-
-          <div className="relative z-10 space-y-2">
-            <h3 className="font-serif text-2xl sm:text-3xl font-normal text-foreground">
-              Subscribe to the Ledger
-            </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground font-light max-w-md mx-auto leading-relaxed">
-              Periodic notes on guides, encryption, and writing to your future self. No promotional noise or third-party trackers.
-            </p>
-          </div>
-
-          <form
-            onSubmit={handleSubscribe}
-            className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto"
-          >
-            <Input
-              type="email"
-              required
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              placeholder="your.email@domain.com"
-              className="h-11 bg-background/80 border-border text-xs text-foreground placeholder:text-muted-foreground/60 rounded-full px-5 hover:border-border focus-visible:ring-1 focus-visible:ring-[#991b1b]"
-            />
-            <Button
-              type="submit"
-              className="w-full sm:w-auto h-11 px-6 rounded-full bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-xs font-mono uppercase tracking-wider font-semibold shadow-md shadow-[#991b1b]/25 transition-all cursor-pointer shrink-0"
-            >
-              <span>Subscribe</span>
-            </Button>
-          </form>
-
-          {submittedEmail && (
-            <p className="relative z-10 text-xs font-mono text-amber-400 animate-in fade-in flex items-center justify-center gap-1.5">
-              <Sparkles className="size-3.5 shrink-0" />
-              <span>
-                Dispatch signup preview recorded for {submittedEmail} — connect your mailing API to store subscribers.
-              </span>
-            </p>
-          )}
-
-          <div className="relative z-10 flex items-center justify-center gap-2 text-[11px] font-mono text-muted-foreground/75">
-            <ShieldCheck className="size-3.5 text-[#991b1b] dark:text-rose-400" />
-            <span>No third-party ad trackers • Unsubscribe anytime</span>
-          </div>
-        </div>
       </div>
-    </main>
+    </div>
   );
 }

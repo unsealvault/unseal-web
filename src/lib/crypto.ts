@@ -41,11 +41,12 @@ export async function decryptLetterContent(
   return new TextDecoder().decode(decrypted);
 }
 
-export const PUBLIC_VAULT_KEY = 'UNSEAL_PROTOCOL_PUBLIC_VAULT_DECRYPT_2026';
+// ⚠️ মানটি অপরিবর্তিত রাখতে হবে — পুরনো পাবলিক চিঠি ডিক্রিপ্ট করতে এটি লাগে
+export const PUBLIC_LETTER_KEY = 'UNSEAL_PROTOCOL_PUBLIC_VAULT_DECRYPT_2026';
 
 export async function decryptPublicLetter(encryptedBase64: string): Promise<string> {
   try {
-    return await decryptLetterContent(encryptedBase64, PUBLIC_VAULT_KEY);
+    return await decryptLetterContent(encryptedBase64, PUBLIC_LETTER_KEY);
   } catch {
     // If decryption fails, return the original encrypted string
     return encryptedBase64;
@@ -82,7 +83,7 @@ export async function resolveLetterText(letter: ReadableLetter): Promise<string>
   try {
     const key =
       letter.visibility === 'public'
-        ? PUBLIC_VAULT_KEY
+        ? PUBLIC_LETTER_KEY
         : (letter.recipientEmail ?? '').trim();
     return await decryptLetterContent(letter.encryptedContent, key);
   } catch {

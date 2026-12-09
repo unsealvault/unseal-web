@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 import { AvatarDropdown } from './avatar-dropdown';
+import { PointsBadge } from './points-badge';
 import { useUser } from '@/providers/user.provider';
 import UnsealLogo from './UnsealLogo';
 
@@ -35,9 +36,9 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { label: 'Home', href: '/' },
-    { label: 'Public Vault', href: '/public-vault' },
-    { label: 'About', href: '/about' },
+    { label: 'Home', href: '/' }, 
+    { label: 'Public Letters', href: '/public-letters' },
+    { label: 'Pricing', href: '/pricing' }, 
     { label: 'Blog', href: '/blog' },
   ];
 
@@ -57,7 +58,7 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="mx-auto w-full max-w-362.5 px-3 pt-3 sm:px-5 sm:pt-4 md:px-6 lg:px-8 xl:px-10">
+      <div className="page-container pt-3 sm:pt-4">
         <div
           className={`relative flex min-h-16 items-center justify-between rounded-2xl border px-3 backdrop-blur-xl transition-all duration-300 sm:min-h-17 sm:px-5 lg:px-6 ${homeTopNavbar
             ? 'border-black/10 bg-[#faf8f5]/70 text-zinc-900 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:border-white/10 dark:bg-[#07080a]/70 dark:text-white dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]'
@@ -113,7 +114,10 @@ export function Navbar() {
             </div>
 
             {user ? (
-              <AvatarDropdown />
+              <>
+                {user.role !== 'ADMIN' && <PointsBadge />}
+                <AvatarDropdown />
+              </>
             ) : (
               <>
                 <Link

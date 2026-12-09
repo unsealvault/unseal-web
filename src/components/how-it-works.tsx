@@ -37,11 +37,11 @@ const steps: StepItem[] = [
 
 const HowItWorks = () => {
   return (
-    <section className="relative w-full overflow-hidden bg-background px-4 py-20 text-foreground transition-colors duration-300 sm:px-6 sm:py-24 md:px-8 lg:px-12 lg:py-28 dark:bg-[#07080a] dark:text-[#fbf8f3]">
+    <section className="relative w-full overflow-hidden bg-background py-20 text-foreground transition-colors duration-300 sm:py-24 lg:py-28 dark:bg-[#07080a] dark:text-[#fbf8f3]">
       {/* Ambient Red Glow */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500/5 blur-[100px] sm:h-80 sm:w-[75%] sm:blur-[120px] lg:h-100 lg:w-162.5 lg:blur-[130px] dark:bg-[#991b1b]/15" />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
+      <div className="page-container relative z-10">
         {/* Header */}
         <div className="mx-auto mb-12 max-w-2xl space-y-3 text-center sm:mb-16 md:mb-20">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-[#991b1b] sm:text-xs sm:tracking-[0.35em] dark:text-rose-400">

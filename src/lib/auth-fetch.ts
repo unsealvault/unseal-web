@@ -19,7 +19,7 @@ const AUTH_OPERATION = /\b(refreshToken|logout|loginWithGoogle)\s*[({]/;
 // যেসব mutation-এ API captcha (Turnstile) চায় — backend-এর TurnstileGuard-এর সাথে মিলিয়ে রাখুন।
 // এগুলো retry হয় না (token এক-ব্যবহারযোগ্য; ভুল পাসওয়ার্ডও UNAUTHENTICATED দেয়)।
 const CAPTCHA_OPERATION =
-  /\b(login|signUp|resendVerificationEmail|requestPasswordReset|sealLetter|sendContactMessage)\s*[({]/;
+  /\b(login|signUp|resendVerificationEmail|requestPasswordReset|sendContactMessage)\s*[({]/;
 
 async function fetchWithCaptcha(
   input: RequestInfo | URL,

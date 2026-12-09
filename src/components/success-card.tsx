@@ -17,7 +17,7 @@ export function SuccessCard({ email, filesCount, onReset }: SuccessCardProps) {
 
       <div className="space-y-1.5">
         <h2 className="text-xl font-medium tracking-tight text-foreground">
-          Sealed in the vault.
+          Your letter is sealed.
         </h2>
         <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
           A verification link has been dispatched to{' '}
@@ -43,7 +43,7 @@ export function SuccessCard({ email, filesCount, onReset }: SuccessCardProps) {
           <div>
             <h4 className="text-xs font-semibold text-foreground">Love Unseal? Buy us a coffee</h4>
             <p className="text-[11px] text-muted-foreground leading-snug">
-              Unseal is free for basic time-capsules. Support our encryption servers with a small tip.
+              Unseal runs on points, with no ads or subscriptions. A small tip helps keep the servers running.
             </p>
           </div>
         </div>

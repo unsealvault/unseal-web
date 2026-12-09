@@ -7,7 +7,8 @@ import {
   ScrollText,
   Settings,
   LogOut,
-  CreditCard
+  CreditCard,
+  Coins,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -130,6 +131,13 @@ export function AvatarDropdown() {
             <Link href="/profile" className="flex items-center gap-2.5 w-full">
               <User className="size-3.5 text-muted-foreground" />
               <span>Profile Details</span>
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem className="cursor-pointer rounded-lg text-xs py-2 focus:bg-[#991b1b]/10 focus:text-foreground">
+            <Link href="/points" className="flex items-center gap-2.5 w-full">
+              <Coins className="size-3.5 text-muted-foreground" />
+              <span>My Points & Offers</span>
             </Link>
           </DropdownMenuItem>
 

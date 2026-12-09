@@ -21,6 +21,7 @@ export interface SignUpVariables {
     email: string;
     password: string;
     name?: string;
+    referralCode?: string;
   };
 }
 

@@ -13,7 +13,7 @@ const layout = ({ children }: { children: ReactNode }) => {
           <div className="w-187.5 h-90 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
         </div>
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-32 pb-24 flex-1 space-y-24">
+        <div className="page-container page-pt page-pb relative z-10 flex-1 space-y-16 sm:space-y-24">
 
           {children}
 

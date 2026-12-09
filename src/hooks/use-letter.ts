@@ -1,13 +1,18 @@
 "use client";
 
 import {
+  DELETE_MY_LETTER,
   GET_MY_LETTER_BY_ID,
   GET_MY_LETTERS_QUERY,
   GET_PUBLIC_LETTERS_QUERY,
   GetMyLetterByIdResponse,
   GetMyLetterByIdVariables,
+  MAKE_LETTER_PUBLIC,
   SEAL_LETTER_MUTATION,
+  UNSEAL_LETTER_NOW,
+  UPDATE_LETTER_RECIPIENT,
 } from "@/graphql/letter";
+import { MY_POINTS } from "@/graphql/points";
 import { SealLetterData, UserLetter } from "@/types";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { toast } from "sonner";
@@ -16,7 +21,10 @@ export const useSealLetter = () => {
   const [sealLetterMutation, { loading: isLoading }] = useMutation<
     SealLetterData,
     any
-  >(SEAL_LETTER_MUTATION);
+  >(SEAL_LETTER_MUTATION, {
+    // সিল করলে পয়েন্ট খরচ হয় — ব্যালেন্স নতুন করে আনা
+    refetchQueries: [MY_POINTS],
+  });
 
   const sealLetter = async (inputData: any) => {
     try {
@@ -26,9 +34,7 @@ export const useSealLetter = () => {
 
       const letter = response.data?.sealLetter;
 
-      console.log("............", letter);
-
-      toast.success("Letter sealed into the vault!");
+      toast.success("Letter sealed successfully!");
       return letter;
     } catch (error) {
       console.error("Failed to seal capsule:", error);
@@ -94,3 +100,69 @@ export function useMyLetterById(letterId: string) {
     refetchLetter: refetch,
   };
 }
+
+
+// ---------- চিঠি ম্যানেজ (শুধু owner; সার্ভারও আবার যাচাই করে) ----------
+
+// মুছলে মাই-লেটার্স ও পরিসংখ্যান নতুন করে আনা (cache-এ মরা চিঠি যেন না থাকে)
+export const useDeleteLetter = () => {
+  const [mutate, { loading }] = useMutation<{ deleteMyLetter: boolean }, { letterId: string }>(
+    DELETE_MY_LETTER,
+    { refetchQueries: [GET_MY_LETTERS_QUERY], awaitRefetchQueries: true },
+  );
+
+  const deleteLetter = async (letterId: string): Promise<boolean> => {
+    const res = await mutate({ variables: { letterId } });
+    return !!res.data?.deleteMyLetter;
+  };
+
+  return { deleteLetter, isLoading: loading };
+};
+
+// ১৫ পয়েন্ট কাটে — তাই ব্যালেন্সও নতুন করে আনা
+export const useUpdateLetterRecipient = () => {
+  const [mutate, { loading }] = useMutation<
+    { updateLetterRecipient: UserLetter },
+    { input: { letterId: string; recipientEmail: string } }
+  >(UPDATE_LETTER_RECIPIENT, { refetchQueries: [MY_POINTS] });
+
+  const updateRecipient = async (letterId: string, recipientEmail: string) => {
+    const res = await mutate({ variables: { input: { letterId, recipientEmail } } });
+    return res.data?.updateLetterRecipient ?? null;
+  };
+
+  return { updateRecipient, isLoading: loading };
+};
+
+export const useUnsealLetterNow = () => {
+  const [mutate, { loading }] = useMutation<
+    { unsealLetterNow: UserLetter },
+    { letterId: string }
+  >(UNSEAL_LETTER_NOW, {
+    refetchQueries: [GET_MY_LETTERS_QUERY, MY_POINTS],
+  });
+
+  const unsealNow = async (letterId: string) => {
+    const res = await mutate({ variables: { letterId } });
+    return res.data?.unsealLetterNow ?? null;
+  };
+
+  return { unsealNow, isLoading: loading };
+};
+
+export const useMakeLetterPublic = () => {
+  const [mutate, { loading }] = useMutation<
+    { makeLetterPublic: UserLetter },
+    { input: { letterId: string; authorName?: string } }
+  >(MAKE_LETTER_PUBLIC);
+
+  const makePublic = async (letterId: string, authorName?: string) => {
+    const name = authorName?.trim();
+    const res = await mutate({
+      variables: { input: { letterId, ...(name ? { authorName: name } : {}) } },
+    });
+    return res.data?.makeLetterPublic ?? null;
+  };
+
+  return { makePublic, isLoading: loading };
+};

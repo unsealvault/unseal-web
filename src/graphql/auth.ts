@@ -115,6 +115,7 @@ export const registerUser = async (
   name: string,
   email: string,
   password: string,
+  referralCode?: string,
 ): Promise<RegisterResponse> => {
 
   return graphqlRequest(
@@ -124,6 +125,7 @@ export const registerUser = async (
        name: name.trim(),
         email: email.trim().toLowerCase(),
         password: password,
+        ...(referralCode?.trim() ? { referralCode: referralCode.trim() } : {}),
       },
     },
   );
@@ -171,6 +173,15 @@ export const resetPassword = async (
 };
 
 // ⚠️ mutation-এর নাম `loginWithGoogle` — lib/auth-fetch.ts-এর AUTH_OPERATION-এও আছে (ব্যর্থ হলে refresh+retry হয় না)
-export const loginWithGoogleUser = async (idToken: string) => {
-  return graphqlRequest(GOOGLE_LOGIN_MUTATION, { input: { idToken } });
+// referralCode (ঐচ্ছিক) শুধু নতুন অ্যাকাউন্ট তৈরি হলে কাজ করে
+export const loginWithGoogleUser = async (
+  idToken: string,
+  referralCode?: string,
+) => {
+  return graphqlRequest(GOOGLE_LOGIN_MUTATION, {
+    input: {
+      idToken,
+      ...(referralCode?.trim() ? { referralCode: referralCode.trim() } : {}),
+    },
+  });
 };

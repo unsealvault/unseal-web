@@ -305,7 +305,7 @@ export function DashboardLetterCard({
             href={`/dashboard/letter/${letter._id}`}
             className="flex items-center gap-1.5 px-3"
           >
-            <span>Open Vault</span>
+            <span>Open Letter</span>
             <ExternalLink className="size-3 opacity-60" />
           </Link>
         </Button>

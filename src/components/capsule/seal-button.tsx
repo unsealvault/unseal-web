@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 interface SealButtonProps {
   disabled: boolean;
   isValid: boolean;
-  /** বাটনের লেখা; পেইড চিঠিতে "Pay $X & Seal This Letter" */
+  /** বাটনের লেখা, যেমন "Seal This Letter · 20 pts" */
   label?: string;
 }
 

@@ -14,35 +14,26 @@ import {
 
 const PrivacyPage = () => {
   return (
-    <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
       {/* Ambient Crimson Glow */}
       <div className="pointer-events-none fixed inset-0 flex justify-center">
         <div className="w-[720px] h-[360px] bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[130px] rounded-full" />
       </div>
 
       {/* Minimal Header */}
-      <header className="relative z-10 w-full max-w-5xl mx-auto px-6 py-6 flex items-center justify-between border-b border-border/70">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#991b1b] opacity-60" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#991b1b] shadow-[0_0_10px_#991b1b]" />
-          </div>
-          <span className="font-serif text-sm tracking-[0.2em] text-foreground uppercase">
-            UNSEAL
-          </span>
-        </Link>
+      <header className="page-container page-pt relative z-10 [--page-max:64rem]">
 
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Vault</span>
+          <span>Back to Home</span>
         </Link>
       </header>
 
       {/* Main Content */}
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-8 py-12 flex-1 space-y-8">
+      <div className="page-container page-pb relative z-10 flex-1 pt-6 [--page-max:64rem] space-y-8">
         {/* Minimal Hero Header */}
         <div className="rounded-2xl border border-border/80 bg-card/30 text-card-foreground p-7 sm:p-10 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -53,7 +44,7 @@ const PrivacyPage = () => {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Nov 30, 2026</span>
+              <span>Updated: Dec 9, 2026</span>
             </div>
           </div>
 
@@ -102,9 +93,21 @@ const PrivacyPage = () => {
                 each letter, before it is stored. The keys are kept separately from the database.
                 The service can decrypt letters, and does so only to
                 show them to you or their recipient after the delivery date, or to publish letters
-                marked public. Private reads are recorded in an audit log. Attachments are stored
+                marked public. Reads of letter text by you or the recipient, and actions such as sealing, deleting, changing the recipient or making a letter public, are recorded in an audit log (letter ID, user ID, time, action and IP address, never the letter text). Attachments are stored
                 with our file-storage provider and are not encrypted by UnSeal. Capsules sealed with
-                our earlier browser-side encryption remain encrypted in the browser.
+                our earlier browser-side encryption are opened in the browser, but use a weaker scheme: the key is derived from the recipient email (private letters) or from a publicly known value (public letters), so they are not confidential against anyone with database access.
+              </li>
+              <li>
+                <strong className="text-foreground font-medium">
+                  Account Information:
+                </strong>{' '}
+                your name or pen name, email address, a hashed password (or your Google sign-in identifier and the basic profile details Google provides), optional profile details, your referral code and, if you choose to add it, your date of birth (used only for the birthday bonus).
+              </li>
+              <li>
+                <strong className="text-foreground font-medium">
+                  Payment Records:
+                </strong>{' '}
+                transaction and invoice identifiers, package, amount, currency, date, payment method type, card brand and last four digits, and the email address Paddle holds for the purchase. Full card details never reach our servers.
               </li>
               <li>
                 <strong className="text-foreground font-medium">
@@ -116,7 +119,7 @@ const PrivacyPage = () => {
               </li>
               <li>
                 <strong className="text-foreground font-medium">
-                  Public Vault Submissions:
+                  Public Letter Submissions:
                 </strong>{' '}
                 Capsules explicitly set to Public are stored for display in the public archive once
                 their timer unlocks.
@@ -125,8 +128,7 @@ const PrivacyPage = () => {
                 <strong className="text-foreground font-medium">
                   Support Communications &amp; Security Logs:
                 </strong>{' '}
-                Information you send via email or our contact form, plus basic technical/security
-                logs required to prevent abuse and keep the platform reliable.
+                Information you send via email or our contact form, plus technical and security data, including your IP address (stored with letters you seal, checkout attempts and audit entries), used to prevent abuse and keep the platform reliable.
               </li>
             </ul>
           </section>
@@ -151,8 +153,7 @@ const PrivacyPage = () => {
                 Store, time-lock, and deliver scheduled capsules at the designated future date.
               </li>
               <li>
-                Activate paid features, including the one-time Extended Capsule payment (3–10 Years,
-                $2.99–$9.99), and respond to customer support inquiries.
+                Process Unseal Points purchases and respond to customer support inquiries.
               </li>
               <li>
                 Maintain infrastructure security, prevent spam or abuse, and comply with legal
@@ -178,8 +179,7 @@ const PrivacyPage = () => {
             </div>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
-When you pay for an Extended Capsule letter (3–10 Years, $2.99–$9.99),
-              payment credentials (such as card details) are collected and processed directly by{' '}
+When you buy Unseal Points, payment credentials (such as card details) are collected and processed directly by{' '}
               <strong className="text-foreground font-medium">Paddle</strong>, our Merchant of
               Record. UnSeal does not store raw payment card numbers on its servers. Paddle may
               process billing details, location, and tax information to complete transactions, prevent
@@ -209,14 +209,16 @@ When you pay for an Extended Capsule letter (3–10 Years, $2.99–$9.99),
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
               We retain capsule ciphertext and delivery metadata for the duration required to fulfill
-              your scheduled time-lock and delivery window, or as required by applicable law. Where
-              capsule cancellation or burning is supported, associated records are purged according to
-              the feature workflow.
+              your scheduled time-lock and delivery window, or as required by applicable law. When you delete a letter, its text, key data and pending delivery email are removed from our database, and an audit entry without the letter text is kept. When you delete your account, every letter you sealed (including undelivered ones) is deleted and your profile details are removed or anonymized. The attached files are also deleted from our file-storage provider (if that deletion fails, the files may remain there until we remove them). Payment records are kept for accounting and tax purposes.
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
               UnSeal uses strictly necessary browser storage and session cookies to support
               authentication, your login session, and core site functionality.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+              <strong className="text-foreground font-medium">Service providers.</strong> We use Paddle (payments), UploadThing (attachment storage), Resend (transactional email), Cloudflare Turnstile (bot protection on forms), Google (optional sign-in), and database and hosting providers to run the service. They receive only the data needed for their function.
             </p>
           </section>
 
@@ -270,7 +272,7 @@ When you pay for an Extended Capsule letter (3–10 Years, $2.99–$9.99),
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

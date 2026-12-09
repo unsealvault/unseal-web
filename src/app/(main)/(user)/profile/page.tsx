@@ -33,11 +33,11 @@ export default function UserProfilePage() {
   const hasActiveSeal = (stats?.locked ?? 0) > 0;
 
   return (
-    <div className="min-h-screen relative overflow-hidden pb-20 transition-colors duration-300">
+    <div className="relative transition-colors duration-300">
       {/* Ambient Crimson Glow */}
       <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-rose-500/10 dark:bg-rose-950/25 blur-[130px] rounded-full" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 relative z-10">
+      <div className="max-w-5xl mx-auto relative z-10">
         {isLoading && <ProfileSkeleton />}
 
         {!isLoading && !profile && (
@@ -74,7 +74,7 @@ export default function UserProfilePage() {
                     </span>
                   </div>
                   <span
-                    title="AES-256 Protected"
+                    title="Signed in"
                     className="absolute -bottom-1 -right-1 bg-white dark:bg-zinc-950 border border-emerald-500/40 p-1.5 rounded-full text-emerald-600 dark:text-emerald-400"
                   >
                     <ShieldCheck className="w-4 h-4" />
@@ -109,7 +109,7 @@ export default function UserProfilePage() {
                     <span>Member since {formatMemberSince(profile.createdAt)}</span>
                     <span>•</span>
                     <span className="text-emerald-600 dark:text-emerald-400/90 flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> AES-256 Encryption Active
+                      <Lock className="w-3 h-3" /> Encryption Active
                     </span>
                   </p>
                 </div>

@@ -5,6 +5,7 @@ import { Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useAdminUsers, useSetUserSuspended } from "@/hooks/use-user";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
+import { AdminNav } from "./_components/admin-nav";
 
 const Admin = () => {
   const [input, setInput] = useState("");
@@ -33,6 +34,8 @@ const Admin = () => {
 
   return (
     <section className="space-y-6">
+      <AdminNav />
+
       <div className="space-y-1">
         <h1 className="text-2xl font-serif font-medium tracking-tight">Users</h1>
         <p className="text-sm text-muted-foreground">

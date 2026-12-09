@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import envconfig from "@/config/envConfig";
 import { useGoogleLogin } from "@/hooks/use-auth";
 import { useUser } from "@/providers/user.provider";
+import {
+  captureReferralFromUrl,
+  clearStoredReferralCode,
+  getStoredReferralCode,
+} from "@/lib/referral";
 
 type GoogleIdApi = {
   initialize: (config: {
@@ -64,8 +69,12 @@ export function GoogleLoginButton({
   useEffect(() => {
     handlerRef.current = async (credential: string) => {
       try {
-        const res = await loginWithGoogle(credential);
+        const res = await loginWithGoogle(
+          credential,
+          getStoredReferralCode() || undefined,
+        );
         if (res?.loginWithGoogle?.success) {
+          clearStoredReferralCode(); // কোড শুধু নতুন অ্যাকাউন্টেই কাজ করে; ব্যবহার হয়ে গেছে
           await refetchUser();
           router.push(redirect || "/");
           router.refresh();
@@ -75,6 +84,11 @@ export function GoogleLoginButton({
       }
     };
   });
+
+  // লিংকে ?ref=CODE থাকলে মনে রাখি (ইউজার Google দিয়ে ঢুকলেও কোড যাবে)
+  useEffect(() => {
+    captureReferralFromUrl();
+  }, []);
 
   useEffect(() => {
     const clientId = envconfig.googleClientId;
@@ -124,13 +138,13 @@ export function GoogleLoginButton({
 export function GoogleLoginSection({ redirect }: { redirect?: string }) {
   if (!envconfig.googleClientId) return null;
   return (
-    <div className="space-y-4">
+    <div className="space-y-4"> 
+      <GoogleLoginButton redirect={redirect} className="flex justify-center min-h-11" />
       <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
         <span className="h-px flex-1 bg-border/70" />
         <span>or</span>
         <span className="h-px flex-1 bg-border/70" />
       </div>
-      <GoogleLoginButton redirect={redirect} className="flex justify-center min-h-11" />
     </div>
   );
 }

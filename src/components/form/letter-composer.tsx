@@ -1,5 +1,6 @@
 // components/letter-composer.tsx
 import { Textarea } from '@/components/ui/textarea';
+import { MAX_LETTER_CHARS } from '@/lib/letter-pricing';
 
 interface LetterComposerProps {
   content: string;
@@ -8,11 +9,14 @@ interface LetterComposerProps {
 }
 
 export function LetterComposer({ content, setContent, audience }: LetterComposerProps) {
+  const chars = content.length;
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 pb-3">
       <Textarea
         value={content}
-        onChange={(e) => setContent(e.target.value)}
+        onChange={(e) => setContent(e.target.value.slice(0, MAX_LETTER_CHARS))}
+        maxLength={MAX_LETTER_CHARS}
         placeholder={
           audience === 'self'
             ? 'Write what you cannot say today, but must be remembered tomorrow...'
@@ -24,8 +28,8 @@ export function LetterComposer({ content, setContent, audience }: LetterComposer
           focus-visible:ring-1 focus-visible:ring-[#991b1b]"
         required
       />
-      <div className="flex justify-end text-[10px] font-mono text-muted-foreground">
-        {content.length} characters
+      <div className="text-right font-mono text-[10px] tabular-nums text-muted-foreground">
+        {chars.toLocaleString()} / {MAX_LETTER_CHARS.toLocaleString()}
       </div>
     </div>
   );

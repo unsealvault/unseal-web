@@ -61,12 +61,13 @@ export interface SealLetterData {
     audio: string[];
     videos: string[];
     files: string[]; 
-    paymentId?: string;
+    pointsCost?: number | null;
   };
 }
 
 export interface UserLetter {
   _id: string;
+  userId?: string | null;
   recipientEmail: string; 
   encryptedContent?: string | null; 
   content?: string | null;
@@ -81,23 +82,81 @@ export interface UserLetter {
   audio?: string[];
   videos?: string[];
   files?: string[]; 
-  paymentId?: string;
+  pointsCost?: number | null;
 }
 
 export interface PaymentHistoryItem {
   _id: string;
-  transactionId?: string | null; 
-  invoiceNumber?: string | null; 
-  paymentMethod?: string | null; 
+  transactionId?: string | null;
+  invoiceNumber?: string | null;
+  paymentMethod?: string | null;
+  // completed | refunded | chargeback
   status: string;
-  years: number; 
+  packageName?: string | null;
+  points: number;
+  basePoints: number;
+  extraPoints: number;
   amountCents?: number | null;
   currency?: string | null;
-  consumed: boolean;
-  letterId?: string | null;
-  recipientEmail?: string | null;
-  deliverAt?: string | null;
   paidAt?: string | null;
-  refundedAt?: string | null; 
-  paidAsGuest?: boolean;
+  refundedAt?: string | null;
 }
+
+// ---------- Unseal Points ----------
+export interface MyPoints {
+  purchased: number;
+  bonus: number;
+  total: number;
+  bonusExpiresAt?: string | null;
+}
+
+export interface PointPackage {
+  id: string;
+  name: string;
+  priceUsd: number;
+  basePoints: number;
+  extraPoints: number;
+  totalPoints: number;
+}
+
+export type BonusCampaignKind = 'seasonal' | 'birthday';
+
+export interface BonusCampaign {
+  _id: string;
+  title: string;
+  description?: string | null;
+  kind: BonusCampaignKind;
+  points: number;
+  startsAt: string;
+  endsAt: string;
+  pointsValidityDays: number;
+  isActive: boolean;
+  // ইউজার-ভিত্তিক (myBonusCampaigns)
+  claimed?: boolean | null;
+  canClaim?: boolean | null;
+  claimNote?: string | null;
+  // অ্যাডমিন (adminBonusCampaigns)
+  claimedCount?: number | null;
+}
+
+export interface ReferralInfo {
+  code: string;
+  pointsPerReferral: number;
+  friendBonusPoints: number;
+  referredCount: number;
+  pointsEarned: number;
+}
+
+export interface CreateBonusCampaignInput {
+  title: string;
+  description?: string;
+  kind: BonusCampaignKind;
+  points: number;
+  startsAt: string;
+  endsAt: string;
+  pointsValidityDays?: number;
+}
+
+export type UpdateBonusCampaignInput = Partial<
+  Omit<CreateBonusCampaignInput, 'kind'>
+> & { isActive?: boolean };

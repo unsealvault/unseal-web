@@ -17,11 +17,16 @@ import {
 export const useRegister = () => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (
+    name: string,
+    email: string,
+    password: string,
+    referralCode?: string,
+  ) => {
     setIsLoading(true);
 
     try {
-      const response: any = await registerUser(name, email, password);
+      const response: any = await registerUser(name, email, password, referralCode);
 
       const signUpData = response?.signUp || response?.data?.signUp;
 
@@ -135,10 +140,10 @@ export const useResetPassword = () => {
 export const useGoogleLogin = () => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const loginWithGoogle = async (idToken: string) => {
+  const loginWithGoogle = async (idToken: string, referralCode?: string) => {
     setIsLoading(true);
     try {
-      const result = await loginWithGoogleUser(idToken);
+      const result = await loginWithGoogleUser(idToken, referralCode);
       toast.success(result?.loginWithGoogle?.message || 'Logged in successfully');
       return result;
     } catch (err: any) {

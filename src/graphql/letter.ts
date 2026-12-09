@@ -23,7 +23,7 @@ export const SEAL_LETTER_MUTATION = gql`
       audio
       videos
       files
-      paymentId
+      pointsCost
     }
   }
 `;
@@ -48,7 +48,7 @@ export const GET_PUBLIC_LETTERS_QUERY = gql`
 `;
 
 export const GET_MY_LETTERS_QUERY = gql`
-  query GetMyVaultLetters {
+  query GetMyPublicLetterItems {
     myLetters {
       _id
       recipientEmail
@@ -65,7 +65,7 @@ export const GET_MY_LETTERS_QUERY = gql`
       audio
       videos
       files
-      paymentId
+      pointsCost
     }
   }
 `;
@@ -89,7 +89,51 @@ export const GET_MY_LETTER_BY_ID = gql`
       userId
       videos
       visibility
-      paymentId
+      pointsCost
+    }
+  }
+`;
+
+
+// ---------- চিঠি ম্যানেজ (শুধু owner) ----------
+const MANAGED_LETTER_FIELDS = `
+  _id
+  recipientEmail
+  deliverAt
+  status
+  audience
+  visibility
+  authorName
+`;
+
+export const DELETE_MY_LETTER = gql`
+  mutation DeleteMyLetter($letterId: ID!) {
+    deleteMyLetter(letterId: $letterId)
+  }
+`;
+
+// ফি: ১৫ পয়েন্ট (সার্ভারে কাটা হয়)
+export const UPDATE_LETTER_RECIPIENT = gql`
+  mutation UpdateLetterRecipient($input: UpdateLetterRecipientInput!) {
+    updateLetterRecipient(input: $input) {
+      ${MANAGED_LETTER_FIELDS}
+    }
+  }
+`;
+
+// ডেলিভারির আগে আনসিল (ফ্রি)
+export const UNSEAL_LETTER_NOW = gql`
+  mutation UnsealLetterNow($letterId: ID!) {
+    unsealLetterNow(letterId: $letterId) {
+      ${MANAGED_LETTER_FIELDS}
+    }
+  }
+`;
+
+export const MAKE_LETTER_PUBLIC = gql`
+  mutation MakeLetterPublic($input: MakeLetterPublicInput!) {
+    makeLetterPublic(input: $input) {
+      ${MANAGED_LETTER_FIELDS}
     }
   }
 `;

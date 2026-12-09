@@ -63,14 +63,14 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
     };
 
     return (
-        <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
+        <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
             {/* Crimson Wax Ambient Glow */}
             <div className="pointer-events-none fixed inset-0 flex justify-center overflow-hidden">
                 <div className="w-162.5 h-80 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[140px] rounded-full" />
             </div>
 
             {/* Main Container */}
-            <div className="relative z-10 w-full max-w-lg mx-auto px-4 pt-32 pb-20 flex-1 flex flex-col justify-center">
+            <div className="page-pt page-pb relative z-10 w-full max-w-lg mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center">
                 <div className="rounded-2xl border border-border/80 bg-card text-card-foreground p-7 sm:p-9 shadow-xl shadow-black/5 dark:shadow-2xl dark:shadow-black/60 space-y-6">
 
                     {/* Header */}
@@ -104,6 +104,8 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                             </button>
                         </div>
                     )}
+
+                    <GoogleLoginSection redirect={redirect} />
 
                     {/* Login Method Switcher */}
                     {/* <div className="flex p-1 bg-muted/60 rounded-lg border border-border/60 text-xs font-medium">
@@ -184,8 +186,6 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                         </div>
                     </ReusableForm>
 
-                    <GoogleLoginSection redirect={redirect} />
-
                     {/* Footer Card */}
                     <div className="pt-2 border-t border-border/60 text-center space-y-2.5">
                         <p className="text-xs text-muted-foreground">
@@ -198,7 +198,7 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
 
                 </div>
             </div>
-        </main>
+        </div>
     )
 }
 

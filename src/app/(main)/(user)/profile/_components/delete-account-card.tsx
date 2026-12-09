@@ -90,7 +90,7 @@ export function DeleteAccountCard() {
             </li>
             <li>Your profile, pen name and bio are erased, and you are signed out everywhere.</li>
             <li>
-              Payment records are kept for accounting. Paid letters are not refunded automatically;
+              Payment records are kept for accounting. Purchased points are not refunded automatically;
               contact support if you need help with a payment.
             </li>
             <li>Letters other people sent to your email are not affected.</li>

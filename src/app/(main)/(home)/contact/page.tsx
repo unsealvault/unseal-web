@@ -66,35 +66,26 @@ const ContactPage = () => {
   };
 
   return (
-    <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
       {/* Subtle Dual Glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-140 h-65 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[130px] rounded-full" />
       </div>
 
       {/* Top Bar */}
-      <header className="relative z-10 w-full max-w-5xl mx-auto px-6 py-6 flex items-center justify-between border-b border-border/70">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#991b1b] opacity-60" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#991b1b] shadow-[0_0_10px_#991b1b]" />
-          </span>
-          <span className="font-serif text-sm tracking-[0.22em] text-foreground uppercase">
-            UNSEAL
-          </span>
-        </Link>
+      <header className="page-container page-pt relative z-10 [--page-max:64rem]">
 
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>RETURN TO VAULT</span>
+          <span>BACK TO HOME</span>
         </Link>
       </header>
 
       {/* Main Split Content */}
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-12 flex-1">
+      <div className="page-container page-pb relative z-10 flex-1 pt-6 [--page-max:64rem]">
         {/* Title Row */}
         <div className="max-w-2xl mb-10 space-y-3">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#991b1b] dark:text-rose-400">
@@ -109,7 +100,7 @@ const ContactPage = () => {
 
           <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
             Questions about time-locked capsules, letter encryption, or a
-            payment/refund for an Extended Capsule letter? Send a note directly to
+            payment/refund for Unseal Points? Send a note directly to
             our desk.
           </p>
         </div>
@@ -333,7 +324,7 @@ const ContactPage = () => {
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

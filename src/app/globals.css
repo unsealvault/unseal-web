@@ -128,6 +128,45 @@
     @apply font-sans;
   }
 }
+
+/* ───── Layout system (shared across all pages) ─────
+   page-container : একই max-width ও horizontal padding (Navbar, Footer, সব পেজ)
+   page-pt        : Navbar-এর নিচে কনটেন্ট শুরুর সমান vertical spacing
+   page-pb        : পেজের নিচের সমান spacing */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--page-max, 80rem);
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility page-pt {
+  padding-top: 7rem;
+  @media (min-width: 40rem) {
+    padding-top: 8rem;
+  }
+}
+
+@utility page-pb {
+  padding-bottom: 5rem;
+  @media (min-width: 40rem) {
+    padding-bottom: 6rem;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
 @keyframes shimmerLoop {
   0% {
     transform: translateX(-150%) skewX(-20deg);

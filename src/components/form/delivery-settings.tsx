@@ -39,7 +39,7 @@ export function DeliverySettings({
   onEmailChange,
   onCustomDateChange,
 }: DeliverySettingsProps) {
-  // সর্বোচ্চ ১০ বছর (পেইড চিঠির সীমা)
+  // সর্বোচ্চ ১০ বছর
   const getMaxDateString = () => {
     const max = new Date();
     max.setDate(max.getDate() + 10 * 365);
@@ -107,9 +107,14 @@ export function DeliverySettings({
                 <span className={HINT_ROSE}>— Long-term Capsule</span>
               </SelectItem>
 
+              <SelectItem value="10_years" className="cursor-pointer py-2.5">
+                <span className="font-medium">10 Years</span>
+                <span className={HINT_ROSE}>— Decade Capsule</span>
+              </SelectItem>
+
               <SelectItem value="custom" className="cursor-pointer py-2.5">
                 <span className="font-medium">Specific Date</span>
-                <span className={HINT_ROSE}>— Pick calendar date</span>
+                <span className={HINT_ROSE}>— Pick calendar date (up to 10 years)</span>
               </SelectItem>
             </SelectContent>
           </Select>

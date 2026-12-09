@@ -50,7 +50,7 @@ const MOTES = [
 
 const UnsealHero = () => {
   return (
-    <section className="relative flex w-full items-center overflow-hidden bg-[#faf8f5] pt-28 pb-12 dark:bg-[#07080a] sm:pb-16 md:pt-28 md:pb-20">
+    <section className="relative flex w-full items-center overflow-hidden bg-[#faf8f5] page-pt pb-12 dark:bg-[#07080a] sm:pb-16 md:pb-20">
       {/* Background Envelope Image */}
       <div className="pointer-events-none absolute inset-0 z-0 opacity-40 dark:opacity-100">
         <div
@@ -167,7 +167,7 @@ const UnsealHero = () => {
       <div className="pointer-events-none absolute bottom-[10%] left-[-20%] z-1 size-56 rounded-full bg-red-200/30 blur-[100px] dark:bg-red-950/10 sm:left-[-10%] sm:size-72 lg:hidden" />
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto w-full max-w-337.5 px-6">
+      <div className="page-container relative z-10">
         <div className="grid grid-cols-1 items-center gap-10 sm:gap-12 md:gap-16 lg:grid-cols-12 lg:gap-8 xl:gap-14">
           {/* Left Column */}
           <div className="flex flex-col space-y-5 sm:space-y-8 lg:col-span-6">
@@ -185,7 +185,7 @@ const UnsealHero = () => {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75 dark:bg-emerald-400" />
                   <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                 </span>
-                <span>Vault Active</span>
+                <span>Service Online</span>
               </div>
             </div>
 
@@ -252,7 +252,7 @@ const UnsealHero = () => {
                   “Some words are meant for tomorrow.”
                 </p>
                 <p className="text-xs font-light leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-[13px]">
-                  Write a private letter to your future self or someone you love. Sealed safely in time until the day you choose to open it.
+                  Write a private letter to your future self or someone you love. Sealed until the day you choose to open it.
                 </p>
               </div>
 
@@ -267,7 +267,7 @@ const UnsealHero = () => {
               </div>
             </div>
 
-            {/* Security Features */}
+           {/* Security Features */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-black/10 pt-4 font-mono text-[9px] text-zinc-600 dark:border-white/10 dark:text-white/60 sm:gap-x-5 sm:gap-y-4 sm:text-[10px] md:gap-x-6 md:text-[11px]">
               <div className="flex items-center gap-2">
                 <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/40 sm:size-7">

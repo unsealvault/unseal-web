@@ -24,6 +24,8 @@ import { Button } from '@/components/ui/button';
 import { hasReadableContent, resolveLetterText } from '@/lib/crypto';
 import { getFileNameFromUrl } from '@/lib/media';
 import { useMyLetterById } from '@/hooks/use-letter';
+import { useUser } from '@/providers/user.provider';
+import { LetterManagePanel } from '@/components/capsule/letter-manage-panel';
 import {   CountdownBoxes, formatCountdown, useCountdown, useUnlockRefetch } from '@/components/countdown';
 
 export default function CapsuleDetailPage({
@@ -32,6 +34,7 @@ export default function CapsuleDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { user } = useUser();
 
   const {
     singleLetterById,
@@ -43,6 +46,9 @@ export default function CapsuleDetailPage({
   // লাইভ কাউন্টডাউন। হুকগুলো early-return-এর আগে রাখা হয়েছে (Rules of Hooks)।
   const countdown = useCountdown(singleLetterById?.deliverAt);
   const isLocked = !!singleLetterById && !countdown.isDone;
+  // শুধু যে সিল করেছে (owner) সে-ই ম্যানেজ প্যানেল দেখে; সার্ভারও আবার যাচাই করে
+  const isOwner =
+    !!user && !!singleLetterById?.userId && singleLetterById.userId === user._id;
   const letterHasContent = !!singleLetterById && hasReadableContent(singleLetterById);
   // কাউন্টডাউন শেষ হয়েছে কিন্তু সার্ভার থেকে লেখা এখনো আসেনি (ঘড়ির সামান্য ফারাক) — আবার আনা হচ্ছে
   const awaitingServer = !!singleLetterById && countdown.justUnlocked && !letterHasContent;
@@ -107,10 +113,10 @@ export default function CapsuleDetailPage({
   }, [selectedImage]);
 
   // ============================================
-  // COPY VAULT LINK
+  // COPY LETTER LINK
   // ============================================
 
-  const copyVaultLink = async () => {
+  const copyLetterLink = async () => {
     if (typeof window === 'undefined') return;
 
     try {
@@ -262,7 +268,7 @@ export default function CapsuleDetailPage({
           <div className="flex w-full min-w-0 items-center gap-1.5 sm:w-auto sm:gap-2">
             <button
               type="button"
-              onClick={copyVaultLink}
+              onClick={copyLetterLink}
               className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-2.5 font-mono text-[9px] text-muted-foreground transition-colors hover:text-foreground sm:flex-none sm:px-3 sm:text-[10px]"
             >
               {copiedLink ? (
@@ -274,14 +280,14 @@ export default function CapsuleDetailPage({
               <span className="truncate">
                 {copiedLink
                   ? 'Link Copied'
-                  : 'Share Vault'}
+                  : 'Share Letter'}
               </span>
             </button>
 
             <div className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 font-mono text-[9px] text-muted-foreground sm:px-3 sm:text-[10px]">
               <ShieldCheck className="size-3.5 shrink-0 text-emerald-500" />
 
-              <span>AES-GCM-256</span>
+              <span>Encrypted</span>
             </div>
           </div>
         </div>
@@ -449,7 +455,7 @@ export default function CapsuleDetailPage({
                 </span>
 
                 <span className="font-mono text-[8px] text-muted-foreground sm:text-[9px]">
-                  AES-256-GCM
+                  Per-letter key
                 </span>
               </div>
 
@@ -707,6 +713,17 @@ export default function CapsuleDetailPage({
             )}
           </div>
         </section>
+
+        {/* ============================================
+            MANAGE (শুধু owner)
+        ============================================ */}
+        {isOwner && (
+          <LetterManagePanel
+            letter={singleLetterById}
+            isLocked={isLocked}
+            onChanged={refetchLetter}
+          />
+        )}
       </div>
 
       {/* ============================================

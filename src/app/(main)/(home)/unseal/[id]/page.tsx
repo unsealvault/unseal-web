@@ -71,12 +71,12 @@ export default function UnsealLetterPage() {
     "p-6 text-center border backdrop-blur-xl rounded-2xl space-y-3";
 
   return (
-    <main className="relative min-h-screen bg-[#07080a] text-foreground flex flex-col justify-between selection:bg-red-900 selection:text-white">
-      <div className="relative z-10 w-full max-w-2xl mx-auto px-4 pt-28 pb-16 sm:pt-36 sm:pb-24 flex-1 flex flex-col justify-center">
+    <div className="relative min-h-screen bg-[#07080a] text-foreground flex flex-col justify-between selection:bg-red-900 selection:text-white">
+      <div className="page-pt page-pb relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center">
         {isLoading && !letter ? (
           <div className="text-center space-y-2 py-12 animate-pulse">
             <div className="text-xs font-mono text-white/50 tracking-widest uppercase">
-              Connecting to Time Capsule Vault...
+              Loading your letter...
             </div>
           </div>
         ) : needsLogin ? (
@@ -100,7 +100,7 @@ export default function UnsealLetterPage() {
               <AlertCircle className="w-5 h-5" />
             </div>
             <p className="text-xs sm:text-sm text-red-300 font-mono">
-              {fetchError || "Letter not found in the vault."}
+              {fetchError || "Letter not found."}
             </p>
             <Button
               variant="outline"
@@ -152,7 +152,7 @@ export default function UnsealLetterPage() {
                 <Sparkles className="w-3.5 h-3.5" /> Successfully Unsealed
               </span>
               <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">
-                {isServerMode ? "Encrypted at rest · AES-256-GCM" : "Decrypted Locally"}
+                {isServerMode ? "Encrypted at rest" : "Decrypted Locally"}
               </span>
             </div>
 
@@ -166,7 +166,6 @@ export default function UnsealLetterPage() {
 
             <div className="pt-4 border-t border-white/10 text-xs text-white/40 flex justify-between items-center font-mono text-[11px]">
               <span>To: {letter.recipientEmail}</span>
-              <span>AES-GCM-256</span>
             </div>
           </div>
         )}
@@ -177,6 +176,6 @@ export default function UnsealLetterPage() {
         media={selectedMedia}
         onClose={() => setSelectedMedia(null)}
       />
-    </main>
+    </div>
   );
 }

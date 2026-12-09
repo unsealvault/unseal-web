@@ -21,31 +21,31 @@ const faqs: FaqItem[] = [
     id: '01',
     question: 'Can anyone at Unseal read my letters?',
     answer:
-      'Not as part of normal operation. Each letter is encrypted with AES-256-GCM using its own unique key before being stored, and the master keys are kept separately from the database so a leaked database or backup alone cannot expose your words. Because the service manages the keys required to wrap and unwrap them, it can technically decrypt a letter—doing so only to deliver it to you or the recipient after the delivery date, or to publish a letter you marked public.',
+      'Not as part of normal operation. Each letter is encrypted with its own unique key before being stored, and the master keys are kept separately from the database so a leaked database or backup alone cannot expose your words. Because the service manages the keys required to wrap and unwrap them, it can technically decrypt a letter—doing so only to deliver it to you or the recipient after the delivery date, or to publish a letter you marked public.',
   },
   {
     id: '02',
     question: 'What if my destination email changes in the future?',
     answer:
-      'You can sign in to your account anytime before the scheduled delivery date to update the recipient email address. Once a letter is delivered, its recipient address can no longer be changed.',
+      'You can sign in to your account before the scheduled delivery date to update the recipient email address (this costs a small number of points; see Pricing). Once a letter is delivered, its recipient address can no longer be changed.',
   },
   {
     id: '03',
-    question: 'Can I cancel or burn a letter before delivery?',
+    question: 'Can I cancel or delete a letter?',
     answer:
-      'Yes. Before the delivery date, you can sign in to your account and permanently delete your letter, removing its encrypted content and key data from our vault. Once a letter reaches its delivery date, it can no longer be deleted.',
+      'Yes. You can sign in and permanently delete a letter at any time, before or after its delivery date. This removes the letter text, its key data and any pending delivery email from our database. The attached files are also deleted from our file-storage provider, and points already spent are not refunded.',
   },
   {
     id: '04',
-    question: 'How does the Public Vault work?',
+    question: 'How do Public Letters work?',
     answer:
-      'If you set visibility to "Public, Anonymous", your letter will be unsealed on the public page on its scheduled delivery date without revealing your identity. You can also choose to make your letter public after sealing it, but before the delivery date.',
+      'If you set visibility to "Public, Anonymous", your letter will be unsealed on the public page on its scheduled delivery date without revealing your identity. You can also make a private letter public after sealing it. This is permanent, and a public letter becomes visible on the public page once it has been unsealed.',
   },
   {
     id: '05',
-    question: 'How far into the future can I seal a capsule?',
+    question: 'How far into the future can I seal a letter?',
     answer:
-      'You can schedule a capsule up to 2 years ahead for free (with 1 image). For 3 to 10 years, you pay a one-time fee for each letter — $2.99 for 3 years, increasing by $1 per year up to $9.99 for 10 years — which also unlocks full media support for that letter. No account is required. Once sealed, the delivery date cannot be moved forward by anyone.',
+      'You can schedule a letter for any future date up to 10 years ahead. Sealing a letter uses Unseal Points, and new accounts get free bonus points to start. See the Pricing page for details. Once sealed, the delivery date cannot be changed, except that the sender can unseal the letter early for a small points fee, which cannot be undone.',
   },
 ];
 
@@ -61,11 +61,11 @@ const FaqSection = () => {
   return (
     <section
       id="faq"
-      className="relative w-full overflow-hidden border-t border-border/60 bg-background px-4 py-16 text-foreground transition-colors duration-300 sm:px-6 sm:py-20 md:px-8 lg:px-12 lg:py-24 dark:bg-[#07080a] dark:text-[#fbf8f3]"
+      className="relative w-full overflow-hidden border-t border-border/60 bg-background py-16 text-foreground transition-colors duration-300 sm:py-20 lg:py-24 dark:bg-[#07080a] dark:text-[#fbf8f3]"
     >
       <div className="pointer-events-none absolute -left-45 top-1/3 h-90 w-90 rounded-full bg-[#991b1b]/5 blur-[130px] dark:bg-red-950/15" />
 
-      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="page-container relative z-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="space-y-5 lg:sticky lg:top-28 lg:col-span-5 lg:space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 px-3 py-1 text-[10px] font-mono tracking-wider text-[#991b1b] dark:text-rose-400 sm:text-xs">
             <HelpCircle className="size-3.5" />
@@ -153,12 +153,7 @@ const FaqSection = () => {
                 )}
               </div>
             );
-          })}
-
-          <div className="flex items-center gap-2 px-1 pt-2 text-[9px] font-mono text-muted-foreground sm:pt-3 sm:text-xs">
-            <ShieldCheck className="size-4 shrink-0 text-[#991b1b] dark:text-rose-400" />
-            <span>AES-256-GCM, a separate key for every letter</span>
-          </div>
+          })} 
         </div>
       </div>
     </section>

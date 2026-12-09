@@ -3,28 +3,34 @@
 
 import { ChangeEvent, useRef } from 'react';
 import {
+  BYTES_PER_MB,
+  MAX_ATTACHMENT_FILES,
+  MAX_ATTACHMENT_MB,
+  getAttachmentPoints,
+  totalAttachmentBytes,
+} from '@/lib/letter-pricing';
+import {
   ImagePlus,
   Music2,
   Video,
   FileText,
   X,
-  Lock,
 } from 'lucide-react';
 
 interface MediaUploaderProps {
   attachedFiles: File[];
   onFilesChange: (files: File[]) => void;
-  isLongTerm?: boolean;
 }
 
 type MediaType = 'image' | 'audio' | 'video' | 'file';
 
-// Cloud storage বাঁচাতে size limit
+// প্রতিটি ফাইলের সীমা। আসল সীমা হলো সব ফাইল মিলিয়ে ১০টি ও মোট ৫০ MB (pricing ক্যালকুলেটরের মতো)।
+// ছবি আপলোডের আগে ভেতরে ভেতরে কম্প্রেস হয় (prepare-attachments.ts); ইউজার ও পয়েন্ট আসল সাইজেই ধরা হয়।
 const SIZE_LIMITS = {
-  video: 15 * 1024 * 1024, // 15 MB
-  audio: 10 * 1024 * 1024, // 10 MB
-  file: 5 * 1024 * 1024,   // 5 MB
-  image: 10 * 1024 * 1024, // 10 MB
+  video: MAX_ATTACHMENT_MB * BYTES_PER_MB,
+  audio: MAX_ATTACHMENT_MB * BYTES_PER_MB,
+  file: MAX_ATTACHMENT_MB * BYTES_PER_MB,
+  image: 16 * BYTES_PER_MB,
 };
 
 const MEDIA_CONFIG = {
@@ -96,7 +102,6 @@ function formatFileSize(bytes: number) {
 export function MediaUploader({
   attachedFiles,
   onFilesChange,
-  isLongTerm = false,
 }: MediaUploaderProps) {
   const inputRefs = {
     image: useRef<HTMLInputElement>(null),
@@ -106,24 +111,12 @@ export function MediaUploader({
   };
 
   /**
-   * ২ বছর বা কম:
-   * - Image: 1
-   * - Audio: locked
-   * - Video: locked
-   * - File: locked
-   *
-   * ২ বছরের বেশি:
-   * - Image: 5
-   * - Audio: 3
-   * - Video: 2
-   * - File: 5
+   * ধরন অনুযায়ী আলাদা সংখ্যার সীমা নেই — pricing ক্যালকুলেটরের মতোই
+   * সব ধরন মিলিয়ে সর্বোচ্চ ১০টি ফাইল এবং মোট ৫০ MB (API-র সীমার সাথে মেলে)।
    */
-  const dynamicLimits: Record<MediaType, number> = {
-    image: isLongTerm ? 5 : 1,
-    audio: isLongTerm ? 3 : 0,
-    video: isLongTerm ? 2 : 0,
-    file: isLongTerm ? 5 : 0,
-  };
+  const totalRemaining = MAX_ATTACHMENT_FILES - attachedFiles.length;
+  const totalBytes = totalAttachmentBytes(attachedFiles);
+  const totalLimitBytes = MAX_ATTACHMENT_MB * BYTES_PER_MB;
 
   const handleSelect = (
     type: MediaType,
@@ -135,33 +128,15 @@ export function MediaUploader({
       return;
     }
 
-    const config = MEDIA_CONFIG[type];
-    const maxLimit = dynamicLimits[type];
-
-    // Locked media type
-    if (maxLimit === 0) {
+    if (totalRemaining <= 0) {
+      alert(`You can attach up to ${MAX_ATTACHMENT_FILES} files in total.`);
       event.target.value = '';
       return;
     }
 
-    const currentCount = attachedFiles.filter(
-      (file) => getFileType(file) === type,
-    ).length;
-
-    const remaining = maxLimit - currentCount;
-
-    if (remaining <= 0) {
-      alert(
-        `${config.label.replace('Add ', '')} limit is ${maxLimit} file${maxLimit > 1 ? 's' : ''
-        }.`,
-      );
-
-      event.target.value = '';
-      return;
-    }
-
-    // File size validation
+    // প্রতি ফাইলের সাইজ + মোট সাইজ যাচাই
     const validFiles: File[] = [];
+    let runningBytes = totalBytes;
 
     for (const file of files) {
       if (file.size > SIZE_LIMITS[type]) {
@@ -170,23 +145,31 @@ export function MediaUploader({
             SIZE_LIMITS[type],
           )}.`,
         );
-
         continue;
       }
 
+      const nextBytes = runningBytes + file.size;
+
+      if (nextBytes > totalLimitBytes) {
+        alert(
+          `"${file.name}" can't be added: all attachments together can be at most ${MAX_ATTACHMENT_MB} MB.`,
+        );
+        continue;
+      }
+
+      runningBytes = nextBytes;
       validFiles.push(file);
     }
 
-    const selectedFiles = validFiles.slice(0, remaining);
+    const selectedFiles = validFiles.slice(0, totalRemaining);
 
-    if (validFiles.length > remaining) {
-      alert(`You can add maximum ${maxLimit} ${type} file(s).`);
+    if (validFiles.length > totalRemaining) {
+      alert(`You can attach up to ${MAX_ATTACHMENT_FILES} files in total.`);
     }
 
-    onFilesChange([
-      ...attachedFiles,
-      ...selectedFiles,
-    ]);
+    if (selectedFiles.length > 0) {
+      onFilesChange([...attachedFiles, ...selectedFiles]);
+    }
 
     event.target.value = '';
   };
@@ -204,10 +187,6 @@ export function MediaUploader({
         <h3 className="text-sm font-semibold tracking-wide text-zinc-900 dark:text-white">
           Add Media
         </h3>
-
-        <p className="mt-1 text-xs text-zinc-500 dark:text-white/45">
-          Add images, audio, videos, or documents to your capsule.
-        </p>
       </div>
 
       {/* Media Buttons */}
@@ -216,18 +195,11 @@ export function MediaUploader({
           (type) => {
             const config = MEDIA_CONFIG[type];
             const Icon = config.icon;
-            const maxLimit = dynamicLimits[type];
-
             const count = attachedFiles.filter(
               (file) => getFileType(file) === type,
             ).length;
 
-            const isLocked = maxLimit === 0;
-            const isLimitReached =
-              maxLimit > 0 && count >= maxLimit;
-
-            const isDisabled =
-              isLocked || isLimitReached;
+            const isDisabled = totalRemaining <= 0;
 
             return (
               <div key={type}>
@@ -235,7 +207,7 @@ export function MediaUploader({
                   ref={inputRefs[type]}
                   type="file"
                   accept={config.accept}
-                  multiple={maxLimit > 1}
+                  multiple
                   disabled={isDisabled}
                   className="hidden"
                   onChange={(e) =>
@@ -272,7 +244,7 @@ export function MediaUploader({
                   {/* Icon */}
                   <span
                     className={`
-                      relative flex size-9 shrink-0
+                      relative flex size-8 shrink-0
                       items-center justify-center
                       rounded-lg
                       ${config.bg}
@@ -281,13 +253,6 @@ export function MediaUploader({
                     <Icon
                       className={`h-4 w-4 ${config.color}`}
                     />
-
-                    {/* Lock */}
-                    {isLocked && (
-                      <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full border border-black/15 bg-white dark:border-black/30 dark:bg-black/60">
-                        <Lock className="h-2.5 w-2.5 text-zinc-500 dark:text-white/60" />
-                      </span>
-                    )}
                   </span>
 
                   {/* Label */}
@@ -297,9 +262,7 @@ export function MediaUploader({
                     </span>
 
                     <span className="mt-0.5 block text-[10px] text-zinc-500 dark:text-white/35">
-                      {isLocked
-                        ? 'Locked'
-                        : `${count}/${maxLimit}`}
+                      {count} added
                     </span>
                   </span>
                 </button>
@@ -318,7 +281,13 @@ export function MediaUploader({
             </span>
 
             <span className="text-[10px] text-zinc-400 dark:text-white/30">
-              {attachedFiles.length}/{isLongTerm ? 15 : 1}
+              {attachedFiles.length}/{MAX_ATTACHMENT_FILES} files ·{' '}
+              {formatFileSize(totalBytes)} / {MAX_ATTACHMENT_MB} MB ·{' '}
+              {getAttachmentPoints({
+                totalFiles: attachedFiles.length,
+                sizeMB: Math.ceil(totalBytes / BYTES_PER_MB),
+              })}{' '}
+              pts
             </span>
           </div>
 

@@ -1,28 +1,28 @@
-// payment.ts - GraphQL মিউটেশন/কোয়েরি: প্রতিটি পেইড চিঠির জন্য Paddle checkout শুরু করা এবং পেমেন্ট confirm হয়েছে কি না দেখা।
+// payment.ts - পয়েন্ট টপ-আপ: Paddle checkout শুরু করা, পেমেন্টের পর পয়েন্ট যোগ হয়েছে কি না দেখা, এবং পেমেন্ট হিস্টোরি।
 import { gql } from "@apollo/client";
 
+// packageId: basic | plus | pro | ultimate (দাম ও পয়েন্ট সার্ভারে নির্ধারিত)
 export const CREATE_PAYMENT_CHECKOUT = gql`
   mutation CreatePaymentCheckout($input: CreatePaymentCheckoutInput!) {
     createPaymentCheckout(input: $input) {
       transactionId
-      paymentToken
       checkout_url
     }
   }
 `;
 
-// পেমেন্টের পর webhook এসে confirm করা পর্যন্ত এটি poll করা হয় (paymentToken গোপন, তাই লগইন লাগে না)
+// পেমেন্টের পর webhook এসে পয়েন্ট যোগ করা (credited = true) পর্যন্ত এটি poll করা হয়
 export const PAYMENT_STATUS = gql`
-  query PaymentStatus($paymentToken: String!) {
-    paymentStatus(paymentToken: $paymentToken) {
+  query PaymentStatus($transactionId: String!) {
+    paymentStatus(transactionId: $transactionId) {
       status
-      years
-      consumed
+      points
+      credited
     }
   }
 `;
 
-// লগইন করা ইউজারের নিজের পেমেন্ট হিস্টোরি (ড্যাশবোর্ড)
+// লগইন করা ইউজারের নিজের পেমেন্ট হিস্টোরি
 export const MY_PAYMENTS = gql`
   query MyPayments {
     myPayments {
@@ -31,16 +31,14 @@ export const MY_PAYMENTS = gql`
       invoiceNumber
       paymentMethod
       status
-      years
+      packageName
+      points
+      basePoints
+      extraPoints
       amountCents
       currency
-      consumed
-      letterId
-      recipientEmail
-      deliverAt
       paidAt
       refundedAt
-      paidAsGuest
     }
   }
-`; 
+`;

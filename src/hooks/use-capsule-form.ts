@@ -1,27 +1,34 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
-import { calculateDeliveryDate } from '@/lib/utils'; 
+import { calculateDeliveryDate } from '@/lib/utils';
 import {
-  FREE_YEARS,
-  MAX_PAID_YEARS,
-  PAID_DURATION_YEARS,
-  YEAR_MS,
-  getLetterPrice,
+  BYTES_PER_MB,
+  MAX_LETTER_CHARS,
+  calculateLetterCost,
+  checkAttachmentLimits,
+  countAttachments,
+  totalAttachmentBytes,
+  isWithinMaxDelivery,
+  previewSpend,
 } from '@/lib/letter-pricing';
+import { getGraphQLErrorMessage } from '@/lib/graphql-error';
 
 import { useUser } from '@/providers/user.provider';
 import { useSealLetter } from '@/hooks/use-letter';
-import { usePaymentCheckout } from '@/hooks/use-payment'; 
-import { prepareAndUploadAttachments } from '@/lib/prepare-attachments';
+import { useMyPoints } from '@/hooks/use-points';
+import { prepareAndUploadAttachments, type SealPhase } from '@/lib/prepare-attachments';
 
 export type Audience = 'self' | 'someone_else';
 export type Visibility = 'private' | 'public';
+type SealStatus = 'idle' | 'sealing' | 'sealed';
 
 export function useCapsuleForm() {
-  const { user } = useUser();
-  const currentUser = user?._id;
+  const router = useRouter();
+  const { user, isLoading: isUserLoading } = useUser();
 
   const [audience, setAudience] = useState<Audience>('self');
   const [visibility, setVisibility] = useState<Visibility>('private');
@@ -31,14 +38,19 @@ export function useCapsuleForm() {
   const [duration, setDuration] = useState('1_year');
   const [customDate, setCustomDate] = useState('');
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-  const [vaultStatus, setVaultStatus] = useState<VaultStatus>('idle');
+  const [sealStatus, setSealStatus] = useState<SealStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [sealPhase, setSealPhase] = useState<SealPhase>('preparing');
+  const [uploadProgress, setUploadProgress] = useState<number[]>([]);
 
-  const isSealing = vaultStatus === 'sealing';
-  const isSealed = vaultStatus === 'sealed';
+  const isSealing = sealStatus === 'sealing';
+  const isSealed = sealStatus === 'sealed';
 
   const { sealLetter } = useSealLetter();
   const sealingLockRef = useRef(false);
+
+  // পয়েন্ট ব্যালেন্স (লগইন না থাকলে রিকোয়েস্ট যায় না)
+  const { points: balance, isLoading: isBalanceLoading } = useMyPoints(!!user);
 
   /* ---------- latest form values for async callbacks ---------- */
   const formDataRef = useRef({
@@ -83,54 +95,35 @@ export function useCapsuleForm() {
     }
   }, [audience, user?.email, email]);
 
-  /* ---------- pricing ---------- */
-  const requiresPayment = (() => {
-    if (PAID_DURATION_YEARS[duration] !== undefined) return true;
-
-    if (duration === 'custom' && customDate) {
-      const selectedTime = new Date(`${customDate}T00:00:00.000Z`).getTime();
-      return selectedTime > Date.now() + FREE_YEARS * YEAR_MS;
+  /* ---------- delivery date ---------- */
+  const deliveryMs: number | null = (() => {
+    if (duration === 'custom') {
+      if (!customDate) return null;
+      return new Date(`${customDate}T00:00:00.000Z`).getTime();
     }
-
-    return false;
+    return new Date(calculateDeliveryDate(duration)).getTime();
   })();
 
-  const getRequiredYears = (): number => {
-    const fixedYears = PAID_DURATION_YEARS[duration];
-    if (fixedYears !== undefined) return fixedYears;
+  const deliveryTooFar = deliveryMs !== null && !isWithinMaxDelivery(deliveryMs);
 
-    if (duration === 'custom' && customDate) {
-      const selectedTime = new Date(`${customDate}T00:00:00.000Z`).getTime();
-      return Math.max(3, Math.ceil((selectedTime - Date.now()) / YEAR_MS));
-    }
-
-    return 0;
-  };
-
-  const requiredYears = requiresPayment ? getRequiredYears() : 0;
-
-  const sealWithPaymentRef = useRef<((token: string) => Promise<void>) | null>(
-    null,
-  );
-
-  const payment = usePaymentCheckout({
-    onPaid: (paid) => {
-      void sealWithPaymentRef.current?.(paid.token);
-    },
+  /* ---------- points cost (আনুমানিক; আসল চার্জ সার্ভার করে) ---------- */
+  const counts = countAttachments(attachedFiles);
+  const totalBytes = totalAttachmentBytes(attachedFiles);
+  const cost = calculateLetterCost({
+    chars: content.length,
+    ...counts,
+    totalBytes,
   });
 
-  const usablePayment = requiresPayment
-    ? payment.getUsablePayment(requiredYears)
+  // বোনাস + purchased মিলিয়ে মোট ব্যালেন্স থেকে হিসাব; বোনাসের কোনো সীমা নেই
+  const spend = balance
+    ? previewSpend(cost.totalPoints, balance)
     : null;
-  const needsPayment = requiresPayment && !usablePayment;
+  const insufficientPoints = !!user && !!spend && !spend.enough;
 
-  const smallerPaidYears = needsPayment
-    ? payment.paidList.reduce((max, p) => Math.max(max, p.years), 0)
-    : 0;
-
-  const sealButtonLabel = needsPayment
-    ? `Pay $${getLetterPrice(requiredYears).toFixed(2)} & Seal This Letter`
-    : 'Seal This Letter';
+  const sealButtonLabel = !user
+    ? 'Log in to Seal This Letter'
+    : `Seal This Letter · ${cost.totalPoints} pts`;
 
   /* ---------- validation ---------- */
   const effectiveEmail = (
@@ -141,13 +134,27 @@ export function useCapsuleForm() {
 
   const isDateValid =
     duration !== 'custom' ||
-    (customDate.trim().length > 0 && requiredYears <= MAX_PAID_YEARS);
+    (customDate.trim().length > 0 &&
+      !deliveryTooFar &&
+      (deliveryMs ?? 0) > Date.now());
+
+  // ফাইলের সীমা: সর্বোচ্চ ১০টি ফাইল, মোট ৫০ MB (আসল সাইজে)
+  const attachmentLimitError = checkAttachmentLimits({
+    totalFiles: attachedFiles.length,
+    sizeMB: Math.ceil(totalBytes / BYTES_PER_MB),
+  });
+
+  const isWithinLimits =
+    content.length <= MAX_LETTER_CHARS && !attachmentLimitError;
 
   const isFormValid =
-    content.trim().length > 0 && effectiveEmail.length > 0 && isDateValid;
+    content.trim().length > 0 &&
+    effectiveEmail.length > 0 &&
+    isDateValid &&
+    isWithinLimits;
 
   /* ---------- sealing ---------- */
-  const executeSealingProcess = async (paymentToken?: string) => {
+  const executeSealingProcess = async () => {
     const {
       email: currentEmail,
       content: currentContent,
@@ -161,7 +168,9 @@ export function useCapsuleForm() {
     } = formDataRef.current;
 
     sealingLockRef.current = true;
-    setVaultStatus('sealing');
+    setSealStatus('sealing');
+    setSealPhase('preparing');
+    setUploadProgress([]);
     setErrorMessage(null);
 
     try {
@@ -174,8 +183,13 @@ export function useCapsuleForm() {
         throw new Error('Recipient email is required.');
       }
 
-      const { images, audio, videos, files } =
-        await prepareAndUploadAttachments(currentFiles);
+      // ছবি কম্প্রেস হয়ে আপলোড হয়; imageOriginalSizes-এ আসল সাইজ যায় (পয়েন্ট সেই সাইজেই ধরা হয়)
+      const { images, audio, videos, files, imageOriginalSizes } =
+        await prepareAndUploadAttachments(currentFiles, {
+          onPhase: setSealPhase,
+          onProgress: setUploadProgress,
+        });
+      setSealPhase('finalizing');
 
       let deliverAt: string;
 
@@ -189,8 +203,8 @@ export function useCapsuleForm() {
         deliverAt = calculateDeliveryDate(currentDuration);
       }
 
+      // userId পাঠানো হয় না — সার্ভার JWT থেকে নেয়; খরচ সার্ভারে হিসাব হয়ে পয়েন্ট কাটা হয়
       const saveSealLetter = await sealLetter({
-        userId: currentUser,
         recipientEmail: finalEmail,
         content: currentContent,
         deliverAt,
@@ -201,52 +215,46 @@ export function useCapsuleForm() {
         audio,
         videos,
         files,
-        ...(paymentToken ? { paymentToken } : {}),
+        ...(images.length > 0 ? { imageOriginalSizes } : {}),
       });
 
       if (!saveSealLetter) {
         throw new Error('Failed to seal letter on the server.');
       }
 
-      if (
-        paymentToken &&
-        (saveSealLetter as { paymentId?: string | null }).paymentId
-      ) {
-        payment.removePayment(paymentToken);
-      }
-
       sealingLockRef.current = false;
-      setVaultStatus('sealed');
-    } catch (error: any) {
+      setSealStatus('sealed');
+    } catch (error: unknown) {
       setErrorMessage(
-        error?.message || 'Error uploading files or connecting to vault.',
+        getGraphQLErrorMessage(
+          error,
+          'Error uploading files or connecting to the server.',
+        ),
       );
       sealingLockRef.current = false;
-      setVaultStatus('idle');
+      setSealStatus('idle');
     }
   };
 
   const handleSeal = async () => {
     if (!isFormValid || isSealing || sealingLockRef.current) return;
-    if (payment.isBusy) return;
+    if (isUserLoading) return;
 
-    if (requiresPayment) {
-      if (!usablePayment) {
-        setErrorMessage(null);
-        await payment.startPayment(requiredYears);
-        return;
-      }
+    // সিল করতে লগইন লাগে (পয়েন্ট অ্যাকাউন্টে থাকে)
+    if (!user) {
+      toast.info('Please log in to seal your letter.');
+      router.push('/login');
+      return;
+    }
 
-      await executeSealingProcess(usablePayment.token);
+    if (insufficientPoints && spend) {
+      setErrorMessage(
+        `You need ${spend.shortBy.toLocaleString()} more points to seal this letter.`,
+      );
       return;
     }
 
     await executeSealingProcess();
-  };
-
-  sealWithPaymentRef.current = async (token: string) => {
-    if (sealingLockRef.current) return;
-    await executeSealingProcess(token);
   };
 
   /* ---------- field handlers ---------- */
@@ -270,7 +278,7 @@ export function useCapsuleForm() {
 
   const resetForm = () => {
     sealingLockRef.current = false;
-    setVaultStatus('idle');
+    setSealStatus('idle');
     setContent('');
     setAuthorName('');
     setEmail(user?.email || '');
@@ -298,15 +306,19 @@ export function useCapsuleForm() {
     // status
     isSealing,
     isSealed,
+    sealPhase,
+    uploadProgress,
     isFormValid,
 
-    // payment
-    payment,
-    requiresPayment,
-    requiredYears,
-    usablePayment,
-    smallerPaidYears,
+    // points
+    isLoggedIn: !!user,
+    isBalanceLoading,
+    balance,
+    cost,
+    spend,
+    insufficientPoints,
     sealButtonLabel,
+    attachmentLimitError,
 
     // setters / handlers
     setContent,

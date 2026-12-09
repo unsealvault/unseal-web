@@ -2,13 +2,21 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, MailCheck, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Gift, MailCheck } from 'lucide-react';
 import { FieldValues, SubmitHandler } from 'react-hook-form'; 
 import ReusableForm from '@/components/reuse/ReusableForm';
 import { useRegister, useResendVerification } from '@/hooks/use-auth';
 import { FormInput } from '@/components/reuse/form-input';
 import { TurnstileWidget } from '@/components/turnstile-widget';
 import { GoogleLoginSection } from '@/components/google-login-button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    captureReferralFromUrl,
+    clearStoredReferralCode,
+    sanitizeReferralCode,
+    storeReferralCode,
+} from '@/lib/referral';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -16,8 +24,14 @@ const Register = () => {
     const [error, setError] = useState<string | null>(null);
     const [sentTo, setSentTo] = useState<string | null>(null);
     const [cooldown, setCooldown] = useState(0);
+    // রেফার কোড (ঐচ্ছিক): ?ref=CODE লিংক থেকে নিজে থেকে বসে; ইউজার নিজেও লিখতে পারে
+    const [referralCode, setReferralCode] = useState('');
     const { register, isLoading } = useRegister();
     const { resend, isLoading: isResending } = useResendVerification();
+
+    useEffect(() => {
+        setReferralCode(captureReferralFromUrl());
+    }, []);
 
     // resend বাটনের countdown (backend-এ 60s cooldown আছে)
     useEffect(() => {
@@ -37,10 +51,14 @@ const Register = () => {
         }
 
         try {
-            const result = await register(name, email, password);
+            const code = sanitizeReferralCode(referralCode);
+            // Google দিয়ে ঢোকার পথেও কোড কাজ করুক, তাই মনে রাখি; সাইনআপ সফল হলে মুছি
+            if (code) storeReferralCode(code);
+            const result = await register(name, email, password, code || undefined);
 
             // সাইন-আপে আর লগইন হয় না; ইউজারকে "ইমেইল চেক করো" স্ক্রিন দেখানো হবে
             if (result?.success) {
+                clearStoredReferralCode();
                 setSentTo(email.trim().toLowerCase());
                 setCooldown(RESEND_COOLDOWN_SECONDS);
             }
@@ -61,14 +79,14 @@ const Register = () => {
     };
 
     return (
-        <main className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
+        <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
             {/* Crimson Wax Ambient Glow */}
             <div className="pointer-events-none fixed inset-0 flex justify-center overflow-hidden">
                 <div className="w-162.5 h-80 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[140px] rounded-full" />
             </div>
 
             {/* Main Container */}
-            <div className="relative z-10 w-full max-w-lg mx-auto px-4 pt-32 pb-20 flex-1 flex flex-col justify-center">
+            <div className="page-pt page-pb relative z-10 w-full max-w-lg mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center">
                 <div className="rounded-2xl border border-border/80 bg-card text-card-foreground p-7 sm:p-9 shadow-xl shadow-black/5 dark:shadow-2xl dark:shadow-black/60 space-y-6">
                     {sentTo ? (
                         <div className="space-y-5 text-center">
@@ -138,6 +156,9 @@ const Register = () => {
                         </div>
                     )}
 
+                    <GoogleLoginSection />
+
+
                     {/* Form */}
                     <ReusableForm onSubmit={onSubmit}>
                         <div className="space-y-4">
@@ -174,6 +195,28 @@ const Register = () => {
                             />
                         </div>
 
+                        <div className="space-y-1.5 pt-4">
+                            <Label
+                                htmlFor="referralCode"
+                                className="block text-[11px] font-mono font-normal uppercase tracking-wider text-muted-foreground"
+                            >
+                                Referral code <span className="normal-case">(optional)</span>
+                            </Label>
+                            <Input
+                                id="referralCode"
+                                value={referralCode}
+                                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                                placeholder="e.g. K7M2QX9A"
+                                maxLength={32}
+                                autoComplete="off"
+                                className="h-11 font-mono tracking-wider uppercase"
+                            />
+                            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                <Gift className="size-3.5 text-[#991b1b] dark:text-rose-400" />
+                                Have a friend&apos;s code? You both get bonus points after you verify your email.
+                            </p>
+                        </div>
+
                         <TurnstileWidget className="flex justify-center pt-4" />
 
                         <div className="pt-4">
@@ -197,7 +240,12 @@ const Register = () => {
                         </div>
                     </ReusableForm>
 
-                    <GoogleLoginSection />
+                    <p className="text-[11px] text-center text-muted-foreground pt-3">
+                        By creating an account you agree to our{' '}
+                        <Link href="/terms" className="underline underline-offset-2">Terms</Link> and{' '}
+                        <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
+                    </p>
+
 
                     {/* Footer Card */}
                     <div className="pt-2 border-t border-border/60 text-center space-y-2.5">
@@ -212,7 +260,7 @@ const Register = () => {
                     )}
                 </div>
             </div>
-        </main>
+        </div>
     );
 };
 
