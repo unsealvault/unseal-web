@@ -1,4 +1,5 @@
 // src/app/refund/page.tsx
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   RotateCcw,
@@ -9,6 +10,20 @@ import {
   Calendar,
   ArrowLeft,
 } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Refund Policy — UnSeal',
+  description:
+    'UnSeal refund policy: request a refund of any points package within 14 days of purchase, plus how billing errors and duplicate payments are handled.',
+  alternates: { canonical: '/refund' },
+  openGraph: {
+    title: 'Refund Policy — UnSeal',
+    description:
+      'UnSeal refund policy: request a refund of any points package within 14 days of purchase, plus how billing errors and duplicate payments are handled.',
+    url: '/refund',
+    type: 'website',
+  },
+};
 
 const RefundPage = () => {
   return (

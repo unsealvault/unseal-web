@@ -1,4 +1,5 @@
 // src/app/privacy/page.tsx
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -11,6 +12,20 @@ import {
   Mail,
   ArrowLeft,
 } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy — UnSeal',
+  description:
+    'How UnSeal collects, stores, encrypts and protects your account data, letters and payment information, and the choices you have over your data.',
+  alternates: { canonical: '/privacy' },
+  openGraph: {
+    title: 'Privacy Policy — UnSeal',
+    description:
+      'How UnSeal collects, stores, encrypts and protects your account data, letters and payment information, and the choices you have over your data.',
+    url: '/privacy',
+    type: 'website',
+  },
+};
 
 const PrivacyPage = () => {
   return (

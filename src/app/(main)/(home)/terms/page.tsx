@@ -1,4 +1,5 @@
 // src/app/terms/page.tsx
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   FileText,
@@ -12,6 +13,20 @@ import {
   Calendar,
   ArrowLeft,
 } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Terms & Conditions — UnSeal',
+  description:
+    'The terms that govern your use of UnSeal: accounts, letters and attachments, points and payments, acceptable use, and how to contact us.',
+  alternates: { canonical: '/terms' },
+  openGraph: {
+    title: 'Terms & Conditions — UnSeal',
+    description:
+      'The terms that govern your use of UnSeal: accounts, letters and attachments, points and payments, acceptable use, and how to contact us.',
+    url: '/terms',
+    type: 'website',
+  },
+};
 
 const TermsPage = () => {
   return (
