@@ -134,7 +134,7 @@ const EncryptionPage = () => {
           </div>
 
           {/* Your Device */}
-          <div className="relative z-10 flex w-[calc(50%-0.5rem)] flex-col items-center sm:w-auto sm:flex-1">
+          <div className="relative z-10 flex w-[calc(40%-0.5rem)] flex-col items-center sm:w-auto sm:flex-1">
             <YourDeviceTypingPreview
               text={currentPreviewText}
               isEncrypted={stage !== 'typing'}

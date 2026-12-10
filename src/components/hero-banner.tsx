@@ -209,12 +209,12 @@ const UnsealHero = () => {
 
  {/* Rotating example letters */}
               <div className="flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] md:text-[11px]">
-                <Mail className="size-3 shrink-0 text-green-600 dark:text-red-400" />
+                <Mail className="size-3 shrink-0 text-green-600 dark:text-green-400" />
                 <span
                   key={idea.to}
                   className="truncate animate-in fade-in slide-in-from-bottom-1 duration-500"
                 >
-                  <span className="font-semibold text-green-600 dark:text-red-400">{idea.to}</span>
+                  <span className="font-semibold text-green-600 dark:text-green-400">{idea.to}</span>
                   <span className="text-zinc-500 dark:text-zinc-400"> · {idea.when}</span>
                 </span>
               </div>

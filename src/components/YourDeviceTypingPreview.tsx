@@ -65,7 +65,7 @@ export const YourDeviceTypingPreview = ({
         />
 
         {/* Smartphone Frame */}
-        <div className="relative flex h-24 w-13 flex-col items-center justify-between rounded-[14px] border border-zinc-400/80 bg-zinc-900 p-[1.5px] shadow-[0_14px_28px_-8px_rgba(0,0,0,0.35)] ring-1 ring-black/10 sm:h-32 sm:w-18 sm:rounded-[18px] sm:border-[1.5px] sm:p-[2px] lg:h-38 lg:w-21 lg:rounded-[20px] dark:border-zinc-600/80 dark:bg-[#050608] dark:shadow-[0_14px_28px_-8px_rgba(0,0,0,0.6)] dark:ring-white/10">
+        <div className="relative flex h-[130px] w-[70px] flex-col items-center justify-between rounded-[14px] border border-zinc-400/80 bg-zinc-900 p-[1.5px] shadow-[0_14px_28px_-8px_rgba(0,0,0,0.35)] ring-1 ring-black/10 sm:h-32 sm:w-18 sm:rounded-[18px] sm:border-[1.5px] sm:p-[2px] lg:h-38 lg:w-21 lg:rounded-[20px] dark:border-zinc-600/80 dark:bg-[#050608] dark:shadow-[0_14px_28px_-8px_rgba(0,0,0,0.6)] dark:ring-white/10">
           {/* Left Side Buttons (Volume) - grouped so the gap is always equal */}
           <div className="absolute -left-[2.5px] top-5 flex flex-col gap-1 sm:-left-[3px] sm:top-7 sm:gap-1.5">
             <div className="h-2.5 w-[2px] rounded-l-[1px] bg-zinc-400/80 sm:h-3.5 dark:bg-zinc-600/80" />

@@ -189,7 +189,7 @@ const PricingSection = () => {
               )}
 
               {packages.length > 0 && (
-                <p className="text-center text-[10px] text-muted-foreground">
+                <p className="text-center text-sm text-muted-foreground">
                   Tap a package to buy it.
                 </p>
               )}
