@@ -109,8 +109,7 @@ const PrivacyPage = () => {
                 The service can decrypt letters, and does so only to
                 show them to you or their recipient after the delivery date, or to publish letters
                 marked public. Reads of letter text by you or the recipient, and actions such as sealing, deleting, changing the recipient or making a letter public, are recorded in an audit log (letter ID, user ID, time, action and IP address, never the letter text). Attachments are stored
-                with our file-storage provider and are not encrypted by UnSeal. Capsules sealed with
-                our earlier browser-side encryption are opened in the browser, but use a weaker scheme: the key is derived from the recipient email (private letters) or from a publicly known value (public letters), so they are not confidential against anyone with database access.
+                with our file-storage provider and are not encrypted by UnSeal.
               </li>
               <li>
                 <strong className="text-foreground font-medium">

@@ -28,6 +28,8 @@ export const POINTS_PER_STEP = 20;
 export const LETTER_UPDATE_POINTS = 15;
 // Fee to unseal before the delivery date
 export const LETTER_UNSEAL_NOW_POINTS = 15;
+// Fee to switch a public letter back to private (making it public is free)
+export const LETTER_MAKE_PRIVATE_POINTS = 50;
 
 // Text cost (mirrors the server's points.constants.ts); no base points, charged from the first tier
 export const CHARACTER_TIERS = [

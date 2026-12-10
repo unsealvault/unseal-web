@@ -69,9 +69,7 @@ export interface UserLetter {
   _id: string;
   userId?: string | null;
   recipientEmail: string; 
-  encryptedContent?: string | null; 
   content?: string | null;
-  encryptionMode?: 'server' | 'client' | string;
   status: string;
   deliverAt: string;
   createdAt: string;

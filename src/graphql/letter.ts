@@ -32,9 +32,7 @@ export const GET_PUBLIC_LETTERS_QUERY = gql`
   query GetPublicLetters {
     publicLetters {
       _id 
-    encryptedContent
     content
-    encryptionMode
     status
     audience
     authorName
@@ -52,9 +50,7 @@ export const GET_MY_LETTERS_QUERY = gql`
     myLetters {
       _id
       recipientEmail
-      encryptedContent
       content
-      encryptionMode
       status
       deliverAt
       createdAt
@@ -79,9 +75,7 @@ export const GET_MY_LETTER_BY_ID = gql`
       authorName
       createdAt
       deliverAt
-      encryptedContent
       content
-      encryptionMode
       files
       images
       recipientEmail
@@ -125,6 +119,15 @@ export const UPDATE_LETTER_RECIPIENT = gql`
 export const UNSEAL_LETTER_NOW = gql`
   mutation UnsealLetterNow($letterId: ID!) {
     unsealLetterNow(letterId: $letterId) {
+      ${MANAGED_LETTER_FIELDS}
+    }
+  }
+`;
+
+// Back to private (fee: 50 points, charged on the server)
+export const MAKE_LETTER_PRIVATE = gql`
+  mutation MakeLetterPrivate($letterId: ID!) {
+    makeLetterPrivate(letterId: $letterId) {
       ${MANAGED_LETTER_FIELDS}
     }
   }

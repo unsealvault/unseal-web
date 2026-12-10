@@ -55,12 +55,6 @@ const principles: Principle[] = [
 
 const milestones = [
   {
-    year: 'Earlier',
-    event: 'Browser-Side Encryption',
-    detail:
-      'Early letters were encrypted in the browser. They can still be opened, but use a weaker scheme, as described in our Privacy Policy.',
-  },
-  {
     year: 'Today',
     event: 'Server-Managed Per-Letter Keys & Public Archive',
     detail:

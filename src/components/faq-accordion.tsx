@@ -39,7 +39,7 @@ const faqs: FaqItem[] = [
     id: '04',
     question: 'How do Public Letters work?',
     answer:
-      'If you set visibility to "Public, Anonymous", your letter will be unsealed on the public page on its scheduled delivery date without revealing your identity. You can also make a private letter public after sealing it. This is permanent, and a public letter becomes visible on the public page once it has been unsealed.',
+      'If you set visibility to "Public, Anonymous", your letter will be unsealed on the public page on its scheduled delivery date without revealing your identity. You can also make a private letter public after sealing it for free, and switch a public letter back to private later for 50 points. A public letter becomes visible on the public page once it has been unsealed.',
   },
   {
     id: '05',

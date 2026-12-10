@@ -7,6 +7,7 @@ import {
   GET_PUBLIC_LETTERS_QUERY,
   GetMyLetterByIdResponse,
   GetMyLetterByIdVariables,
+  MAKE_LETTER_PRIVATE,
   MAKE_LETTER_PUBLIC,
   SEAL_LETTER_MUTATION,
   UNSEAL_LETTER_NOW,
@@ -165,4 +166,21 @@ export const useMakeLetterPublic = () => {
   };
 
   return { makePublic, isLoading: loading };
+};
+
+export const useMakeLetterPrivate = () => {
+  const [mutate, { loading }] = useMutation<
+    { makeLetterPrivate: UserLetter },
+    { letterId: string }
+  >(MAKE_LETTER_PRIVATE, {
+    // Costs points and removes the letter from the public page
+    refetchQueries: [GET_MY_LETTERS_QUERY, GET_PUBLIC_LETTERS_QUERY, MY_POINTS],
+  });
+
+  const makePrivate = async (letterId: string) => {
+    const res = await mutate({ variables: { letterId } });
+    return res.data?.makeLetterPrivate ?? null;
+  };
+
+  return { makePrivate, isLoading: loading };
 };

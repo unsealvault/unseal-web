@@ -4,11 +4,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { decryptLetterContent } from "@/lib/crypto";
 import { useMyLetterById } from "@/hooks/use-letter";
 import { Sparkles, AlertCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { UnsealUnlockCard } from "../_components/unseal-unlock-card";
 import { UnsealMediaViewer } from "../_components/unseal-media-viewer";
 import { ImageLightbox } from "../_components/image-lightbox";
 
@@ -16,47 +14,22 @@ export default function UnsealLetterPage() {
   const params = useParams();
   const letterId = params?.id as string;
 
-  // New letters: for the logged-in recipient/owner, the server sends the text after the delivery date.
+  // For the logged-in recipient/owner, the server sends the text after the delivery date.
   const { singleLetterById: letter, isLoading, error: fetchError } =
     useMyLetterById(letterId) as any;
-
-  // Only for old (browser-encrypted) letters
-  const [secretKeyInput, setSecretKeyInput] = useState("");
-  const [legacyMessage, setLegacyMessage] = useState<string | null>(null);
-  const [legacyError, setLegacyError] = useState<string | null>(null);
 
   const [selectedMedia, setSelectedMedia] = useState<{
     url: string;
     type: "image" | "video";
   } | null>(null);
 
-  const handleLegacyDecrypt = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!letter?.encryptedContent || !secretKeyInput) return;
-
-    try {
-      setLegacyError(null);
-      const plainText = await decryptLetterContent(
-        letter.encryptedContent,
-        secretKeyInput.trim(),
-      );
-      setLegacyMessage(plainText);
-    } catch (err) {
-      console.error(err);
-      setLegacyError("Decryption failed! Wrong key or recipient email.");
-    }
-  };
-
   const needsLogin =
     !!fetchError && /unauthori[sz]ed|jwt|token|forbidden/i.test(fetchError);
 
-  const isServerMode = letter?.encryptionMode === "server";
   const deliverAtMs = letter?.deliverAt ? new Date(letter.deliverAt).getTime() : NaN;
   const stillSealed = !Number.isNaN(deliverAtMs) && deliverAtMs > Date.now();
 
-  const message: string | null = isServerMode
-    ? (letter?.content ?? null)
-    : legacyMessage;
+  const message: string | null = letter?.content ?? null;
 
   const mediaUrls: string[] = letter
     ? [
@@ -111,7 +84,7 @@ export default function UnsealLetterPage() {
               Retry Connection
             </Button>
           </div>
-        ) : isServerMode && stillSealed ? (
+        ) : stillSealed ? (
           <div className={`${shellCard} border-border bg-card/90`}>
             <div className="inline-flex p-3.5 rounded-full bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/40 dark:border-red-800/40 dark:text-red-500">
               <Lock className="w-6 h-6" />
@@ -124,26 +97,12 @@ export default function UnsealLetterPage() {
               {new Date(letter.deliverAt).toLocaleDateString()}.
             </p>
           </div>
-        ) : isServerMode && message === null ? (
+        ) : message === null ? (
           <div className={`${shellCard} border-red-500/30 bg-red-50 dark:border-red-500/20 dark:bg-red-950/20`}>
             <p className="text-xs sm:text-sm text-red-700 dark:text-red-300 font-mono">
               This letter can&apos;t be opened right now. Please try again later.
             </p>
           </div>
-        ) : !isServerMode && !legacyMessage ? (
-          <>
-            <UnsealUnlockCard
-              ciphertext={letter.encryptedContent}
-              secretKeyInput={secretKeyInput}
-              onKeyChange={setSecretKeyInput}
-              onSubmit={handleLegacyDecrypt}
-            />
-            {legacyError && (
-              <p className="mt-3 text-center text-xs text-red-700 dark:text-red-300 font-mono">
-                {legacyError}
-              </p>
-            )}
-          </>
         ) : (
           /* Main content after unlocking */
           <div className="rounded-2xl border border-red-900/20 bg-card/95 dark:border-red-900/30 backdrop-blur-xl p-6 sm:p-9 space-y-8 shadow-2xl animate-in fade-in zoom-in-95 duration-500">
@@ -152,7 +111,7 @@ export default function UnsealLetterPage() {
                 <Sparkles className="w-3.5 h-3.5" /> Successfully Unsealed
               </span>
               <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
-                {isServerMode ? "Encrypted at rest" : "Decrypted Locally"}
+                Encrypted at rest
               </span>
             </div>
 

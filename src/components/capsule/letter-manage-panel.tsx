@@ -9,12 +9,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   useDeleteLetter,
+  useMakeLetterPrivate,
   useMakeLetterPublic,
   useUnsealLetterNow,
   useUpdateLetterRecipient,
 } from '@/hooks/use-letter';
 import { getGraphQLErrorMessage } from '@/lib/graphql-error';
-import { LETTER_UNSEAL_NOW_POINTS, LETTER_UPDATE_POINTS } from '@/lib/letter-pricing';
+import {
+  LETTER_MAKE_PRIVATE_POINTS,
+  LETTER_UNSEAL_NOW_POINTS,
+  LETTER_UPDATE_POINTS,
+} from '@/lib/letter-pricing';
 import { UserLetter } from '@/types';
 
 interface LetterManagePanelProps {
@@ -26,8 +31,8 @@ interface LetterManagePanelProps {
 }
 
 // Owner only (the page checks ownership; the server checks again).
-// Four actions: change recipient (before delivery, 15 pts), unseal early (15 pts, irreversible),
-// make public later (one-way), delete letter (irreversible).
+// Actions: change recipient (before delivery, 15 pts), unseal early (15 pts, irreversible),
+// make public (free) and back to private (50 pts), delete letter (irreversible).
 export function LetterManagePanel({
   letter,
   isLocked,
@@ -37,20 +42,17 @@ export function LetterManagePanel({
 
   const { updateRecipient, isLoading: isSavingEmail } = useUpdateLetterRecipient();
   const { makePublic, isLoading: isPublishing } = useMakeLetterPublic();
+  const { makePrivate, isLoading: isMakingPrivate } = useMakeLetterPrivate();
   const { deleteLetter, isLoading: isDeleting } = useDeleteLetter();
   const { unsealNow, isLoading: isUnsealing } = useUnsealLetterNow();
 
   const [email, setEmail] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [confirmPublic, setConfirmPublic] = useState(false);
+  const [confirmPrivate, setConfirmPrivate] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUnseal, setConfirmUnseal] = useState(false);
   const [confirmEmail, setConfirmEmail] = useState(false);
-
-  // Legacy (browser-encrypted) letters use the recipient email as the key, so change/public is not allowed
-  const isLegacy = letter.encryptionMode === 'client';
-  const canChangeRecipient = isLocked && !isLegacy;
-  const canMakePublic = letter.visibility !== 'public' && !isLegacy;
 
   const handleSaveEmail = async () => {
     const next = email.trim();
@@ -96,6 +98,18 @@ export function LetterManagePanel({
     }
   };
 
+  const handleMakePrivate = async () => {
+    try {
+      await makePrivate(letter._id);
+      toast.success(`Done. This letter is private again. ${LETTER_MAKE_PRIVATE_POINTS} points used.`);
+      setConfirmPrivate(false);
+      await onChanged?.();
+    } catch (error) {
+      setConfirmPrivate(false);
+      toast.error(getGraphQLErrorMessage(error, 'Could not make the letter private.'));
+    }
+  };
+
   const handleDelete = async () => {
     try {
       const ok = await deleteLetter(letter._id);
@@ -108,7 +122,7 @@ export function LetterManagePanel({
     }
   };
 
-  const busy = isSavingEmail || isPublishing || isDeleting || isUnsealing;
+  const busy = isSavingEmail || isPublishing || isMakingPrivate || isDeleting || isUnsealing;
 
   return (
     <section className="w-full space-y-5 rounded-xl border border-border bg-card/80 p-3.5 shadow-sm sm:rounded-2xl sm:p-5 md:p-6">
@@ -126,7 +140,7 @@ export function LetterManagePanel({
           <span>Recipient email</span>
         </div>
 
-        {canChangeRecipient ? (
+        {isLocked ? (
           <>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Currently <span className="font-medium text-foreground">{letter.recipientEmail}</span>.
@@ -187,9 +201,7 @@ export function LetterManagePanel({
           </>
         ) : (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {isLegacy
-              ? 'This is an older letter that was encrypted in the browser using the recipient’s address, so the address cannot be changed. Contact support if you need help.'
-              : 'The delivery date has passed, so the recipient can no longer be changed.'}
+            The delivery date has passed, so the recipient can no longer be changed.
           </p>
         )}
       </div>
@@ -258,13 +270,56 @@ export function LetterManagePanel({
         </div>
 
         {letter.visibility === 'public' ? (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            This letter is public. Anyone can read it on the public page once it is unsealed, and this cannot be undone.
-          </p>
-        ) : canMakePublic ? (
           <>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Making a letter public is permanent. Once it is unsealed, anyone can read the text and attachments on the public page, under the name below.
+              This letter is public. Anyone can read it on the public page once it is unsealed.
+              You can make it private again for{' '}
+              <span className="font-medium text-foreground">{LETTER_MAKE_PRIVATE_POINTS} points</span>.
+              It leaves the public page right away, but copies others have already seen or saved cannot be recalled.
+            </p>
+            {confirmPrivate ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={busy}
+                  onClick={handleMakePrivate}
+                  className="h-9 cursor-pointer bg-[#991b1b] font-mono text-xs text-white hover:bg-[#7f1d1d]"
+                >
+                  {isMakingPrivate ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    `Yes, make private · ${LETTER_MAKE_PRIVATE_POINTS} pts`
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setConfirmPrivate(false)}
+                  className="h-9 cursor-pointer font-mono text-xs"
+                >
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setConfirmPrivate(true)}
+                className="h-9 cursor-pointer font-mono text-xs"
+              >
+                Make private · {LETTER_MAKE_PRIVATE_POINTS} pts
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Making a letter public is free. Once it is unsealed, anyone can read the text and attachments on the public page, under the name below. You can switch it back to private later for {LETTER_MAKE_PRIVATE_POINTS} points.
               Your email address and the recipient’s address are never shown.
             </p>
             <Input
@@ -310,10 +365,6 @@ export function LetterManagePanel({
               </Button>
             )}
           </>
-        ) : (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            This older letter was encrypted in the browser using the recipient’s address, so it cannot be made public. Contact support if you need help.
-          </p>
         )}
       </div>
 

@@ -1,5 +1,3 @@
-import { decryptLetterContent, PUBLIC_LETTER_KEY } from '@/lib/crypto';
-
 export interface PublicLetter {
   _id: string;
   __typename?: string;
@@ -7,9 +5,7 @@ export interface PublicLetter {
   authorName?: string | null;
   createdAt: string;
   deliverAt: string;
-  encryptedContent?: string | null;
   content?: string | null;
-  encryptionMode?: string | null;
   recipientEmail?: string | null;
   status?: string;
   visibility?: string;
@@ -59,26 +55,6 @@ export const PUBLIC_LETTER_STEPS = [
   },
 ];
 
-/**
- * New letters: the server decrypts and sends `content`.
- * Old letters: encrypted at sealing with PUBLIC_LETTER_KEY (AES-GCM-256, PBKDF2),
- * so they are decrypted here with the same key.
- */
-export async function decryptCapsuleContent(
-  encryptedContent: string
-): Promise<string> {
-  if (!encryptedContent) return '';
-
-  try {
-    return await decryptLetterContent(encryptedContent, PUBLIC_LETTER_KEY);
-  } catch {
-    // Old/plaintext letters: not base64, or decryption failed
-    const looksLikeBase64 = /^[A-Za-z0-9+/]+={0,2}$/.test(encryptedContent.trim());
-    if (!looksLikeBase64) return encryptedContent;
-    return 'এই চিঠিটি ডিক্রিপ্ট করা যায়নি।';
-  }
-}
-
 export function formatShortDate(dateInput: string): string {
   const date = new Date(dateInput);
   if (Number.isNaN(date.getTime())) return 'UNKNOWN DATE';
@@ -108,12 +84,8 @@ export async function mapLetterToPublicItem(
   raw: PublicLetter,
   index = 0
 ): Promise<PublicLetterItem> {
-  const plainText =
-    raw.content != null
-      ? raw.content
-      : raw.encryptionMode === 'server'
-        ? ''
-        : await decryptCapsuleContent(raw.encryptedContent ?? '');
+  // The server sends the text only after the delivery date
+  const plainText = raw.content ?? '';
   const year = new Date(raw.createdAt).getFullYear() || 2026;
   const suffix = raw._id ? raw._id.slice(-4).toUpperCase() : String(index + 1).padStart(3, '0');
 

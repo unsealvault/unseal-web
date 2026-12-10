@@ -21,7 +21,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { hasReadableContent, resolveLetterText } from '@/lib/crypto';
+import { hasReadableContent, resolveLetterText } from '@/lib/letter-text';
 import { getFileNameFromUrl } from '@/lib/media';
 import { useMyLetterById } from '@/hooks/use-letter';
 import { useUser } from '@/providers/user.provider';

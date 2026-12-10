@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowRight, Check, ChevronDown, FileText, ImageIcon, Lock, Mail, Minus, Music, Plus, Trash2, Unlock, Video } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, FileText, Globe2, ImageIcon, Lock, Mail, Minus, Music, Plus, Trash2, Unlock, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +18,8 @@ import {
     BYTES_PER_MB,
     calculateLetterCost,
     CHARACTER_TIERS,
-    LETTER_UNSEAL_NOW_POINTS,
+    LETTER_MAKE_PRIVATE_POINTS,
+  LETTER_UNSEAL_NOW_POINTS,
     LETTER_UPDATE_POINTS,
     MAX_ATTACHMENT_FILES,
     MAX_ATTACHMENT_MB,
@@ -93,6 +94,12 @@ const MANAGE_ACTIONS = [
         desc: "Opens the letter right away and cannot be undone.",
         cost: `${LETTER_UNSEAL_NOW_POINTS} Pts`,
     },
+    {
+        icon: Globe2,
+        title: "Make a public letter private again",
+        desc: "Making a letter public is free. Switching it back to private takes it off the public page.",
+        cost: `${LETTER_MAKE_PRIVATE_POINTS} Pts`,
+    },
 ];
 
 const FAQS = [
@@ -122,7 +129,7 @@ const FAQS = [
     },
     {
         q: "Can I change or delete a letter after sealing it?",
-        a: `Yes. Deleting is free and works at any time. Changing the recipient email (before the delivery date) costs ${LETTER_UPDATE_POINTS} points, and unsealing a letter early costs ${LETTER_UNSEAL_NOW_POINTS} points.`,
+        a: `Yes. Deleting is free and works at any time. Changing the recipient email (before the delivery date) costs ${LETTER_UPDATE_POINTS} points, unsealing a letter early costs ${LETTER_UNSEAL_NOW_POINTS} points, and switching a public letter back to private costs ${LETTER_MAKE_PRIVATE_POINTS} points (making it public is free).`,
     },
     {
         q: "Is there a yearly fee?",

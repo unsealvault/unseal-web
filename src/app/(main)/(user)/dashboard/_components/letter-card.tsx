@@ -17,7 +17,7 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { UserLetter } from '@/types';
-import { hasReadableContent, resolveLetterText } from '@/lib/crypto';
+import { hasReadableContent, resolveLetterText } from '@/lib/letter-text';
 import {
   CountdownBoxes,
   formatCountdown,

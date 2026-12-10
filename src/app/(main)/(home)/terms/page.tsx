@@ -159,8 +159,7 @@ const TermsPage = () => {
                 UnSeal holds the keys needed to decrypt letters
               </strong>
               . The service decrypts a letter only to show it to you or its recipient after the
-              delivery date, or to publish a letter you marked public. Capsules sealed with our
-              earlier browser-side encryption are opened in the browser, but use a weaker scheme: the key is derived from the recipient email (private letters) or from a publicly known value (public letters), so they are not confidential against anyone with database access.
+              delivery date, or to publish a letter you marked public.
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
@@ -260,7 +259,7 @@ const TermsPage = () => {
               Publishing a capsule to the{' '}
               <strong className="text-foreground font-medium">Public Letters / Archive</strong> grants
               UnSeal a non-exclusive, worldwide, royalty-free license to host and display that
-              unsealed content publicly. Making a letter public is permanent: it cannot be switched back to private, and once it is unsealed anyone can read its text and attachments on the public page. You can still delete a public letter at any time, but copies that others have already seen or saved cannot be recalled. Do not share third-party personal data without consent.
+              unsealed content publicly. Once a public letter is unsealed, anyone can read its text and attachments on the public page. You can switch it back to private for a fee of 50 points, or delete it, at any time, but copies that others have already seen or saved cannot be recalled. Do not share third-party personal data without consent.
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
