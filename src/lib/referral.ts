@@ -1,5 +1,5 @@
-// referral.ts - রেফার কোড (?ref=CODE) ব্রাউজারে মনে রাখা, যাতে ইউজার লিংক খুলে সরাসরি Google দিয়ে ঢুকলেও কোড হারিয়ে না যায়।
-// সার্ভার কোড যাচাই করে; ভুল কোড দিলেও সাইনআপ আটকায় না।
+// referral.ts - Remember the referral code (?ref=CODE) in the browser so it isn't lost if the user opens the link and signs in with Google.
+// The server validates the code; an invalid code doesn't block signup.
 
 export const REFERRAL_PARAM = "ref";
 const STORAGE_KEY = "unseal.referralCode";
@@ -24,7 +24,7 @@ export function storeReferralCode(code: string) {
   try {
     window.localStorage.setItem(STORAGE_KEY, clean);
   } catch {
-    /* storage বন্ধ থাকলেও সাইনআপ চলবে */
+    /* Signup still works if storage is blocked */
   }
 }
 
@@ -37,7 +37,7 @@ export function clearStoredReferralCode() {
   }
 }
 
-// URL-এ ?ref=CODE থাকলে সেভ করে ফেরত দেয়; না থাকলে আগে সেভ করা কোড (বা "")
+// Saves ?ref=CODE from the URL and returns it; otherwise returns the previously saved code (or "")
 export function captureReferralFromUrl(): string {
   if (typeof window === "undefined") return "";
   const fromUrl = sanitizeReferralCode(
@@ -50,7 +50,7 @@ export function captureReferralFromUrl(): string {
   return getStoredReferralCode();
 }
 
-// অন্যকে শেয়ার করার লিংক
+// Link to share with others
 export function buildReferralLink(code: string): string {
   if (typeof window === "undefined") return "";
   return `${window.location.origin}/register?${REFERRAL_PARAM}=${encodeURIComponent(code)}`;

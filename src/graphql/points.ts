@@ -1,4 +1,4 @@
-// points.ts - Unseal Points: ব্যালেন্স, প্যাকেজ, রেফারেল, বোনাস অফার (ক্লেইম), জন্মতারিখ + অ্যাডমিন।
+// points.ts - Unseal Points: balance, packages, referral, bonus offers (claim), birth date + admin.
 import { gql } from "@apollo/client";
 
 export const MY_POINTS = gql`
@@ -12,7 +12,7 @@ export const MY_POINTS = gql`
   }
 `;
 
-// পাবলিক — দামের একমাত্র source সার্ভার
+// Public — the server is the only source of prices
 export const POINT_PACKAGES = gql`
   query PointPackages {
     pointPackages {

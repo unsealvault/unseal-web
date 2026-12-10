@@ -32,7 +32,7 @@ function loadTurnstileScript(): Promise<void> {
       script.defer = true;
       script.onload = () => resolve();
       script.onerror = () => {
-        scriptPromise = null; // পরের বার আবার চেষ্টা
+        scriptPromise = null; // Allow a retry next time
         reject(new Error("Could not load Turnstile"));
       };
       document.head.appendChild(script);
@@ -41,8 +41,8 @@ function loadTurnstileScript(): Promise<void> {
   return scriptPromise;
 }
 
-// ফর্মের ভেতরে বসান: <TurnstileWidget />। Site key না থাকলে কিছুই দেখায় না।
-// Cloudflare "managed" মোডে বেশিরভাগ ইউজারের জন্য এটা অদৃশ্য থাকে।
+// Place inside a form: <TurnstileWidget />. Renders nothing without a site key.
+// In Cloudflare "managed" mode it is invisible for most users.
 export function TurnstileWidget({ className }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -53,7 +53,7 @@ export function TurnstileWidget({ className }: { className?: string }) {
     let widgetId: string | undefined;
     let cancelled = false;
 
-    // script লোড হওয়ার আগেই "widget আছে" জানিয়ে রাখি — যাতে তাড়াতাড়ি submit করলে fetch layer অপেক্ষা করে
+    // Mark the widget as present before the script loads, so an early submit waits in the fetch layer
     registerTurnstile(() => {
       if (widgetId) window.turnstile?.reset(widgetId);
     });
@@ -64,7 +64,7 @@ export function TurnstileWidget({ className }: { className?: string }) {
         widgetId = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
           theme: "auto",
-          // appearance: "interaction-only", // ← নতুন
+          // appearance: "interaction-only", // ← new
           // size: "flexible",
           callback: (token: string) => setTurnstileToken(token),
           "expired-callback": () => setTurnstileToken(null),

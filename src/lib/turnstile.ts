@@ -1,13 +1,13 @@
 // lib/turnstile.ts
-// Turnstile token-এর ছোট store। <TurnstileWidget /> token জমা রাখে; fetch layer (auth-fetch.ts) protected
-// mutation পাঠানোর সময় সেটা নিয়ে `x-turnstile-token` header-এ বসায় এবং widget reset করে (token এক-ব্যবহারযোগ্য)।
-// ফলে প্রতিটা ফর্মে শুধু <TurnstileWidget /> বসালেই চলে — hook/submit কোড বদলাতে হয় না।
+// Small store for the Turnstile token. <TurnstileWidget /> saves the token; the fetch layer (auth-fetch.ts) takes it
+// when sending a protected mutation, puts it in the `x-turnstile-token` header and resets the widget (single-use token).
+// So each form only needs <TurnstileWidget /> — no hook/submit changes.
 import envconfig from "@/config/envConfig";
 
 export const TURNSTILE_HEADER = "x-turnstile-token";
 
 let currentToken: string | null = null;
-let resetWidget: (() => void) | null = null; // null মানে এই page-এ কোনো widget নেই
+let resetWidget: (() => void) | null = null; // null = no widget on this page
 let waiters: Array<(token: string | null) => void> = [];
 
 export function setTurnstileToken(token: string | null) {
@@ -23,13 +23,13 @@ export function registerTurnstile(reset: (() => void) | null) {
   resetWidget = reset;
 }
 
-/** protected request-এর জন্য token নেয়। widget না থাকলে (কনফিগ নেই / লগইন-করা ইউজার) সাথে সাথে null। */
+/** Gets a token for protected requests. Returns null at once if there's no widget (no config / logged-in user). */
 export async function consumeTurnstileToken(timeoutMs = 20000): Promise<string | null> {
   if (!envconfig.turnstileSiteKey || !resetWidget) return null;
 
   let token = currentToken;
   if (!token) {
-    // ইউজার challenge শেষ হওয়ার আগেই submit করলে অপেক্ষা
+    // If the user submits before finishing the challenge, wait
     token = await new Promise<string | null>((resolve) => {
       const timer = setTimeout(() => {
         waiters = waiters.filter((w) => w !== onToken);
@@ -46,7 +46,7 @@ export async function consumeTurnstileToken(timeoutMs = 20000): Promise<string |
   return token;
 }
 
-/** ব্যবহার হয়ে যাওয়া token-এর জায়গায় নতুন challenge */
+/** New challenge in place of a used token */
 export function resetTurnstile() {
   currentToken = null;
   resetWidget?.();

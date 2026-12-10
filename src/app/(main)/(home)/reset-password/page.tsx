@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import ResetPassword from './_components/reset-password';
 
-// লিংকে secret token থাকে — search engine-এ যাবে না, আর বাইরের সাইটে Referer হিসেবেও ফাঁস হবে না
+// The link carries a secret token — keep it out of search engines and out of the Referer header sent to other sites
 export const metadata: Metadata = {
   title: 'Reset password',
   robots: { index: false, follow: false },

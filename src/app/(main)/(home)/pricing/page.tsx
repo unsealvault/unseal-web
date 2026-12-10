@@ -52,14 +52,14 @@ interface AttachmentCounts {
     others: number;
 }
 
-// অক্ষরের স্তর সরাসরি letter-pricing.ts (সার্ভারের প্রতিলিপি) থেকে — আলাদা করে সংখ্যা লেখা নেই
+// Character tiers come straight from letter-pricing.ts (server replica), no separate numbers
 const CHARACTER_OPTIONS = CHARACTER_TIERS.map((t) => ({
     label: `${t.max / 1000}k`,
     value: t.max,
     extraPoints: t.extraPoints,
 }));
 
-// দামের হিসাব calculateLetterCost থেকেই আসে, তাই দাম বদলালে এখানে হাত দিতে হয় না
+// Prices come from calculateLetterCost, so price changes need no edits here
 const planPoints = (files: number, mb: number): number =>
     calculateLetterCost({
         chars: CHARACTER_TIERS[0].max,
@@ -70,10 +70,10 @@ const planPoints = (files: number, mb: number): number =>
         totalBytes: mb * BYTES_PER_MB,
     }).totalPoints;
 
-// সর্বোচ্চ মিডিয়ার একটি চিঠির পয়েন্ট খরচ — প্যাকেজে কতটি Time Capsule letter হবে তা দেখাতে ব্যবহৃত
+// Points cost of one max-media letter — used to show how many Time Capsule letters a package covers
 const CAPSULE_POINTS = planPoints(MAX_ATTACHMENT_FILES, MAX_ATTACHMENT_MB);
 
-// চিঠি সিল করার পর যা করা যায় (letter-manage-panel-এর সাথে মেলে)
+// What you can do after sealing (matches letter-manage-panel)
 const MANAGE_ACTIONS = [
     {
         icon: Trash2,
@@ -137,7 +137,7 @@ const PricingPage = () => {
     const checkout = usePointsCheckout();
     const { packages, isLoading: isPackagesLoading } = usePointPackages();
 
-    // প্যাকেজ কেনা: লগইন না থাকলে আগে লগইন (ফেরার পর /points থেকে কিনতে পারবে)
+    // Buy a package: log in first if needed (then buy from /points)
     const handleBuy = (packageSlug: string) => {
         if (!user) {
             toast.info("Please log in to buy points.");
@@ -165,7 +165,7 @@ const PricingPage = () => {
         attachments.videos +
         attachments.others;
 
-    // "Seal This Letter": লগইন থাকলে হোমপেজের ফর্মে কার্সর, না থাকলে আগে লগইন (তারপর ফর্মে ফেরত)
+    // "Seal This Letter": if logged in, focus the home-page form; otherwise log in first, then return to the form
     const handleSealLetter = () => {
         if (isUserLoading) return;
         if (!user) {
@@ -189,7 +189,7 @@ const PricingPage = () => {
         });
     };
 
-    // সার্ভারের হিসাবের হুবহু একই ফাংশন (letter-pricing.ts)
+    // Exact same function as the server's calculation (letter-pricing.ts)
     const breakdown = useMemo(() => {
         const cost = calculateLetterCost({
             chars: charLimit,
@@ -210,7 +210,7 @@ const PricingPage = () => {
 
     return (
         <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
-            {/* ব্যাকগ্রাউন্ড সিনেমাটিক গ্লো */}
+            {/* Cinematic background glow */}
             <div className="pointer-events-none fixed inset-0 flex justify-center">
                 <div className="w-187.5 h-90 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
             </div>

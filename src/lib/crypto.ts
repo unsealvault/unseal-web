@@ -5,7 +5,7 @@ export async function decryptLetterContent(
 ): Promise<string> {
   const binaryData = Uint8Array.from(atob(encryptedBase64), (c) => c.charCodeAt(0));
 
-  // প্রথম ১৬ বাইট Salt এবং পরের ১২ বাইট IV
+  // First 16 bytes are the salt, next 12 bytes the IV
   const salt = binaryData.slice(0, 16);
   const iv = binaryData.slice(16, 28);
   const data = binaryData.slice(28);
@@ -41,7 +41,7 @@ export async function decryptLetterContent(
   return new TextDecoder().decode(decrypted);
 }
 
-// ⚠️ মানটি অপরিবর্তিত রাখতে হবে — পুরনো পাবলিক চিঠি ডিক্রিপ্ট করতে এটি লাগে
+// ⚠️ Keep this value unchanged — needed to decrypt old public letters
 export const PUBLIC_LETTER_KEY = 'UNSEAL_PROTOCOL_PUBLIC_VAULT_DECRYPT_2026';
 
 export async function decryptPublicLetter(encryptedBase64: string): Promise<string> {

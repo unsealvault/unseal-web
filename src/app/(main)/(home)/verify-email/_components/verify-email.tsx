@@ -15,8 +15,8 @@ const VerifyEmail = ({ token }: { token?: string }) => {
         token ? '' : 'This verification link is invalid or incomplete.',
     );
 
-    // token এক বারই ব্যবহার করা যায়। React Strict Mode (dev) effect দুবার চালায়,
-    // দ্বিতীয় কলে "invalid" আসত — তাই ref দিয়ে শুধু একবার কল করা হচ্ছে।
+    // A token can only be used once. React Strict Mode (dev) runs the effect twice,
+    // so the second call returned "invalid" — a ref ensures a single call.
     const hasRun = useRef(false);
 
     useEffect(() => {
@@ -35,7 +35,7 @@ const VerifyEmail = ({ token }: { token?: string }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [token]);
 
-    // সফল হলে ৩ সেকেন্ড পরে লগইন পেজে
+    // On success, go to the login page after 3 seconds
     useEffect(() => {
         if (status !== 'success') return;
         const timer = setTimeout(() => router.push('/login'), 3000);
@@ -56,7 +56,7 @@ const VerifyEmail = ({ token }: { token?: string }) => {
                         <div className="space-y-3">
                             <Loader2 className="mx-auto size-10 animate-spin text-[#991b1b] dark:text-rose-400" />
                             <h1 className="text-2xl font-serif font-medium tracking-tight">Verifying your email...</h1>
-                            <p className="text-[13px] text-muted-foreground font-light">Please wait a moment.</p>
+                            <p className="text-[13px] text-muted-foreground font-normal">Please wait a moment.</p>
                         </div>
                     )}
 
@@ -64,7 +64,7 @@ const VerifyEmail = ({ token }: { token?: string }) => {
                         <div className="space-y-4">
                             <CheckCircle2 className="mx-auto size-10 text-emerald-500" />
                             <h1 className="text-2xl font-serif font-medium tracking-tight">Email verified</h1>
-                            <p className="text-[13px] text-muted-foreground font-light">
+                            <p className="text-[13px] text-muted-foreground font-normal">
                                 {message} Redirecting you to log in...
                             </p>
                             <Link
@@ -80,7 +80,7 @@ const VerifyEmail = ({ token }: { token?: string }) => {
                         <div className="space-y-4">
                             <XCircle className="mx-auto size-10 text-rose-500" />
                             <h1 className="text-2xl font-serif font-medium tracking-tight">Verification failed</h1>
-                            <p className="text-[13px] text-muted-foreground font-light">{message}</p>
+                            <p className="text-[13px] text-muted-foreground font-normal">{message}</p>
                             <p className="text-[12px] text-muted-foreground">
                                 Log in with your email and password to request a new verification link.
                             </p>

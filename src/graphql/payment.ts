@@ -1,7 +1,7 @@
-// payment.ts - পয়েন্ট টপ-আপ: Paddle checkout শুরু করা, পেমেন্টের পর পয়েন্ট যোগ হয়েছে কি না দেখা, এবং পেমেন্ট হিস্টোরি।
+// payment.ts - points top-up: start Paddle checkout, check whether points were added after payment, and payment history.
 import { gql } from "@apollo/client";
 
-// packageId: basic | plus | pro | ultimate (দাম ও পয়েন্ট সার্ভারে নির্ধারিত)
+// packageId: basic | plus | pro | ultimate (price and points are set by the server)
 export const CREATE_PAYMENT_CHECKOUT = gql`
   mutation CreatePaymentCheckout($input: CreatePaymentCheckoutInput!) {
     createPaymentCheckout(input: $input) {
@@ -11,7 +11,7 @@ export const CREATE_PAYMENT_CHECKOUT = gql`
   }
 `;
 
-// পেমেন্টের পর webhook এসে পয়েন্ট যোগ করা (credited = true) পর্যন্ত এটি poll করা হয়
+// Polled after payment until the webhook adds the points (credited = true)
 export const PAYMENT_STATUS = gql`
   query PaymentStatus($transactionId: String!) {
     paymentStatus(transactionId: $transactionId) {
@@ -22,7 +22,7 @@ export const PAYMENT_STATUS = gql`
   }
 `;
 
-// লগইন করা ইউজারের নিজের পেমেন্ট হিস্টোরি
+// Payment history of the logged-in user
 export const MY_PAYMENTS = gql`
   query MyPayments {
     myPayments {

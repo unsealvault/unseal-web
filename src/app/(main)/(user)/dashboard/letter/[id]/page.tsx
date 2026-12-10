@@ -43,14 +43,14 @@ export default function CapsuleDetailPage({
     refetchLetter,
   } = useMyLetterById(id) as any;
 
-  // লাইভ কাউন্টডাউন। হুকগুলো early-return-এর আগে রাখা হয়েছে (Rules of Hooks)।
+  // Live countdown. Hooks are placed before the early return (Rules of Hooks).
   const countdown = useCountdown(singleLetterById?.deliverAt);
   const isLocked = !!singleLetterById && !countdown.isDone;
-  // শুধু যে সিল করেছে (owner) সে-ই ম্যানেজ প্যানেল দেখে; সার্ভারও আবার যাচাই করে
+  // Only the sealer (owner) sees the manage panel; the server re-checks
   const isOwner =
     !!user && !!singleLetterById?.userId && singleLetterById.userId === user._id;
   const letterHasContent = !!singleLetterById && hasReadableContent(singleLetterById);
-  // কাউন্টডাউন শেষ হয়েছে কিন্তু সার্ভার থেকে লেখা এখনো আসেনি (ঘড়ির সামান্য ফারাক) — আবার আনা হচ্ছে
+  // Countdown is over but the server hasn't returned the content yet (small clock skew) — refetching
   const awaitingServer = !!singleLetterById && countdown.justUnlocked && !letterHasContent;
   useUnlockRefetch(countdown.justUnlocked, letterHasContent, refetchLetter);
 
@@ -64,7 +64,7 @@ export default function CapsuleDetailPage({
   // ============================================
 
   useEffect(() => {
-    // আনসিলের আগে কিছুই ডিক্রিপ্ট/দেখানো হয় না
+    // Nothing is decrypted/shown before unsealing
     if (!singleLetterById || isLocked) return;
 
     let isMounted = true;
@@ -138,7 +138,7 @@ export default function CapsuleDetailPage({
   // FILE NAME
   // ============================================
 
-  // ✅ ডুপ্লিকেট ফিক্স: লোকাল getFileName সরিয়ে শেয়ার্ড getFileNameFromUrl (src/lib/media.ts)
+  // Uses shared getFileNameFromUrl (src/lib/media.ts) instead of a local copy
   const getFileName = (url: string) => getFileNameFromUrl(url, 'document.pdf');
 
   // ============================================
@@ -227,7 +227,7 @@ export default function CapsuleDetailPage({
       )
     : 100;
 
-  // লকড অবস্থায় কোনো মিডিয়া দেখানো হয় না (সার্ভারও পাঠায় না)
+  // No media is shown while locked (the server doesn't send it either)
   const images: string[] = isLocked ? [] : singleLetterById.images || [];
   const videos: string[] = isLocked ? [] : singleLetterById.videos || [];
   const audios: string[] = isLocked ? [] : singleLetterById.audio || [];
@@ -715,7 +715,7 @@ export default function CapsuleDetailPage({
         </section>
 
         {/* ============================================
-            MANAGE (শুধু owner)
+            MANAGE (owner only)
         ============================================ */}
         {isOwner && (
           <LetterManagePanel

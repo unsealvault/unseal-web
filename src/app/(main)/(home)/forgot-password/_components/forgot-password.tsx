@@ -19,7 +19,7 @@ const ForgotPassword = () => {
             await requestReset(email);
             setSentTo(email);
         } catch {
-            /* toast hook-এই দেখানো হয়েছে */
+            /* Toast is already shown in the hook */
         }
     };
 
@@ -36,7 +36,7 @@ const ForgotPassword = () => {
                         <div className="space-y-4 text-center">
                             <MailCheck className="mx-auto size-10 text-emerald-500" />
                             <h1 className="text-2xl font-serif font-medium tracking-tight">Check your inbox</h1>
-                            <p className="text-[13px] text-muted-foreground font-light">
+                            <p className="text-[13px] text-muted-foreground font-normal">
                                 If an account exists for <span className="font-medium text-foreground">{sentTo}</span>,
                                 we&apos;ve sent a link to reset your password. It expires in 1 hour.
                             </p>
@@ -64,7 +64,7 @@ const ForgotPassword = () => {
                                 <h1 className="text-2xl font-serif font-medium tracking-tight text-foreground">
                                     Forgot your password?
                                 </h1>
-                                <p className="text-xs sm:text-sm text-muted-foreground font-light">
+                                <p className="text-xs sm:text-sm text-muted-foreground font-normal">
                                     Enter your email and we&apos;ll send you a link to choose a new one.
                                 </p>
                             </div>

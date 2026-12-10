@@ -1,6 +1,6 @@
-// user.ts - প্রোফাইল পেজের GraphQL কোয়েরি/মিউটেশন।
-// `me` → User:<_id> হিসেবে Apollo cache-এ নরমালাইজ হয়, তাই মিউটেশনের রেসপন্স
-// navbar-এর GET_ME-তেও নিজে থেকে আপডেট হয়ে যায়।
+// user.ts - GraphQL queries/mutations for the profile page.
+// `me` is normalized as User:<_id> in the Apollo cache, so mutation responses
+// also update the navbar's GET_ME automatically.
 import { gql } from "@apollo/client";
 
 export const GET_MY_PROFILE = gql`
@@ -22,7 +22,7 @@ export const GET_MY_PROFILE = gql`
   }
 `;
 
-// শুধু গণনা — myLetters-এর মতো সব চিঠি ডিক্রিপ্ট করে না
+// Counts only — unlike myLetters, doesn't decrypt every letter
 export const GET_MY_LETTER_STATS = gql`
   query GetMyLetterStats {
     myLetterStats {

@@ -17,11 +17,11 @@ const BASE =
 const ACTIVE =
   'border-red-600 bg-red-50 text-zinc-900 font-semibold dark:bg-red-950/30 dark:text-white';
 const INACTIVE =
-  'border-black/10 bg-black/[0.03] text-zinc-600 hover:text-zinc-900 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:text-white';
+  'border-black/10 bg-black/[0.03] text-zinc-700 hover:text-zinc-900 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:text-white';
 
 const iconClass = (active: boolean) =>
   `w-3.5 h-3.5 ${
-    active ? 'text-red-600 dark:text-red-500' : 'text-zinc-400 dark:text-white/50'
+    active ? 'text-red-600 dark:text-red-500' : 'text-zinc-500 dark:text-white/50'
   }`;
 
 export function PrivacySetting({
@@ -32,7 +32,7 @@ export function PrivacySetting({
 }: PrivacySettingProps) {
   return (
     <div className="space-y-2">
-      <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-white/50">
+      <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-600 dark:text-white/50">
         Privacy Setting
       </label>
 
@@ -64,10 +64,10 @@ export function PrivacySetting({
               value={authorName}
               onChange={(e) => onAuthorNameChange(e.target.value)}
               placeholder="Display Name or Pen Name (blank for Anonymous)"
-              className="h-9 pr-8 text-xs text-zinc-900 bg-white/60 border-black/10 placeholder:text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-white dark:placeholder:text-white/40"
+              className="h-9 pr-8 text-xs text-zinc-900 bg-white/60 border-black/10 placeholder:text-zinc-600 dark:bg-white/5 dark:border-white/10 dark:text-white dark:placeholder:text-white/40"
             />
 
-            <UserCircle2 className="w-4 h-4 text-zinc-400 dark:text-white/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <UserCircle2 className="w-4 h-4 text-zinc-500 dark:text-white/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       )}

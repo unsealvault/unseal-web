@@ -1,4 +1,4 @@
-// ড্যাশবোর্ডের ব্যানার: ক্লেইম করার মতো বোনাস অফার থাকলে জানায় (না থাকলে কিছুই দেখায় না)।
+// Dashboard banner: tells the user about claimable bonus offers (renders nothing if none).
 'use client';
 
 import Link from 'next/link';

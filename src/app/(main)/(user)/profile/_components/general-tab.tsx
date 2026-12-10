@@ -15,11 +15,13 @@ import {
   labelClass,
 } from "./styles";
 
-// API-র সীমার (PROFILE_LIMITS) সাথে মিল রাখতে হবে
+// Must match the API limits (PROFILE_LIMITS)
 const NAME_MAX = 60;
 const PEN_NAME_MAX = 40;
 const BIO_MAX = 280;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Default shown (and saved) when the user has no pen name
+const DEFAULT_PEN_NAME = "Anonymous";
 
 interface FormState {
   name: string;
@@ -32,7 +34,7 @@ type FormErrors = Partial<Record<keyof FormState, string>>;
 
 const toForm = (p: Pick<IUserProfile, "name" | "penName" | "backupEmail" | "bio">): FormState => ({
   name: p.name ?? "",
-  penName: p.penName ?? "",
+  penName: p.penName?.trim() || DEFAULT_PEN_NAME,
   backupEmail: p.backupEmail ?? "",
   bio: p.bio ?? "",
 });
@@ -67,7 +69,7 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
   const { updateProfile, isLoading } = useUpdateProfile();
   const { refetchUser } = useUser();
 
-  // `profile` Apollo cache থেকে লাইভ আসে; সেভের পর এটা আপডেট হলে isDirty নিজে থেকে false হয়
+  // `profile` comes live from the Apollo cache; after save it updates and isDirty resets itself
   const saved = toForm(profile);
   const isDirty = (Object.keys(form) as (keyof FormState)[]).some(
     (key) => form[key].trim() !== saved[key],
@@ -87,16 +89,16 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
     if (Object.keys(found).length > 0) return;
 
     try {
-      // ফাঁকা স্ট্রিং পাঠালে সার্ভারে সেই ফিল্ড মুছে যায়
+      // Sending an empty string clears that field on the server
       const updated = await updateProfile({
         name: form.name.trim(),
         penName: form.penName.trim(),
         backupEmail: form.backupEmail.trim(),
         bio: form.bio.trim(),
       });
-      // সার্ভারের স্বাভাবিক করা মান (যেমন ছোট হাতের backup email) ফর্মে দেখানো
+      // Show the server-normalized values in the form (e.g. lowercased backup email)
       if (updated) setForm(toForm(updated));
-      // navbar-এর নাম/অ্যাভাটার সাথে সাথে আপডেট
+      // Update the navbar name/avatar immediately
       void refetchUser();
       toast.success("Profile details updated successfully.");
     } catch (err) {
@@ -110,7 +112,7 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
         <h2 className="text-lg font-medium text-zinc-900 dark:text-white">
           Profile Details & Pen Name
         </h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+        <p className="text-sm text-zinc-700 dark:text-zinc-400 mt-1">
           Your pen name appears when you share a letter to the public archive.
         </p>
       </div>
@@ -155,7 +157,7 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
             Primary Email
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3" />
+            <Mail className="w-4 h-4 text-zinc-500 dark:text-zinc-500 absolute left-3.5 top-3" />
             <input
               id="primaryEmail"
               type="email"
@@ -165,7 +167,7 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
               className={inputWithIconClass}
             />
           </div>
-          <p className="text-[11px] text-zinc-500 mt-1.5">
+          <p className="text-[11px] text-zinc-600 dark:text-zinc-500 mt-1.5">
             This is your login email, so it can&apos;t be changed here.
           </p>
         </div>
@@ -185,7 +187,7 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
           {errors.backupEmail ? (
             <p className={errorTextClass}>{errors.backupEmail}</p>
           ) : (
-            <p className="text-[11px] text-zinc-500 mt-1.5">
+            <p className="text-[11px] text-zinc-600 dark:text-zinc-500 mt-1.5">
               Helpful for long-horizon letters if your primary address changes over time.
             </p>
           )}
@@ -210,7 +212,7 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
           ) : (
             <span />
           )}
-          <span className="text-[11px] text-zinc-500">
+          <span className="text-[11px] text-zinc-600 dark:text-zinc-500">
             {form.bio.length}/{BIO_MAX}
           </span>
         </div>
@@ -224,7 +226,7 @@ export function GeneralTab({ profile }: { profile: IUserProfile }) {
               setForm(toForm(profile));
               setErrors({});
             }}
-            className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white px-3 py-2 cursor-pointer"
+            className="text-sm text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white px-3 py-2 cursor-pointer"
           >
             Discard
           </button>

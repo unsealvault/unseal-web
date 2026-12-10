@@ -22,7 +22,7 @@ export const useSealLetter = () => {
     SealLetterData,
     any
   >(SEAL_LETTER_MUTATION, {
-    // সিল করলে পয়েন্ট খরচ হয় — ব্যালেন্স নতুন করে আনা
+    // Sealing costs points — refetch the balance
     refetchQueries: [MY_POINTS],
   });
 
@@ -34,7 +34,7 @@ export const useSealLetter = () => {
 
       const letter = response.data?.sealLetter;
 
-      toast.success("Letter sealed successfully!");
+      toast.success("Letter sealed. It will arrive on its delivery date.");
       return letter;
     } catch (error) {
       console.error("Failed to seal capsule:", error);
@@ -102,9 +102,9 @@ export function useMyLetterById(letterId: string) {
 }
 
 
-// ---------- চিঠি ম্যানেজ (শুধু owner; সার্ভারও আবার যাচাই করে) ----------
+// ---------- Manage letter (owner only; server re-checks) ----------
 
-// মুছলে মাই-লেটার্স ও পরিসংখ্যান নতুন করে আনা (cache-এ মরা চিঠি যেন না থাকে)
+// After delete, refetch my letters and stats (avoid stale cached letters)
 export const useDeleteLetter = () => {
   const [mutate, { loading }] = useMutation<{ deleteMyLetter: boolean }, { letterId: string }>(
     DELETE_MY_LETTER,
@@ -119,7 +119,7 @@ export const useDeleteLetter = () => {
   return { deleteLetter, isLoading: loading };
 };
 
-// ১৫ পয়েন্ট কাটে — তাই ব্যালেন্সও নতুন করে আনা
+// Costs 15 points — refetch the balance too
 export const useUpdateLetterRecipient = () => {
   const [mutate, { loading }] = useMutation<
     { updateLetterRecipient: UserLetter },

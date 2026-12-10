@@ -11,8 +11,8 @@ const roleBasedRoutes = {
   ADMIN: [/^\/admin/],
 };
 
-// accessToken cookie-র মেয়াদ (১৫ মিনিট) শেষ হলে ব্রাউজার সেটা পাঠায়ই না — কিন্তু refreshToken (৭ দিন) থাকে।
-// তখন লগইনে পাঠানোর আগে এখানে server-to-server refresh করে নতুন cookie-গুলো response-এ বসিয়ে দিই।
+// Browser stops sending the accessToken cookie once it expires (15 min), but refreshToken (7 days) remains.
+// So we refresh server-to-server here and set the new cookies on the response before redirecting to login.
 async function refreshSession(refreshToken: string) {
   try {
     const res = await fetch(envconfig.internalGraphqlApi, {
@@ -57,7 +57,7 @@ export async function proxy(request: NextRequest) {
   let user: Awaited<ReturnType<typeof getCurrentUser>> = null;
   let newCookies: string[] = [];
 
-  // ১) বর্তমান accessToken দিয়ে চেষ্টা
+  // 1) Try the current accessToken
   if (accessToken) {
     try {
       user = await getCurrentUser(request);
@@ -66,7 +66,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // ২) না হলে (token নেই / expired) refreshToken দিয়ে নতুন session
+  // 2) If missing/expired, get a new session with refreshToken
   if (!user && refreshToken) {
     const refreshed = await refreshSession(refreshToken);
     if (refreshed) {
@@ -79,7 +79,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // refresh হয়ে থাকলে নতুন Set-Cookie গুলো যে response-ই ফেরত যাক, তাতে বসবে
+  // If refreshed, attach the new Set-Cookie headers to whichever response is returned
   const respond = (res: NextResponse) => {
     newCookies.forEach((c) => res.headers.append("set-cookie", c));
     return res;

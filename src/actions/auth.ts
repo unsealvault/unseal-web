@@ -20,7 +20,7 @@ type GetMeQuery = {
   } | null;
 };
 
-// accessToken দিলে cookie-র বদলে সেটা ব্যবহার হয় (proxy-তে refresh-এর পর নতুন token দিয়ে যাচাইয়ের জন্য)
+// If accessToken is given, use it instead of the cookie (to verify with the new token after refresh in proxy)
 export async function getCurrentUser(
   request: NextRequest,
   accessToken?: string,
@@ -35,8 +35,8 @@ export async function getCurrentUser(
   return userData;
 }
 
-// ⚠️ শুধু Next-এর নিজের host-এর cookie মোছে। API যে cookie সেট করেছে (ভিন্ন host/domain attribute) সেটা এখান থেকে
-// মোছা যায় না — সেজন্য আগে client থেকে `logoutUser()` (backend-এর `logout` mutation) কল করুন।
+// ⚠️ Only clears cookies on Next's own host. Cookies set by the API (different host/domain) can't be cleared here —
+// so call `logoutUser()` (backend `logout` mutation) from the client first.
 export async function logout() {
   const cookieStore = cookies();
 

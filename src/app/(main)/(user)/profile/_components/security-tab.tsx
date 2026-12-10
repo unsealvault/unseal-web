@@ -7,7 +7,7 @@ import { useChangePassword } from "@/hooks/use-user";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
 import { cardClass, inputClass } from "./styles";
 
-// API-র ChangePasswordInput-এর সীমার সাথে মিল রাখতে হবে
+// Must match the API's ChangePasswordInput limits
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
 
@@ -68,7 +68,7 @@ export function SecurityTab() {
             <h2 className="text-lg font-medium text-zinc-900 dark:text-white">
               Change Password
             </h2>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            <p className="text-sm text-zinc-700 dark:text-zinc-400 mt-1">
               Update your account password. You'll stay signed in here, but every other device will be signed out.
             </p>
           </div>

@@ -1,5 +1,5 @@
-// countdown.tsx - চিঠি আনসিল হওয়া পর্যন্ত লাইভ কাউন্টডাউন + সময় হলে সার্ভার থেকে লেখা আনার হুক।
-// সত্যিকারের তালা সার্ভারে (letter.service.ts toView); এখানে শুধু UI দেখানো হয়।
+// countdown.tsx - Live countdown until a letter unseals, plus a hook that fetches the content when time is up.
+// The real lock is on the server (letter.service.ts toView); this is UI only.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -9,13 +9,13 @@ export interface CountdownValue {
   hours: number;
   minutes: number;
   seconds: number;
-  /** ডেলিভারি সময় পার হয়ে গেছে (বা তারিখ অবৈধ) */
+  /** Delivery time has passed (or the date is invalid) */
   isDone: boolean;
-  /** পেজ খোলা থাকা অবস্থায় লক থেকে আনলক হলো (শুধু তখনই সার্ভার থেকে লেখা আবার আনা হয়) */
+  /** Went from locked to unlocked while the page was open (only then is the content refetched) */
   justUnlocked: boolean;
 }
 
-// মিলিসেকেন্ড → দিন/ঘণ্টা/মিনিট/সেকেন্ড
+// ms → days/hours/minutes/seconds
 export function splitRemaining(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000));
   return {
@@ -28,7 +28,7 @@ export function splitRemaining(ms: number) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// এক লাইনের লেখা: "12d 04h 33m 10s" (দিন ০ হলে "04h 33m 10s")
+// One-line text: "12d 04h 33m 10s" (omits days when 0)
 export function formatCountdown(c: Pick<CountdownValue, "days" | "hours" | "minutes" | "seconds">) {
   const tail = `${pad(c.hours)}h ${pad(c.minutes)}m ${pad(c.seconds)}s`;
   return c.days > 0 ? `${c.days}d ${tail}` : tail;
@@ -51,7 +51,7 @@ export function useCountdown(target?: string | number | Date | null): CountdownV
       return n;
     };
 
-    if (tick() >= targetMs) return; // আগেই আনসিল: টাইমার লাগে না
+    if (tick() >= targetMs) return; // Already unsealed: no timer needed
 
     const id = window.setInterval(() => {
       if (tick() >= targetMs) window.clearInterval(id);
@@ -66,8 +66,8 @@ export function useCountdown(target?: string | number | Date | null): CountdownV
 }
 
 /**
- * কাউন্টডাউন শেষ হলে সার্ভার থেকে চিঠি আবার আনে, যতক্ষণ না লেখা আসে।
- * ক্লায়েন্ট ঘড়ি সার্ভারের আগে থাকলে প্রথম ফেচে লেখা নাও আসতে পারে, তাই ৫ সেকেন্ড পরপর (সর্বোচ্চ ১২ বার) চেষ্টা।
+ * Refetches the letter after the countdown ends, until the content arrives.
+ * If the client clock is ahead of the server, the first fetch may lack content, so retry every 5s (max 12 times).
  */
 export function useUnlockRefetch(
   justUnlocked: boolean,
@@ -95,7 +95,7 @@ export function useUnlockRefetch(
   }, [justUnlocked, hasContent]);
 }
 
-// DAYS | HRS | MIN | SEC বক্স। card = ড্যাশবোর্ড কার্ড (সবসময় ডার্ক), page = থিম-অনুসারী ডিটেইল পেজ
+// DAYS | HRS | MIN | SEC boxes. card = dashboard card, page = detail page; both follow the theme
 export function CountdownBoxes({
   countdown,
   variant = "page",
@@ -122,14 +122,14 @@ export function CountdownBoxes({
           key={item.label}
           className={
             isCard
-              ? "rounded-xl border border-white/10 bg-white/5 py-2 text-center"
+              ? "rounded-xl border border-border bg-background/70 py-2 text-center dark:border-white/10 dark:bg-white/5"
               : "rounded-xl border border-border bg-background/60 py-3 text-center sm:py-4"
           }
         >
           <div
             className={
               isCard
-                ? "font-mono text-lg font-semibold tabular-nums text-[#fbf8f3]"
+                ? "font-mono text-lg font-semibold tabular-nums text-foreground"
                 : "font-mono text-2xl font-semibold tabular-nums text-foreground sm:text-4xl"
             }
           >
@@ -138,7 +138,7 @@ export function CountdownBoxes({
           <div
             className={
               isCard
-                ? "mt-0.5 font-mono text-[8px] uppercase tracking-wider text-white/40"
+                ? "mt-0.5 font-mono text-[8px] uppercase tracking-wider text-muted-foreground"
                 : "mt-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground"
             }
           >

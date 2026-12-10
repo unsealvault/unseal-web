@@ -71,13 +71,13 @@ const milestones = [
 export default function AboutPage() {
   return (
     <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
-      {/* ব্যাকগ্রাউন্ড সিনেমাটিক গ্লো */}
+      {/* Cinematic background glow */}
       <div className="pointer-events-none fixed inset-0 flex justify-center">
         <div className="w-187.5 h-90 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
       </div>
 
       <div className="page-container page-pt page-pb relative z-10 flex-1 space-y-16 sm:space-y-24">
-        {/* ================= ১. হিরো / ভিশন সেকশন ================= */}
+        {/* ================= 1. Hero / vision section ================= */}
         <div className="text-center space-y-6 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 text-[#991b1b] dark:text-rose-400 text-xs font-mono tracking-widest">
             <Sparkles className="size-3.5" />
@@ -88,12 +88,12 @@ export default function AboutPage() {
             A Sanctuary Built for Words That Must Wait.
           </h1>
 
-          <p className="font-serif text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
+          <p className="font-serif text-base sm:text-lg text-muted-foreground font-normal leading-relaxed">
             The internet became too fast, too loud, and too easy to forget. We built Unseal to bring back the unhurried ritual of writing to the future—protected by per-letter encryption and sealed until its time arrives.
           </p>
         </div>
 
-        {/* ================= ২. স্টোরি / ফিলোসফি সেকশন ================= */}
+        {/* ================= 2. Story / philosophy section ================= */}
         <div className="relative rounded-3xl border border-border/80 bg-card/80 backdrop-blur-md p-8 sm:p-12 lg:p-16 shadow-xl overflow-hidden">
           <div className="pointer-events-none absolute -left-20 -bottom-20 size-80 rounded-full bg-[#991b1b]/5 dark:bg-rose-950/15 blur-3xl" />
 
@@ -105,7 +105,7 @@ export default function AboutPage() {
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-foreground leading-snug">
                 We believe memory should not be an ad-supported commodity.
               </h2>
-              <div className="font-serif text-sm sm:text-base text-muted-foreground font-light space-y-4 leading-relaxed">
+              <div className="font-serif text-sm sm:text-base text-muted-foreground font-normal space-y-4 leading-relaxed">
                 <p>
                   Unseal is built around one purpose: holding your letters and delivering them on the date you chose. We do not sell personal data, run ad trackers, or scan private letters for advertising.
                 </p>
@@ -115,7 +115,7 @@ export default function AboutPage() {
               </div>
             </div>
 
-            {/* ডান পাশের আর্কিটেকচারাল নোট কার্ড */}
+            {/* Architectural note card (right side) */}
             <div className="lg:col-span-5 p-7 sm:p-9 rounded-2xl border border-border bg-muted/20 space-y-6">
               <div className="space-y-1">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-[#991b1b] dark:text-rose-400">
@@ -148,7 +148,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* ================= ৩. কোর প্রিন্সিপাল গ্রিড (৪টি স্তম্ভ) ================= */}
+        {/* ================= 3. Core principles grid (4 pillars) ================= */}
         <div className="space-y-10">
           <div className="text-center space-y-2 max-w-xl mx-auto">
             <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#991b1b] dark:text-rose-400 font-semibold">
@@ -181,7 +181,7 @@ export default function AboutPage() {
                       {item.title}
                     </h3>
 
-                    <p className="font-serif text-sm text-muted-foreground leading-relaxed font-light">
+                    <p className="font-serif text-sm text-muted-foreground leading-relaxed font-normal">
                       {item.description}
                     </p>
                   </div>
@@ -191,7 +191,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* ================= ৪. টাইমলাইন / প্রোটোকল জার্নি ================= */}
+        {/* ================= 4. Timeline / protocol journey ================= */}
         <div className="space-y-10 max-w-4xl mx-auto">
           <div className="text-center space-y-2">
             <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#991b1b] dark:text-rose-400 font-semibold">
@@ -205,7 +205,7 @@ export default function AboutPage() {
           <div className="relative border-l border-border/80 ml-4 sm:ml-8 pl-6 sm:pl-10 space-y-10">
             {milestones.map((m, idx) => (
               <div key={idx} className="relative group">
-                {/* টাইমলাইন ডট */}
+                {/* Timeline dot */}
                 <span className="absolute -left-[31px] sm:-left-[47px] top-1 size-3 rounded-full bg-border group-hover:bg-[#991b1b] group-hover:shadow-[0_0_10px_#ef4444] transition-all" />
 
                 <div className="space-y-1.5">
@@ -215,7 +215,7 @@ export default function AboutPage() {
                   <h3 className="font-serif text-lg sm:text-xl font-medium text-foreground">
                     {m.event}
                   </h3>
-                  <p className="font-serif text-sm text-muted-foreground font-light leading-relaxed max-w-xl">
+                  <p className="font-serif text-sm text-muted-foreground font-normal leading-relaxed max-w-xl">
                     {m.detail}
                   </p>
                 </div>
@@ -224,7 +224,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* ================= ৫. বটম সিগনেচার কল-টু-অ্যাকশন ================= */}
+        {/* ================= 5. Bottom signature call-to-action ================= */}
         <div className="relative rounded-3xl border border-border/80 bg-card p-10 sm:p-14 text-center space-y-6 max-w-3xl mx-auto shadow-2xl overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(153,27,27,0.12)_0%,transparent_70%)]" />
 
@@ -236,7 +236,7 @@ export default function AboutPage() {
             <h3 className="font-serif text-3xl sm:text-4xl font-normal text-foreground">
               Speak to Who You Will Become.
             </h3>
-            <p className="font-serif text-sm text-muted-foreground font-light max-w-md mx-auto leading-relaxed">
+            <p className="font-serif text-sm text-muted-foreground font-normal max-w-md mx-auto leading-relaxed">
               Seal your first capsule today. Your letter is held until its scheduled date arrives, with attachments stored unencrypted as noted in our Privacy Policy.
             </p>
           </div>

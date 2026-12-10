@@ -49,7 +49,7 @@ export function useCapsuleForm() {
   const { sealLetter } = useSealLetter();
   const sealingLockRef = useRef(false);
 
-  // পয়েন্ট ব্যালেন্স (লগইন না থাকলে রিকোয়েস্ট যায় না)
+  // Points balance (no request when logged out)
   const { points: balance, isLoading: isBalanceLoading } = useMyPoints(!!user);
 
   /* ---------- latest form values for async callbacks ---------- */
@@ -106,7 +106,7 @@ export function useCapsuleForm() {
 
   const deliveryTooFar = deliveryMs !== null && !isWithinMaxDelivery(deliveryMs);
 
-  /* ---------- points cost (আনুমানিক; আসল চার্জ সার্ভার করে) ---------- */
+  /* ---------- points cost (estimate; the server does the real charge) ---------- */
   const counts = countAttachments(attachedFiles);
   const totalBytes = totalAttachmentBytes(attachedFiles);
   const cost = calculateLetterCost({
@@ -115,7 +115,7 @@ export function useCapsuleForm() {
     totalBytes,
   });
 
-  // বোনাস + purchased মিলিয়ে মোট ব্যালেন্স থেকে হিসাব; বোনাসের কোনো সীমা নেই
+  // Computed from the total balance (bonus + purchased); bonus has no limit
   const spend = balance
     ? previewSpend(cost.totalPoints, balance)
     : null;
@@ -138,7 +138,7 @@ export function useCapsuleForm() {
       !deliveryTooFar &&
       (deliveryMs ?? 0) > Date.now());
 
-  // ফাইলের সীমা: সর্বোচ্চ ১০টি ফাইল, মোট ৫০ MB (আসল সাইজে)
+  // File limits: max 10 files, 50 MB total (original size)
   const attachmentLimitError = checkAttachmentLimits({
     totalFiles: attachedFiles.length,
     sizeMB: Math.ceil(totalBytes / BYTES_PER_MB),
@@ -183,7 +183,7 @@ export function useCapsuleForm() {
         throw new Error('Recipient email is required.');
       }
 
-      // ছবি কম্প্রেস হয়ে আপলোড হয়; imageOriginalSizes-এ আসল সাইজ যায় (পয়েন্ট সেই সাইজেই ধরা হয়)
+      // Images are compressed before upload; original sizes go in imageOriginalSizes (points use those)
       const { images, audio, videos, files, imageOriginalSizes } =
         await prepareAndUploadAttachments(currentFiles, {
           onPhase: setSealPhase,
@@ -203,7 +203,7 @@ export function useCapsuleForm() {
         deliverAt = calculateDeliveryDate(currentDuration);
       }
 
-      // userId পাঠানো হয় না — সার্ভার JWT থেকে নেয়; খরচ সার্ভারে হিসাব হয়ে পয়েন্ট কাটা হয়
+      // userId is not sent — the server reads it from the JWT; the cost is computed and charged server-side
       const saveSealLetter = await sealLetter({
         recipientEmail: finalEmail,
         content: currentContent,
@@ -240,7 +240,7 @@ export function useCapsuleForm() {
     if (!isFormValid || isSealing || sealingLockRef.current) return;
     if (isUserLoading) return;
 
-    // সিল করতে লগইন লাগে (পয়েন্ট অ্যাকাউন্টে থাকে)
+    // Sealing requires login (points live on the account)
     if (!user) {
       toast.info('Please log in to seal your letter.');
       router.push('/login');

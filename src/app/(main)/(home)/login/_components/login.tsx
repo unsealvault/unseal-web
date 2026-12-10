@@ -45,7 +45,7 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                 router.refresh();
             }
         } catch (err: any) {
-            // ইমেইল verify করা না থাকলে resend অপশন দেখাও
+            // If the email isn't verified, show the resend option
             if (err?.code === 'EMAIL_NOT_VERIFIED') {
                 setUnverifiedEmail(String(data.email).trim().toLowerCase());
             }
@@ -58,7 +58,7 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
         try {
             await resend(unverifiedEmail);
         } catch {
-            /* toast hook-এই দেখানো হয়েছে */
+            /* Toast is already shown in the hook */
         }
     };
 
@@ -78,7 +78,7 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                         <h1 className="text-2xl font-serif font-medium tracking-tight text-foreground">
                             Welcome Back
                         </h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground font-light">
+                        <p className="text-xs sm:text-sm text-muted-foreground font-normal">
                             Log in to read and manage your future letters.
                         </p>
                     </div>
@@ -150,7 +150,7 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
 
                                     <div className="flex items-center justify-between">
                                         <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                                            {/* Label FormInput এর ভেতরেই হ্যান্ডেল হয়, তবে ফরগট পাসওয়ার্ড লিংক পজিশন ঠিক রাখার জন্য এখানে রাখা হলো */}
+                                            {/* Label is handled inside FormInput; kept here so the forgot-password link stays positioned */}
                                         </span>
                                         <Link
                                             href="/forgot-password"

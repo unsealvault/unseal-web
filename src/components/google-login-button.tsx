@@ -41,7 +41,7 @@ function loadGoogleScript(): Promise<void> {
       script.defer = true;
       script.onload = () => resolve();
       script.onerror = () => {
-        scriptPromise = null; // পরের বার আবার চেষ্টা
+        scriptPromise = null; // Allow a retry next time
         reject(new Error("Could not load Google sign-in"));
       };
       document.head.appendChild(script);
@@ -50,8 +50,8 @@ function loadGoogleScript(): Promise<void> {
   return scriptPromise;
 }
 
-// "Continue with Google" বাটন (Google Identity Services)। Client ID না থাকলে কিছুই দেখায় না।
-// Google বাটনে ক্লিকের পর ID token (credential) দেয় → API যাচাই করে auth cookie বসায়।
+// "Continue with Google" button (Google Identity Services). Renders nothing without a Client ID.
+// After the click Google returns an ID token (credential); the API verifies it and sets auth cookies.
 export function GoogleLoginButton({
   redirect,
   className,
@@ -64,7 +64,7 @@ export function GoogleLoginButton({
   const { loginWithGoogle } = useGoogleLogin();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Google-এর callback একবারই রেজিস্টার হয়; তাই সবসময় সর্বশেষ handler ref-এ রাখি
+  // Google's callback registers once, so always keep the latest handler in a ref
   const handlerRef = useRef<(credential: string) => void>(() => {});
   useEffect(() => {
     handlerRef.current = async (credential: string) => {
@@ -74,18 +74,18 @@ export function GoogleLoginButton({
           getStoredReferralCode() || undefined,
         );
         if (res?.loginWithGoogle?.success) {
-          clearStoredReferralCode(); // কোড শুধু নতুন অ্যাকাউন্টেই কাজ করে; ব্যবহার হয়ে গেছে
+          clearStoredReferralCode(); // Referral code only works for new accounts; it has been used
           await refetchUser();
           router.push(redirect || "/");
           router.refresh();
         }
       } catch {
-        /* toast hook-এই দেখানো হয়েছে */
+        /* Toast is already shown in the hook */
       }
     };
   });
 
-  // লিংকে ?ref=CODE থাকলে মনে রাখি (ইউজার Google দিয়ে ঢুকলেও কোড যাবে)
+  // Remember ?ref=CODE from the URL so it survives Google sign-in
   useEffect(() => {
     captureReferralFromUrl();
   }, []);
@@ -117,12 +117,12 @@ export function GoogleLoginButton({
           text: "continue_with",
           shape: "rectangular",
           logo_alignment: "left",
-          // Google বাটনের চওড়া ২০০–৪০০px-এর মধ্যে হতে হয়
+          // Google button width must be 200–400px
           width: Math.min(400, Math.max(200, el.offsetWidth || 320)),
         });
       })
       .catch(() => {
-        /* script লোড না হলে বাটন দেখাবে না; ইমেইল-পাসওয়ার্ড লগইন তো আছেই */
+        /* If the script fails to load, hide the button; email/password login still works */
       });
 
     return () => {
@@ -134,7 +134,7 @@ export function GoogleLoginButton({
   return <div ref={containerRef} className={className} />;
 }
 
-// ফর্মের নিচে/ওপরে বসানোর জন্য: divider + বাটন
+// Divider + button, placed above/below the form
 export function GoogleLoginSection({ redirect }: { redirect?: string }) {
   if (!envconfig.googleClientId) return null;
   return (

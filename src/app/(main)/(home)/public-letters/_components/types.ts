@@ -60,9 +60,9 @@ export const PUBLIC_LETTER_STEPS = [
 ];
 
 /**
- * নতুন চিঠি: সার্ভার ডিক্রিপ্ট করে `content` পাঠায়।
- * পুরনো চিঠি: সিল করার সময় PUBLIC_LETTER_KEY দিয়ে AES-GCM-256 (PBKDF2) এনক্রিপ্ট করা ছিল,
- * তাই এখানে একই কী দিয়ে ডিক্রিপ্ট করা হচ্ছে।
+ * New letters: the server decrypts and sends `content`.
+ * Old letters: encrypted at sealing with PUBLIC_LETTER_KEY (AES-GCM-256, PBKDF2),
+ * so they are decrypted here with the same key.
  */
 export async function decryptCapsuleContent(
   encryptedContent: string
@@ -72,7 +72,7 @@ export async function decryptCapsuleContent(
   try {
     return await decryptLetterContent(encryptedContent, PUBLIC_LETTER_KEY);
   } catch {
-    // পুরনো/প্লেইনটেক্সট চিঠি: base64 না হলে বা ডিক্রিপ্ট ব্যর্থ হলে
+    // Old/plaintext letters: not base64, or decryption failed
     const looksLikeBase64 = /^[A-Za-z0-9+/]+={0,2}$/.test(encryptedContent.trim());
     if (!looksLikeBase64) return encryptedContent;
     return 'এই চিঠিটি ডিক্রিপ্ট করা যায়নি।';

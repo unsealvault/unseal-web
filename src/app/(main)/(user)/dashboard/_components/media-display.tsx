@@ -29,20 +29,20 @@ export function MediaDisplay({
   };
 
   return (
-    <div className="space-y-4 pt-3 border-t border-white/10">
-      <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-rose-400">
+    <div className="space-y-4 pt-3 border-t border-border">
+      <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-rose-600 dark:text-rose-400">
         <Sparkles className="size-3" />
         <span>Attached Media & Documents ({totalMedia})</span>
       </div>
 
-      {/* ১. সরাসরি সম্পূর্ণ ছবি (Visual Memories) */}
+      {/* 1. Full images (Visual Memories) */}
       {images.length > 0 && (
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-2">
             {images.map((url, idx) => (
               <div
                 key={idx}
-                className="relative aspect-video rounded-xl overflow-hidden border border-white/10 bg-black shadow-md"
+                className="relative aspect-video rounded-xl overflow-hidden border border-border bg-black shadow-md"
               >
                 <img
                   src={url}
@@ -56,13 +56,13 @@ export function MediaDisplay({
         </div>
       )}
 
-      {/* ২. সরাসরি ভিডিও প্লেয়ার */}
+      {/* 2. Inline video player */}
       {videos.length > 0 && (
         <div className="space-y-2">
           {videos.map((url, idx) => (
             <div
               key={idx}
-              className="rounded-xl overflow-hidden border border-white/10 bg-black shadow-md"
+              className="rounded-xl overflow-hidden border border-border bg-black shadow-md"
             >
               <video
                 controls
@@ -78,15 +78,15 @@ export function MediaDisplay({
         </div>
       )}
 
-      {/* ৩. সরাসরি অডিও প্লেয়ার */}
+      {/* 3. Inline audio player */}
       {audio.length > 0 && (
         <div className="space-y-2">
           {audio.map((url, idx) => (
             <div
               key={idx}
-              className="p-2.5 rounded-xl border border-white/10 bg-white/5 flex items-center gap-2.5"
+              className="p-2.5 rounded-xl border border-border bg-muted/50 flex items-center gap-2.5"
             >
-              <div className="p-1.5 rounded-lg bg-red-950/60 border border-red-800/40 text-red-400 shrink-0">
+              <div className="p-1.5 rounded-lg bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/60 dark:border-red-800/40 dark:text-red-400 shrink-0">
                 <Music className="size-3.5" />
               </div>
               <audio controls className="w-full h-7 brightness-90 contrast-125">
@@ -98,17 +98,17 @@ export function MediaDisplay({
         </div>
       )}
 
-      {/* ৪. সরাসরি ডকুমেন্টস ও পিডিএফ লিঙ্ক */}
+      {/* 4. Documents and PDF links */}
       {files.length > 0 && (
         <div className="space-y-1.5">
           {files.map((url, idx) => (
             <div
               key={idx}
-              className="flex items-center justify-between p-2.5 rounded-xl border border-white/10 bg-white/5 hover:border-white/20 transition-all text-xs"
+              className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-muted/50 hover:border-foreground/20 transition-all text-xs"
             >
               <div className="flex items-center gap-2 truncate pr-2">
-                <FileText className="size-3.5 text-emerald-400 shrink-0" />
-                <span className="font-mono text-[11px] text-white/80 truncate">
+                <FileText className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="font-mono text-[11px] text-foreground/80 truncate">
                   {getFileName(url)}
                 </span>
               </div>
@@ -117,7 +117,7 @@ export function MediaDisplay({
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2 py-1 rounded bg-red-950/40 hover:bg-red-900/50 text-[10px] font-mono text-red-400 border border-red-900/40 flex items-center gap-1 transition-colors"
+                  className="px-2 py-1 rounded bg-red-100 hover:bg-red-200 dark:bg-red-950/40 dark:hover:bg-red-900/50 text-[10px] font-mono text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/40 flex items-center gap-1 transition-colors"
                 >
                   <span>Open</span>
                   <ExternalLink className="size-2.5" />
@@ -125,7 +125,7 @@ export function MediaDisplay({
                 <a
                   href={url}
                   download
-                  className="p-1 text-white/40 hover:text-white transition-colors"
+                  className="p-1 text-muted-foreground hover:text-foreground transition-colors"
                   title="Download File"
                 >
                   <Download className="size-3" />

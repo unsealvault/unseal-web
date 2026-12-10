@@ -9,7 +9,7 @@ import ReusableForm from '@/components/reuse/ReusableForm';
 import { FormInput } from '@/components/reuse/form-input';
 import { useResetPassword } from '@/hooks/use-auth';
 
-// API-র ResetPasswordInput-এর সীমার সাথে মিল রাখতে হবে
+// Must match the API's ResetPasswordInput limits
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
 
@@ -47,7 +47,7 @@ const ResetPassword = ({ token }: { token?: string }) => {
             await reset(token, password);
             setStatus('success');
         } catch (err: any) {
-            // link ভুল/মেয়াদ-উত্তীর্ণ হলে নতুন লিংক চাওয়ার পথ দেখাই; বাকি error (যেমন rate limit) ফর্মেই থাকে
+            // For an invalid/expired link, offer a way to request a new one; other errors (e.g. rate limit) stay in the form
             const message: string = err?.message || 'Could not reset your password.';
             if (/invalid or has expired/i.test(message)) {
                 setError(message);
@@ -58,7 +58,7 @@ const ResetPassword = ({ token }: { token?: string }) => {
         }
     };
 
-    // সফল হলে ৩ সেকেন্ড পরে লগইন পেজে
+    // On success, go to the login page after 3 seconds
     useEffect(() => {
         if (status !== 'success') return;
         const timer = setTimeout(() => router.push('/login'), 3000);
@@ -80,7 +80,7 @@ const ResetPassword = ({ token }: { token?: string }) => {
                                 <h1 className="text-2xl font-serif font-medium tracking-tight text-foreground">
                                     Choose a new password
                                 </h1>
-                                <p className="text-xs sm:text-sm text-muted-foreground font-light">
+                                <p className="text-xs sm:text-sm text-muted-foreground font-normal">
                                     Use {PASSWORD_MIN}–{PASSWORD_MAX} characters. You&apos;ll be signed out of all other devices.
                                 </p>
                             </div>
@@ -137,7 +137,7 @@ const ResetPassword = ({ token }: { token?: string }) => {
                         <div className="space-y-4 text-center">
                             <CheckCircle2 className="mx-auto size-10 text-emerald-500" />
                             <h1 className="text-2xl font-serif font-medium tracking-tight">Password updated</h1>
-                            <p className="text-[13px] text-muted-foreground font-light">
+                            <p className="text-[13px] text-muted-foreground font-normal">
                                 Your password has been reset. Redirecting you to log in...
                             </p>
                             <Link
@@ -153,7 +153,7 @@ const ResetPassword = ({ token }: { token?: string }) => {
                         <div className="space-y-4 text-center">
                             <XCircle className="mx-auto size-10 text-rose-500" />
                             <h1 className="text-2xl font-serif font-medium tracking-tight">Link not valid</h1>
-                            <p className="text-[13px] text-muted-foreground font-light">{error}</p>
+                            <p className="text-[13px] text-muted-foreground font-normal">{error}</p>
                             <p className="text-[12px] text-muted-foreground">
                                 Reset links expire after 1 hour and work only once.
                             </p>

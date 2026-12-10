@@ -19,15 +19,15 @@ import { UserLetter } from '@/types';
 
 interface LetterManagePanelProps {
   letter: UserLetter;
-  /** ডেলিভারির সময় এখনো আসেনি */
+  /** Delivery time has not arrived yet */
   isLocked: boolean;
-  /** চিঠি বদলের পর নতুন করে আনার জন্য */
+  /** Refetch after the letter changes */
   onChanged?: () => unknown;
 }
 
-// শুধু চিঠির owner-এর জন্য (পেজ নিজেই owner যাচাই করে দেখায়; সার্ভার আবার যাচাই করে)।
-// চারটি কাজ: recipient বদল (ডেলিভারির আগে, ফি ১৫ পয়েন্ট), ডেলিভারির আগেই আনসিল (ফি ১৫ পয়েন্ট, ফেরানো যায় না),
-// পরে public করা (একমুখী), চিঠি মুছে ফেলা (ফেরতযোগ্য নয়)।
+// Owner only (the page checks ownership; the server checks again).
+// Four actions: change recipient (before delivery, 15 pts), unseal early (15 pts, irreversible),
+// make public later (one-way), delete letter (irreversible).
 export function LetterManagePanel({
   letter,
   isLocked,
@@ -47,7 +47,7 @@ export function LetterManagePanel({
   const [confirmUnseal, setConfirmUnseal] = useState(false);
   const [confirmEmail, setConfirmEmail] = useState(false);
 
-  // পুরনো (browser-encrypted) চিঠির key-ই recipient-এর ইমেইল, তাই সেগুলোতে বদল/public চলে না
+  // Legacy (browser-encrypted) letters use the recipient email as the key, so change/public is not allowed
   const isLegacy = letter.encryptionMode === 'client';
   const canChangeRecipient = isLocked && !isLegacy;
   const canMakePublic = letter.visibility !== 'public' && !isLegacy;
@@ -194,7 +194,7 @@ export function LetterManagePanel({
         )}
       </div>
 
-      {/* UNSEAL NOW (ডেলিভারির তারিখের আগে) */}
+      {/* UNSEAL NOW (before the delivery date) */}
       {isLocked && (
         <div className="space-y-2 border-t border-border/60 pt-4">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">

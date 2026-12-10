@@ -7,7 +7,7 @@ import { CapsuleSealingCard } from './capsule-sealing-card';
 
 export function CapsuleForm() {
   const form = useCapsuleForm();
-  // ফাইল থাকলে আপলোড শেষ হওয়া পর্যন্ত অগ্রগতির কার্ড দেখানো হয়
+  // With files, show the progress card until the upload finishes
   const showSealing = form.isSealing && form.attachedFiles.length > 0;
 
   return (

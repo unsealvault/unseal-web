@@ -1,4 +1,4 @@
-// components/checkout-status-note.tsx - পয়েন্ট কেনার পর "পয়েন্ট যোগ হচ্ছে…" অবস্থার বার্তা (usePointsCheckout-এর phase অনুযায়ী)।
+// components/checkout-status-note.tsx - "Adding points…" message after a points purchase (by usePointsCheckout phase).
 'use client';
 
 import { Loader2, Sparkles } from 'lucide-react';

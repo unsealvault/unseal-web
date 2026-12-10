@@ -95,7 +95,7 @@ export const GET_MY_LETTER_BY_ID = gql`
 `;
 
 
-// ---------- চিঠি ম্যানেজ (শুধু owner) ----------
+// ---------- Manage letter (owner only) ----------
 const MANAGED_LETTER_FIELDS = `
   _id
   recipientEmail
@@ -112,7 +112,7 @@ export const DELETE_MY_LETTER = gql`
   }
 `;
 
-// ফি: ১৫ পয়েন্ট (সার্ভারে কাটা হয়)
+// Fee: 15 points (charged on the server)
 export const UPDATE_LETTER_RECIPIENT = gql`
   mutation UpdateLetterRecipient($input: UpdateLetterRecipientInput!) {
     updateLetterRecipient(input: $input) {
@@ -121,7 +121,7 @@ export const UPDATE_LETTER_RECIPIENT = gql`
   }
 `;
 
-// ডেলিভারির আগে আনসিল (ফ্রি)
+// Unseal before delivery (fee: 15 points, charged on the server)
 export const UNSEAL_LETTER_NOW = gql`
   mutation UnsealLetterNow($letterId: ID!) {
     unsealLetterNow(letterId: $letterId) {

@@ -1,6 +1,6 @@
-// use-payment.ts - Unseal Points টপ-আপ: Paddle checkout + পয়েন্ট যোগ হওয়ার অপেক্ষা, এবং পেমেন্ট হিস্টোরি।
-// ফ্লো: startCheckout(packageId) → Paddle overlay → checkout.completed → webhook পয়েন্ট যোগ করে (poll) → ব্যালেন্স রিফ্রেশ
-// পয়েন্ট যোগ করে সার্ভার (webhook) — তাই পেজ রিফ্রেশ হলেও টাকা/পয়েন্ট হারায় না; শুধু "যোগ হয়েছে" বার্তা দেখা যায় না।
+// use-payment.ts - Unseal Points top-up: Paddle checkout + wait for points, and payment history.
+// Flow: startCheckout(packageId) → Paddle overlay → checkout.completed → webhook adds points (poll) → refresh balance
+// The server (webhook) adds the points, so a page refresh loses nothing; only the "added" message is skipped.
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,11 +16,11 @@ import { getGraphQLErrorMessage } from "@/lib/graphql-error";
 import { loadPaddle, subscribePaddleEvents } from "@/lib/paddle";
 import type { PaymentHistoryItem } from "@/types";
 
-// idle       = কিছু চলছে না
-// opening    = checkout তৈরি/খোলা হচ্ছে
-// confirming = পেমেন্ট হয়েছে, পয়েন্ট যোগ হওয়ার অপেক্ষা
-// delayed    = যোগ হতে দেরি হচ্ছে (ইউজার "Check again" চাপতে পারবে)
-// external   = Paddle.js লোড হয়নি; নতুন ট্যাবে পেমেন্ট চলছে
+// idle       = nothing running
+// opening    = creating/opening checkout
+// confirming = paid, waiting for points to be added
+// delayed    = taking long (user can press "Check again")
+// external   = Paddle.js not loaded; payment continues in a new tab
 export type CheckoutPhase =
   | "idle"
   | "opening"
@@ -45,14 +45,14 @@ type CheckResult =
   | { state: "gone" };
 
 interface UsePointsCheckoutOptions {
-  /** পয়েন্ট ব্যালেন্সে যোগ হয়ে গেলে একবার কল হয় */
+  /** Called once after the points are added to the balance */
   onCredited?: (points: number) => void;
 }
 
-// Webhook আসতে কয়েক সেকেন্ড লাগতে পারে; ২ সেকেন্ড পরপর সর্বোচ্চ ~৩০ সেকেন্ড দেখা হয়
+// Webhook may take a few seconds; poll every 2s for up to ~30s
 const POLL_INTERVAL_MS = 2000;
 const POLL_ATTEMPTS = 15;
-// পেমেন্ট সফল হওয়ার পর Paddle overlay কত মিলিসেকেন্ড পরে বন্ধ হবে
+// Delay (ms) before closing the Paddle overlay after a successful payment
 const OVERLAY_AUTO_CLOSE_MS = 5000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -70,7 +70,7 @@ export const usePointsCheckout = ({
 
   const mountedRef = useRef(true);
   const startingRef = useRef(false);
-  const awaitingRef = useRef(false); // Paddle overlay খোলা আছে
+  const awaitingRef = useRef(false); // Paddle overlay is open
   const confirmingRef = useRef(false);
   const activeTxnRef = useRef<string | null>(null);
   const onCreditedRef = useRef(onCredited);
@@ -103,17 +103,17 @@ export const usePointsCheckout = ({
         if (status.credited) return { state: "credited", points: status.points };
         return { state: "pending" };
       } catch (err) {
-        // লেনদেনই চেনা না গেলে আর অপেক্ষার মানে নেই
+        // If the transaction can't be identified, waiting is pointless
         if (/not found|invalid/i.test(getGraphQLErrorMessage(err, ""))) {
           return { state: "gone" };
         }
-        return { state: "pending" }; // নেটওয়ার্ক সমস্যায় পরের বার আবার চেষ্টা
+        return { state: "pending" }; // Network issue: retry next time
       }
     },
     [client],
   );
 
-  // পেমেন্টের পর পয়েন্ট যোগ হওয়া পর্যন্ত অপেক্ষা
+  // Wait for the points after payment
   const waitForCredit = useCallback(
     async (transactionId: string) => {
       if (confirmingRef.current) return;
@@ -126,7 +126,7 @@ export const usePointsCheckout = ({
 
           const result = await checkOnce(transactionId);
           if (result.state === "credited") {
-            // ব্যালেন্স ও হিস্টোরি নতুন করে আনা
+            // Refetch balance and history
             await client
               .refetchQueries({ include: [MY_POINTS, MY_PAYMENTS] })
               .catch(() => undefined);
@@ -151,14 +151,14 @@ export const usePointsCheckout = ({
     [checkOnce, client],
   );
 
-  // Paddle overlay-র ইভেন্ট
+  // Paddle overlay events
   useEffect(() => {
     return subscribePaddleEvents((event) => {
       if (!awaitingRef.current) return;
 
       if (event.name === "checkout.completed") {
         awaitingRef.current = false;
-        // সাকসেস মেসেজ পড়ার সময় দিয়ে তারপর overlay নিজে থেকে বন্ধ করি
+        // Let the user read the success message, then close the overlay automatically
         setTimeout(() => window.Paddle?.Checkout.close(), OVERLAY_AUTO_CLOSE_MS);
         if (activeTxnRef.current) void waitForCredit(activeTxnRef.current);
       } else if (event.name === "checkout.closed") {
@@ -168,7 +168,7 @@ export const usePointsCheckout = ({
     });
   }, [waitForCredit]);
 
-  // দাম/পয়েন্ট সার্ভারে নির্ধারিত; এখানে শুধু কোন প্যাকেজ তা পাঠানো হয় (লগইন বাধ্যতামূলক)
+  // Price/points are set by the server; only the package is sent here (login required)
   const startCheckout = useCallback(
     async (packageId: string) => {
       if (startingRef.current || awaitingRef.current || confirmingRef.current) {
@@ -194,7 +194,7 @@ export const usePointsCheckout = ({
           paddle.Checkout.open({ transactionId: checkout.transactionId });
         } catch (paddleErr) {
           awaitingRef.current = false;
-          // Paddle.js লোড না হলে hosted checkout লিংক নতুন ট্যাবে খোলা হয়
+          // If Paddle.js fails to load, open the hosted checkout link in a new tab
           if (checkout.checkout_url) {
             const popup = window.open(
               checkout.checkout_url,
@@ -213,7 +213,7 @@ export const usePointsCheckout = ({
         }
       } catch (err: unknown) {
         setPhase("idle");
-        toast.error(getGraphQLErrorMessage(err, "Could not start checkout"));
+        toast.error(getGraphQLErrorMessage(err, "Could not start checkout. Please try again."));
       } finally {
         startingRef.current = false;
       }
@@ -221,7 +221,7 @@ export const usePointsCheckout = ({
     [createCheckout],
   );
 
-  // "Check again" / "I've paid" বাটন
+  // "Check again" / "I've paid" button
   const recheck = useCallback(() => {
     if (activeTxnRef.current) void waitForCredit(activeTxnRef.current);
   }, [waitForCredit]);
@@ -238,7 +238,7 @@ interface MyPaymentsData {
   myPayments: PaymentHistoryItem[];
 }
 
-// Payment History পেজ: লগইন করা ইউজারের নিজের পেমেন্টের তালিকা (সার্ভার JWT থেকে ইউজার চেনে)
+// Payment History page: the logged-in user's own payments (the server identifies the user from the JWT)
 export const useMyPayments = () => {
   const { data, loading, error, refetch } = useQuery<MyPaymentsData>(
     MY_PAYMENTS,
@@ -247,7 +247,7 @@ export const useMyPayments = () => {
 
   return {
     payments: data?.myPayments ?? [],
-    // ব্যাকগ্রাউন্ড রিফ্রেশে (ডাটা আগেই আছে) স্কেলিটন/স্পিনার আবার না দেখানো
+    // On background refresh (data already present) don't show the skeleton/spinner again
     isLoading: loading && !data,
     error: error?.message || null,
     refetch,

@@ -1,19 +1,13 @@
 // components/encryptionPage.tsx
 'use client';
 
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Lock, Database } from 'lucide-react';
 import Link from 'next/link';
-import { YourDeviceTypingPreview } from './YourDeviceTypingPreview';
-
-type AnimationStage = 'typing' | 'encrypting' | 'storing';
-type YourDeviceTypingPreviewProps = {
-  text: string;
-  isEncrypted: boolean;
-  stage: AnimationStage;
-};
-
-const TypedYourDeviceTypingPreview = YourDeviceTypingPreview as unknown as ComponentType<YourDeviceTypingPreviewProps>;
+import {
+  YourDeviceTypingPreview,
+  type AnimationStage,
+} from './YourDeviceTypingPreview';
 
 const SAMPLE_LETTER_TEXT =
   'Dear future self, I hope you remember how much care went into today...';
@@ -105,7 +99,7 @@ const EncryptionPage = () => {
         </div>
 
         {/* Right Visual */}
-        <div className="relative flex w-full flex-col items-center justify-between gap-4 px-0 py-4 sm:flex-row sm:gap-2 sm:px-2 sm:py-6 lg:col-span-7 lg:px-4">
+        <div className="relative flex w-full flex-wrap items-center justify-center gap-4 px-0 py-4 sm:flex-nowrap sm:justify-between sm:gap-2 sm:px-2 sm:py-6 lg:col-span-7 lg:px-4">
           {/* Connecting Laser Line (Desktop / Tablet Horizontal) */}
           <div className="pointer-events-none absolute left-[10%] right-[10%] top-1/2 z-0 hidden -translate-y-1/2 sm:block">
             <svg
@@ -140,8 +134,8 @@ const EncryptionPage = () => {
           </div>
 
           {/* Your Device */}
-          <div className="relative z-10 flex w-full flex-1 flex-col items-center sm:w-auto">
-            <TypedYourDeviceTypingPreview
+          <div className="relative z-10 flex w-[calc(50%-0.5rem)] flex-col items-center sm:w-auto sm:flex-1">
+            <YourDeviceTypingPreview
               text={currentPreviewText}
               isEncrypted={stage !== 'typing'}
               stage={stage}
@@ -149,7 +143,7 @@ const EncryptionPage = () => {
           </div>
 
           {/* Animated Encrypted Seal Card */}
-          <div className="relative z-10 flex w-full flex-1 flex-col items-center sm:w-auto">
+          <div className="relative z-10 flex w-[calc(50%-0.5rem)] flex-col items-center sm:w-auto sm:flex-1">
             <div
               className={`relative flex h-36 w-28 flex-col items-center justify-center overflow-hidden rounded-2xl border p-2.5 backdrop-blur-xl transition-all duration-500 sm:h-46 sm:w-34 sm:rounded-3xl sm:p-3.5 lg:h-52 lg:w-40 ${
                 stage === 'encrypting'
@@ -233,7 +227,7 @@ const EncryptionPage = () => {
           </div>
 
           {/* Slightly Compact Database Card with Unscaled Encrypted Text Box */}
-          <div className="relative z-10 flex w-full flex-1 flex-col items-center sm:w-auto">
+          <div className="relative z-10 flex w-full flex-col items-center sm:w-auto sm:flex-1">
             <div
               className={`relative flex h-34 w-32 flex-col justify-between overflow-hidden rounded-2xl border p-2 backdrop-blur-xl transition-all duration-500 sm:h-42 sm:w-34 sm:rounded-3xl sm:p-2.5 lg:h-46 lg:w-38 ${
                 stage === 'storing'

@@ -1,5 +1,5 @@
-// শুধু যেটুকু ইউজারকে কিছু করতে বলে: লগইন করা, অথবা পয়েন্ট কম পড়া।
-// খরচ ও ব্যালেন্স এখন সিল বাটনের লেখায় (Seal This Letter · N pts) দেখানো হয়।
+// Only shows what needs user action: log in, or not enough points.
+// Cost and balance now appear on the seal button (Seal This Letter · N pts).
 'use client';
 
 import Link from 'next/link';
@@ -11,7 +11,7 @@ interface PointsCostSummaryProps {
   isLoggedIn: boolean;
   balance: MyPoints | null;
   spend: SpendPreview | null;
-  /** ফাইলের সংখ্যা/সাইজের সীমা ভাঙলে বার্তা */
+  /** Message when file count/size limits are exceeded */
   limitError?: string | null;
 }
 

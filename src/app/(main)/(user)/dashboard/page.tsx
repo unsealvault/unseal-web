@@ -77,7 +77,7 @@ const Dashboard = () => {
                   Time-Lock <span className="bg-linear-to-r from-foreground via-rose-500 to-muted-foreground bg-clip-text text-transparent">Registry</span>
                 </h1>
 
-                <p className="mt-1.5 max-w-2xl text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
+                <p className="mt-1.5 max-w-2xl text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm">
                   Letters encrypted at rest and held sealed until their delivery date arrives.
                 </p>
               </div>
@@ -140,7 +140,7 @@ const Dashboard = () => {
               placeholder="Search recipient, author, or hash..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10 rounded-xl border-border/80 bg-card/70 pl-9 text-xs text-foreground shadow-sm backdrop-blur-md placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-[#991b1b]"
+              className="h-10 rounded-xl border-border/80 bg-card/70 pl-9 text-xs text-foreground shadow-sm backdrop-blur-md placeholder:text-muted-foreground/75 focus-visible:ring-1 focus-visible:ring-[#991b1b]"
             />
           </div>
 

@@ -50,17 +50,17 @@ function formatDate(iso?: string | null): string {
     });
 }
 
-// Paddle invoice number না থাকলে (পুরনো রেকর্ড) transaction id দেখানো হয়
+// If there is no Paddle invoice number (old records), show the transaction id
 const invoiceLabel = (p: PaymentHistoryItem) =>
     p.invoiceNumber || p.transactionId || "—";
 
-// প্যাকেজের নাম + মোট পয়েন্ট (যেমন "Plus · 1,250 pts")
+// Package name + total points (e.g. "Plus · 1,250 pts")
 const packageLabel = (p: PaymentHistoryItem) =>
     p.packageName
         ? `${p.packageName} · ${p.points.toLocaleString()} pts`
         : `${p.points.toLocaleString()} pts`;
 
-// base + extra ভাগ (ইউজারের জন্য সবচেয়ে কাজের তথ্য)
+// base + extra split (most useful info for the user)
 function pointsBreakdown(p: PaymentHistoryItem): string | null {
     if (!p.points) return null;
     return p.extraPoints > 0
@@ -104,7 +104,7 @@ export default function PaymentHistoryPage() {
         [payments, selectedId]
     );
 
-    // Esc চাপলে রিসিপ্ট মডাল বন্ধ
+    // Close the receipt modal on Esc
     useEffect(() => {
         if (!selectedId) return;
         const onKey = (e: KeyboardEvent) => {
@@ -129,7 +129,7 @@ export default function PaymentHistoryPage() {
         });
     }, [payments, searchQuery, statusFilter]);
 
-    // Total Paid / Points: শুধু completed পেমেন্ট (refund/chargeback বাদ)
+    // Total Paid / Points: completed payments only (excludes refund/chargeback)
     const { totalSpent, paidCount, pointsBought } = useMemo(() => {
         const paid = payments.filter((p) => p.status === "completed");
         const cents = paid.reduce((acc, p) => acc + (p.amountCents ?? 0), 0);
@@ -298,7 +298,7 @@ export default function PaymentHistoryPage() {
                                                             {packageLabel(item)}
                                                         </div>
                                                         {usage && (
-                                                            <div className="text-[11px] text-muted-foreground/70 mt-0.5 max-w-52 truncate">
+                                                            <div className="text-[11px] text-muted-foreground mt-0.5 max-w-52 truncate">
                                                                 {usage}
                                                             </div>
                                                         )}
@@ -374,7 +374,7 @@ export default function PaymentHistoryPage() {
                     aria-modal="true"
                     aria-label="Payment receipt"
                 >
-                    {/* শুধু রিসিপ্টটুকু প্রিন্ট হবে (পুরো পেজ নয়); ডার্ক মোডেও লেখা পড়া যাবে */}
+                    {/* Print only the receipt (not the whole page); stays readable in dark mode */}
                     <style>{`
                         @media print {
                             body * { visibility: hidden !important; }

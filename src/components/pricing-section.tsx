@@ -1,5 +1,5 @@
 // components/PricingSection.tsx
-// হোমপেজের সংক্ষিপ্ত প্রাইসিং: Unseal Points (বোনাস দিয়ে শুরু, প্রয়োজনে টপ-আপ)। বিস্তারিত /pricing পেজে।
+// Short home-page pricing: Unseal Points (start with bonus, top up if needed). Details on /pricing.
 'use client';
 
 import Link from 'next/link';
@@ -35,7 +35,7 @@ const PricingSection = () => {
   const { user } = useUser();
   const checkout = usePointsCheckout();
 
-  // প্যাকেজ কেনা: pricing পেজের মতোই — লগইন না থাকলে আগে লগইন (ফিরে /points থেকে কেনা যায়)
+  // Buy a package: log in first if needed (same as the pricing page)
   const handleBuy = (packageId: string) => {
     if (!user) {
       toast.info('Please log in to buy points.');
@@ -47,7 +47,7 @@ const PricingSection = () => {
 
   return (
     <section id="pricing" className="relative w-full overflow-hidden border-t border-border/60 bg-background py-16 text-foreground transition-colors duration-300 sm:py-20 lg:py-24 dark:bg-[#07080a] dark:text-[#fbf8f3]">
-      {/* সিনেমাটিক অ্যাম্বিয়েন্ট গ্লো */}
+      {/* Ambient glow */}
       <div className="pointer-events-none absolute left-1/2 top-24 size-75 -translate-x-1/2 rounded-full bg-[#991b1b]/5 blur-[120px] dark:bg-red-950/15 sm:h-100 sm:w-100" />
 
       <div className="page-container relative z-10 flex max-w-6xl flex-col items-center">
@@ -137,7 +137,7 @@ const PricingSection = () => {
               {packages.length > 0 && (
                 <div className="grid grid-cols-2 gap-x-2.5 gap-y-3 pt-3">
                   {packages.map((pkg) => {
-                    // $10 প্যাকেজটাই "Most popular"
+                    // The $10 package is "Most popular"
                     const isPopular = pkg.priceUsd === 10;
 
                     return (

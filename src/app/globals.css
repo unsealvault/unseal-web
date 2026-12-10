@@ -60,7 +60,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.42 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -118,6 +118,8 @@
 }
 
 @layer base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
   * {
     @apply border-border outline-ring/50;
   }
@@ -130,9 +132,9 @@
 }
 
 /* ───── Layout system (shared across all pages) ─────
-   page-container : একই max-width ও horizontal padding (Navbar, Footer, সব পেজ)
-   page-pt        : Navbar-এর নিচে কনটেন্ট শুরুর সমান vertical spacing
-   page-pb        : পেজের নিচের সমান spacing */
+   page-container : same max-width and horizontal padding (Navbar, Footer, all pages)
+   page-pt        : same top spacing below the Navbar
+   page-pb        : same bottom spacing */
 @utility page-container {
   margin-inline: auto;
   width: 100%;
@@ -181,11 +183,11 @@
 }
 
 /* ───── Capsule sealed animation ─────
-   টাইমলাইন:
-   0.2s  চিঠি খামে ঢোকে
-   1.1s  ফ্ল্যাপ বন্ধ হয়
-   1.8s  সিল বসে + ripple
-   2.2s+ লেখা একে একে ফোটে, ember উঠতে থাকে */
+   Timeline:
+   0.2s  letter slides into the envelope
+   1.1s  flap closes
+   1.8s  seal stamps + ripple
+   2.2s+ text fades in one by one, embers keep rising */
 
 .sealed-letter {
   animation: sealed-letter-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
@@ -257,7 +259,7 @@
   to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
 }
 
-/* যাদের মোশন কমানো আছে */
+/* Respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   .sealed-letter, .sealed-flap, .sealed-stamp, .sealed-ripple,
   .sealed-glow, .sealed-ember, .sealed-text {

@@ -43,8 +43,8 @@ export function PreferencesTab({ initial }: { initial: IUserPreferences }) {
   const [pendingKey, setPendingKey] = useState<keyof IUserPreferences | null>(null);
   const { updatePreferences } = useUpdatePreferences();
 
-  // থিম ব্রাউজারে থাকে (next-themes) — অ্যাকাউন্টের ডাটা নয়, তাই সার্ভারে সেভ হয় না।
-  // mounted গার্ড: সার্ভার রেন্ডারে থিম জানা থাকে না, hydration mismatch এড়াতে।
+  // Theme lives in the browser (next-themes) — not account data, so it isn't saved to the server.
+  // mounted guard: theme is unknown during server render; avoids a hydration mismatch.
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -55,7 +55,7 @@ export function PreferencesTab({ initial }: { initial: IUserPreferences }) {
     if (pendingKey === key) return;
 
     const next = !prefs[key];
-    // সাথে সাথে UI বদলে দিয়ে সার্ভারে পাঠানো; ব্যর্থ হলে আগের অবস্থায় ফেরা
+    // Update the UI immediately and send to the server; revert on failure
     setPrefs((prev) => ({ ...prev, [key]: next }));
     setPendingKey(key);
 
@@ -75,7 +75,7 @@ export function PreferencesTab({ initial }: { initial: IUserPreferences }) {
       {/* Appearance Card */}
       <div className={`${cardClass} p-6 sm:p-8 space-y-3`}>
         <h2 className="text-lg font-medium text-zinc-900 dark:text-white">Appearance</h2>
-        <p className="text-xs text-zinc-600 dark:text-zinc-400 pb-1">
+        <p className="text-xs text-zinc-700 dark:text-zinc-400 pb-1">
           Choose your preferred interface theme. This is saved in this browser.
         </p>
         <div className="grid grid-cols-3 gap-3 max-w-md">
@@ -91,7 +91,7 @@ export function PreferencesTab({ initial }: { initial: IUserPreferences }) {
                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-medium transition cursor-pointer ${
                   isActive
                     ? "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-white"
-                    : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -117,7 +117,7 @@ export function PreferencesTab({ initial }: { initial: IUserPreferences }) {
               <h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                 {item.title}
               </h4>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">{item.desc}</p>
+              <p className="text-xs text-zinc-700 dark:text-zinc-400 mt-0.5">{item.desc}</p>
             </div>
             <button
               type="button"

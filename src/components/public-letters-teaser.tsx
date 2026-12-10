@@ -129,7 +129,7 @@ const PublicLettersTeaser = () => {
               Letters unlocked from the past
             </h2>
 
-            <p className="max-w-2xl text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
+            <p className="max-w-2xl text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm">
               When writing a time capsule, authors can choose to make it public.
               Once its unlock date arrives, the letter appears here for anyone to
               read, under the author&apos;s chosen name or as Anonymous.

@@ -136,12 +136,12 @@ export function DashboardLetterCard({
               }`}
             />
 
-            <span className="font-mono text-[11px] uppercase tracking-wider text-gray-600 dark:text-white/70">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-gray-700 dark:text-white/70">
               {isLocked ? 'Sealed Capsule' : 'Ready to Open'}
             </span>
           </div>
 
-          <span className="font-mono text-[10px] text-gray-400 dark:text-white/30">
+          <span className="font-mono text-[10px] text-gray-500 dark:text-white/30">
             #{letter._id.slice(-6).toUpperCase()}
           </span>
         </div>
@@ -152,7 +152,7 @@ export function DashboardLetterCard({
             To: {letter.recipientEmail}
           </h3>
 
-          <p className="text-xs font-mono text-gray-500 dark:text-white/40">
+          <p className="text-xs font-mono text-gray-600 dark:text-white/40">
             <span className="capitalize">
               {(letter.visibility || 'private').replace('_', ' ')}
             </span>
@@ -252,7 +252,7 @@ export function DashboardLetterCard({
         {/* Countdown and Progress */}
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-[11px] font-mono">
-            <span className="text-gray-500 dark:text-white/40 flex items-center gap-1.5">
+            <span className="text-gray-600 dark:text-white/40 flex items-center gap-1.5">
               <Clock3 className="size-3 text-[#dc2626]" />
 
               {isLocked ? (
@@ -264,7 +264,7 @@ export function DashboardLetterCard({
               )}
             </span>
 
-            <span className="text-gray-600 dark:text-white/60 font-semibold">
+            <span className="text-gray-700 dark:text-white/60 font-semibold">
               {progressPercent}%
             </span>
           </div>
@@ -285,8 +285,8 @@ export function DashboardLetterCard({
       {/* Footer */}
       <div className="mt-5 pt-4 border-t border-gray-200 dark:border-white/10 flex items-center justify-between">
 
-        <div className="flex items-center gap-2 text-[11px] font-mono text-gray-500 dark:text-white/40">
-          <CalendarDays className="size-3.5 text-gray-400 dark:text-white/30" />
+        <div className="flex items-center gap-2 text-[11px] font-mono text-gray-600 dark:text-white/40">
+          <CalendarDays className="size-3.5 text-gray-500 dark:text-white/30" />
           <span>{deliverAtFormatted}</span>
         </div>
 

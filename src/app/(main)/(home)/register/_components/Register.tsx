@@ -24,7 +24,7 @@ const Register = () => {
     const [error, setError] = useState<string | null>(null);
     const [sentTo, setSentTo] = useState<string | null>(null);
     const [cooldown, setCooldown] = useState(0);
-    // রেফার কোড (ঐচ্ছিক): ?ref=CODE লিংক থেকে নিজে থেকে বসে; ইউজার নিজেও লিখতে পারে
+    // Referral code (optional): auto-filled from a ?ref=CODE link; users can also type it
     const [referralCode, setReferralCode] = useState('');
     const { register, isLoading } = useRegister();
     const { resend, isLoading: isResending } = useResendVerification();
@@ -33,7 +33,7 @@ const Register = () => {
         setReferralCode(captureReferralFromUrl());
     }, []);
 
-    // resend বাটনের countdown (backend-এ 60s cooldown আছে)
+    // Countdown for the resend button (backend has a 60s cooldown)
     useEffect(() => {
         if (cooldown <= 0) return;
         const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
@@ -52,18 +52,18 @@ const Register = () => {
 
         try {
             const code = sanitizeReferralCode(referralCode);
-            // Google দিয়ে ঢোকার পথেও কোড কাজ করুক, তাই মনে রাখি; সাইনআপ সফল হলে মুছি
+            // Remember the code so it also works with Google sign-in; cleared after a successful signup
             if (code) storeReferralCode(code);
             const result = await register(name, email, password, code || undefined);
 
-            // সাইন-আপে আর লগইন হয় না; ইউজারকে "ইমেইল চেক করো" স্ক্রিন দেখানো হবে
+            // Signup no longer logs in; show the "check your email" screen
             if (result?.success) {
                 clearStoredReferralCode();
                 setSentTo(email.trim().toLowerCase());
                 setCooldown(RESEND_COOLDOWN_SECONDS);
             }
         } catch (err: any) {
-            // toast hook-এই দেখানো হয়েছে; এখানে ফর্মের উপরেও দেখাচ্ছি
+            // Toast is already shown in the hook; also show it above the form here
             setError(err?.message || 'Registration failed.');
         }
     };
@@ -74,7 +74,7 @@ const Register = () => {
             await resend(sentTo);
             setCooldown(RESEND_COOLDOWN_SECONDS);
         } catch {
-            /* toast hook-এই দেখানো হয়েছে */
+            /* Toast is already shown in the hook */
         }
     };
 
@@ -97,7 +97,7 @@ const Register = () => {
                                 <h1 className="text-2xl font-serif font-medium tracking-tight text-foreground">
                                     Check your email
                                 </h1>
-                                <p className="text-[13px] text-muted-foreground font-light">
+                                <p className="text-[13px] text-muted-foreground font-normal">
                                     We sent a verification link to{' '}
                                     <span className="font-medium text-foreground">{sentTo}</span>.
                                     Click it to activate your account. The link expires in 24 hours.
@@ -144,7 +144,7 @@ const Register = () => {
                         <h1 className="text-2xl font-serif font-medium tracking-tight text-foreground">
                             Create Account
                         </h1>
-                        <p className="text-[13px] text-muted-foreground font-light">
+                        <p className="text-[13px] text-muted-foreground font-normal">
                             Store, protect, and track all your scheduled letters in one place.
                         </p>
                     </div>

@@ -1,4 +1,4 @@
-// use-points.ts - Unseal Points: ব্যালেন্স, প্যাকেজ, রেফারেল, বোনাস অফার ক্লেইম, জন্মতারিখ + অ্যাডমিন ক্যাম্পেইন।
+// use-points.ts - Unseal Points: balance, packages, referral, bonus offer claims, birth date + admin campaigns.
 "use client";
 
 import { useMutation, useQuery } from "@apollo/client/react";
@@ -25,7 +25,7 @@ import type {
 
 // ---------- Queries ----------
 
-// enabled = false হলে (গেস্ট) কোনো রিকোয়েস্ট যায় না
+// No request is sent when enabled = false (guest)
 export const useMyPoints = (enabled = true) => {
   const { data, loading, error, refetch } = useQuery<{ myPoints: MyPoints }>(
     MY_POINTS,
@@ -87,14 +87,14 @@ export const useMyBirthDate = () => {
   return { birthDate: data?.myBirthDate ?? null, isLoading: loading && !data };
 };
 
-// ---------- Mutations (এরর throw করে; কলার getGraphQLErrorMessage দিয়ে toast দেখাবে) ----------
+// ---------- Mutations (throw errors; the caller shows a toast via getGraphQLErrorMessage) ----------
 
 export const useClaimBonus = () => {
   const [mutate, { loading }] = useMutation<
     { claimBonusCampaign: { points: number; balance: MyPoints } },
     { campaignId: string }
   >(CLAIM_BONUS_CAMPAIGN, {
-    // ব্যালেন্স ও অফারের তালিকা (claimed ফ্ল্যাগ) নতুন করে আনা
+    // Refetch balance and the offers list (claimed flag)
     refetchQueries: [MY_POINTS, MY_BONUS_CAMPAIGNS],
     awaitRefetchQueries: true,
   });
@@ -155,7 +155,7 @@ export const useCreateCampaign = () => {
   return { createCampaign, isLoading: loading };
 };
 
-// রেসপন্সে _id সহ সব ফিল্ড আসে, তাই Apollo cache-এ তালিকা নিজেই আপডেট হয়
+// The response includes all fields with _id, so the Apollo cache list updates itself
 export const useUpdateCampaign = () => {
   const [mutate, { loading }] = useMutation<
     { adminUpdateBonusCampaign: BonusCampaign },

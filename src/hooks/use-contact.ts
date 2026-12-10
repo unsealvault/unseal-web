@@ -17,7 +17,7 @@ export interface ContactFormData {
   message: string;
 }
 
-// GraphQL enum value ↔ UI label ম্যাপ (enum key দিয়ে পাঠাতে হয়)
+// GraphQL enum value ↔ UI label map (send the enum key)
 const TOPIC_TO_ENUM: Record<ContactTopic, string> = {
   "General Support": "GENERAL",
   "Billing & Refunds": "BILLING",
@@ -45,7 +45,7 @@ export const useContact = () => {
       });
       return data?.sendContactMessage ?? null;
     } catch (err: any) {
-      toast.error(err?.message || "Could not send your message");
+      toast.error(err?.message || "Could not send your message. Please try again.");
       return null;
     }
   };

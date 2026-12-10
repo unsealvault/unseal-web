@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-// পেমেন্টের পর fallback পেজ (যেমন নতুন ট্যাবে checkout শেষ করে ফিরে আসার জন্য)।
-// পয়েন্ট যোগ করে সার্ভার (Paddle webhook), তাই এখানে চিঠি সিল হওয়ার কথা নেই।
+// Fallback page after payment (e.g. returning after finishing checkout in a new tab).
+// The server (Paddle webhook) adds the points, so no letter is sealed here.
 export default function PaymentReceivedPage() {
   return (
     <div className="page-pt page-pb mx-auto max-w-md px-4 text-center space-y-4">

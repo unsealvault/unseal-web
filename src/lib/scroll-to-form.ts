@@ -1,5 +1,5 @@
-// হোমপেজের চিঠির ফর্ম (textarea)-তে কার্সর নেওয়ার হেল্পার।
-// অন্য পেজ/লগইন থেকে ফর্মে আনতে COMPOSE_URL ব্যবহার করুন: হোমপেজ ?write=1 দেখলে নিজেই ফোকাস করে (compose-focus.tsx)।
+// Helper to put the cursor in the home-page letter form (textarea).
+// From other pages/login use COMPOSE_URL: the home page focuses the form on ?write=1 (compose-focus.tsx).
 
 export const COMPOSE_URL = '/?write=1';
 
@@ -11,5 +11,5 @@ export const scrollToForm = (): boolean => {
   return true;
 };
 
-// লগইন না থাকলে এই URL-এ যেতে হয়; লগইনের পর COMPOSE_URL-এ ফিরে ফর্মে ফোকাস হয়
+// If not logged in, go to this URL; after login return to COMPOSE_URL to focus the form
 export const LOGIN_THEN_COMPOSE_URL = `/login?redirect=${encodeURIComponent(COMPOSE_URL)}`;

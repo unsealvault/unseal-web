@@ -5,7 +5,7 @@ import { fetchWithRefresh } from '@/lib/auth-fetch';
 const httpLink = new HttpLink({
   uri: envconfig.graphqlApi,
   credentials: 'include',
-  fetch: fetchWithRefresh, // access token expire হলে silent refresh + retry
+  fetch: fetchWithRefresh, // silent refresh + retry when the access token expires
 });
 
 export const apolloClient = new ApolloClient({

@@ -67,7 +67,7 @@ const PrivacyPage = () => {
             <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-foreground">
               Privacy Policy
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed max-w-4xl">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed max-w-4xl">
               This Privacy Policy describes how{' '}
               <strong className="text-foreground font-medium">UnSeal</strong> (
               <a
@@ -159,7 +159,7 @@ const PrivacyPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               We process collected information strictly to:
             </p>
 
@@ -193,7 +193,7 @@ const PrivacyPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
 When you buy Unseal Points, payment credentials (such as card details) are collected and processed directly by{' '}
               <strong className="text-foreground font-medium">Paddle</strong>, our Merchant of
               Record. UnSeal does not store raw payment card numbers on its servers. Paddle may
@@ -222,17 +222,17 @@ When you buy Unseal Points, payment credentials (such as card details) are colle
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               We retain capsule ciphertext and delivery metadata for the duration required to fulfill
-              your scheduled time-lock and delivery window, or as required by applicable law. When you delete a letter, its text, key data and pending delivery email are removed from our database, and an audit entry without the letter text is kept. When you delete your account, every letter you sealed (including undelivered ones) is deleted and your profile details are removed or anonymized. The attached files are also deleted from our file-storage provider (if that deletion fails, the files may remain there until we remove them). Payment records are kept for accounting and tax purposes.
+              your scheduled time-lock and delivery window, or as required by applicable law. When you delete a letter, its text, key data and pending delivery email are removed from our database, and an audit entry without the letter text is kept. When you delete your account, every letter you sealed (including undelivered ones) is deleted and your profile details are removed. Your email address and sign-in ID are removed from the account record, so you can sign up again later as a new account. To stop the signup bonus from being claimed twice, we keep a one-way hash of your email address (not the address itself) together with a note that the bonus was already used. The attached files are also deleted from our file-storage provider (if that deletion fails, the files may remain there until we remove them). Payment records are kept for accounting and tax purposes.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               UnSeal uses strictly necessary browser storage and session cookies to support
               authentication, your login session, and core site functionality.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               <strong className="text-foreground font-medium">Service providers.</strong> We use Paddle (payments), UploadThing (attachment storage), Resend (transactional email), Cloudflare Turnstile (bot protection on forms), Google (optional sign-in), and database and hosting providers to run the service. They receive only the data needed for their function.
             </p>
           </section>
@@ -248,7 +248,7 @@ When you buy Unseal Points, payment credentials (such as card details) are colle
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               Depending on your jurisdiction, you may request access to, correction of, or deletion
               of personal data associated with your account, your letters, or support correspondence.
               To submit a privacy

@@ -36,7 +36,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     const [showPassword, setShowPassword] = useState(false);
     const formContext = useFormContext();
     
-    // react-hook-form থাকলে অটোমেটিক রেজিস্টার হবে
+    // Registers automatically when used with react-hook-form
     const registerProps = formContext?.register(name);
     const fieldError = formContext?.formState?.errors[name]?.message as string | undefined;
     const displayError = error || fieldError;
@@ -66,7 +66,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             type={isPassword ? (showPassword ? 'text' : 'password') : type}
             required={required}
             className={cn(
-              'w-full rounded-lg bg-background border border-border text-sm placeholder:text-muted-foreground/50 transition-colors',
+              'w-full rounded-lg bg-background border border-border text-sm placeholder:text-muted-foreground/70 transition-colors',
               'focus-visible:ring-1 focus-visible:ring-[#991b1b] focus-visible:border-[#991b1b]',
               (icon || isPassword) && 'pr-10',
               displayError && 'border-red-500/50 focus-visible:ring-red-500',

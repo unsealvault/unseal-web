@@ -68,7 +68,7 @@ const TermsPage = () => {
             <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-foreground">
               Terms &amp; Conditions
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed max-w-4xl">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed max-w-4xl">
               Welcome to <strong className="text-foreground font-medium">UnSeal</strong> (
               <a
                 href="https://unsealme.com/"
@@ -98,13 +98,13 @@ const TermsPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               UnSeal provides a digital time-capsule service allowing you to write, encrypt,
               time-lock, and schedule delivery of messages and supported media files to a future
               date or recipient.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               Letters are sealed with Unseal Points, which require an account. New accounts receive
               free bonus points, and more points can be bought at any time. A letter can be scheduled for any future date up to 10 years ahead and can include images, audio, video, and
               files within the limits shown when you compose it. There is no subscription or annual
@@ -118,7 +118,7 @@ const TermsPage = () => {
               page.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               <strong className="text-foreground font-medium">Points.</strong> Purchased points
               (including the extra points that come with a package) do not expire. Bonus points we
               give, such as signup, referral, seasonal or birthday bonuses, expire after the
@@ -130,7 +130,7 @@ const TermsPage = () => {
               up again.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               <strong className="text-foreground font-medium">Account deletion.</strong>{' '}
               If you delete
               your account, every letter you sealed, including letters not yet delivered, is
@@ -150,7 +150,7 @@ const TermsPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               The text of each capsule is encrypted on our servers with{' '}
               <strong className="text-foreground font-medium">AES-256-GCM</strong>, using a separate
               key for every letter, before it is stored. The keys that protect those letters are kept
@@ -163,7 +163,7 @@ const TermsPage = () => {
               earlier browser-side encryption are opened in the browser, but use a weaker scheme: the key is derived from the recipient email (private letters) or from a publicly known value (public letters), so they are not confidential against anyone with database access.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               You are solely responsible for providing a valid, accessible recipient email address
               and for keeping your account login and email access secure.
             </p>
@@ -180,7 +180,7 @@ const TermsPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               You agree not to use UnSeal to store, schedule, or transmit:
             </p>
 
@@ -200,7 +200,7 @@ const TermsPage = () => {
               </li>
             </ul>
 
-            <p className="text-sm text-muted-foreground/90 leading-relaxed pt-1">
+            <p className="text-sm text-muted-foreground leading-relaxed pt-1">
               We may suspend access, block abuse, or remove content that violates these terms or
               creates legal or security risks.
             </p>
@@ -217,7 +217,7 @@ const TermsPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               Purchases of Unseal Points on UnSeal are processed by{' '}
               <strong className="text-foreground font-medium">Paddle</strong> (or the applicable
               Paddle entity), acting as our{' '}
@@ -256,14 +256,14 @@ const TermsPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               Publishing a capsule to the{' '}
               <strong className="text-foreground font-medium">Public Letters / Archive</strong> grants
               UnSeal a non-exclusive, worldwide, royalty-free license to host and display that
               unsealed content publicly. Making a letter public is permanent: it cannot be switched back to private, and once it is unsealed anyone can read its text and attachments on the public page. You can still delete a public letter at any time, but copies that others have already seen or saved cannot be recalled. Do not share third-party personal data without consent.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               While we maintain automated scheduling and storage systems, final delivery depends on
               external mailbox providers, spam filters, and active recipient inboxes. The service is
               provided <strong className="text-foreground font-medium">&ldquo;as is&rdquo;</strong>{' '}
@@ -284,13 +284,13 @@ const TermsPage = () => {
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               To the maximum extent permitted by law, UnSeal and its operators are not liable for
               indirect, incidental, consequential, or punitive damages, or for missed deliveries due
               to inactive recipient inboxes or third-party outages.
             </p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               We may update these Terms periodically; continued use after updates take effect means
               acceptance of the revised Terms. These Terms are governed by the laws of{' '}
               <strong className="text-foreground font-medium">Bangladesh</strong>.

@@ -31,7 +31,7 @@ export const useMyProfile = () => {
 
   return {
     profile: data?.me ?? null,
-    // ব্যাকগ্রাউন্ড রিফ্রেশে (ডাটা আগেই আছে) স্কেলিটন আবার না দেখানো
+    // On background refresh (data already present) don't show the skeleton again
     isLoading: loading && !data,
     error: error?.message || null,
     refetch,
@@ -52,7 +52,7 @@ export const useMyLetterStats = () => {
 };
 
 // ---------- Mutations ----------
-// এরর throw করে; কলার try/catch-এ toast দেখাবে (getGraphQLErrorMessage দিয়ে)
+// Throws errors; the caller shows a toast in try/catch (via getGraphQLErrorMessage)
 
 type ProfileFields = Pick<
   IUserProfile,
@@ -151,7 +151,7 @@ export const useAdminUsers = (search: string) => {
   };
 };
 
-// মিউটেশনের রেসপন্সে _id + status আসে, তাই Apollo cache-এ তালিকা নিজেই আপডেট হয়
+// The mutation response includes _id + status, so the Apollo cache list updates itself
 export const useSetUserSuspended = () => {
   const [suspend, { loading: suspending }] = useMutation<
     { suspendUser: { _id: string; status: string } },

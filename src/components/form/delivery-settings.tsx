@@ -21,12 +21,12 @@ interface DeliverySettingsProps {
 }
 
 const LABEL =
-  'text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-white/50 block';
+  'text-[11px] font-mono uppercase tracking-wider text-zinc-600 dark:text-white/50 block';
 const FIELD =
   'w-full rounded-lg bg-white/60 border border-black/10 px-3 text-xs text-zinc-900 box-border dark:bg-white/5 dark:border-white/10 dark:text-white';
 const FOCUS_RING =
   'focus:ring-1 focus:ring-[#991b1b] focus:border-[#991b1b]';
-const HINT_MUTED = 'text-zinc-500 dark:text-white/40 ml-2 font-mono text-[10px]';
+const HINT_MUTED = 'text-zinc-600 dark:text-white/40 ml-2 font-mono text-[10px]';
 const HINT_ROSE =
   'text-rose-600 dark:text-rose-400/80 ml-2 font-mono text-[10px]';
 
@@ -39,7 +39,7 @@ export function DeliverySettings({
   onEmailChange,
   onCustomDateChange,
 }: DeliverySettingsProps) {
-  // সর্বোচ্চ ১০ বছর
+  // Max 10 years
   const getMaxDateString = () => {
     const max = new Date();
     max.setDate(max.getDate() + 10 * 365);
@@ -68,7 +68,7 @@ export function DeliverySettings({
           <Select
             value={duration}
             onValueChange={(value) => {
-              // নিশ্চিতভাবে স্ট্রিং ভ্যালু হ্যান্ডেল করা
+              // Make sure the value is a string
               if (value) {
                 onDurationChange(value);
               }
@@ -138,7 +138,7 @@ export function DeliverySettings({
                 : 'recipient.email@address.com'
             }
             style={{ height: '44px' }}
-            className={`${FIELD} placeholder:text-zinc-500 dark:placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-[#991b1b] focus-visible:border-[#991b1b] disabled:opacity-70 disabled:cursor-not-allowed`}
+            className={`${FIELD} placeholder:text-zinc-600 dark:placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-[#991b1b] focus-visible:border-[#991b1b] disabled:opacity-70 disabled:cursor-not-allowed`}
           />
         </div>
       </div>
@@ -152,7 +152,7 @@ export function DeliverySettings({
               <span>Target Unseal Date</span>
             </label>
 
-            <span className="text-[10px] font-mono text-zinc-500 dark:text-white/40">
+            <span className="text-[10px] font-mono text-zinc-600 dark:text-white/40">
               Future date, up to 10 years
             </span>
           </div>

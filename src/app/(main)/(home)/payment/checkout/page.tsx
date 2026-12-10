@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { loadPaddle } from "@/lib/paddle";
 
-// Paddle Dashboard → Checkout → Checkout settings → "Default payment link" এই পেজের URL হবে:
+// Paddle Dashboard → Checkout → Checkout settings → "Default payment link" should be this page's URL:
 //   https://unsealme.com/payment/checkout
-// Paddle URL-এ ?_ptxn=txn_... যোগ করে; Paddle.js Initialize হলে নিজেই checkout খুলে দেয়।
+// Paddle appends ?_ptxn=txn_... to the URL; once Paddle.js initializes it opens checkout automatically.
 export default function PaymentCheckoutPage() {
   const [error, setError] = useState<string | null>(null);
 

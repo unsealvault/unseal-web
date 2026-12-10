@@ -1,6 +1,6 @@
 export { cn } from "cn"
 
-// src/lib/utils.ts (এর নিচে যুক্ত করুন)
+// src/lib/utils.ts (add below this)
 export function calculateDeliveryDate(duration: string): string {
   const targetDate = new Date();
   switch (duration) {

@@ -6,13 +6,13 @@ import { ArrowLeft, Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface CapsuleSealedCardProps {
-  /** আর দেখানো হয় না; পুরনো কলের সাথে সামঞ্জস্যের জন্য রাখা */
+  /** No longer shown; kept for compatibility with old calls */
   email?: string;
   filesCount: number;
   onReset: () => void;
-  /** ISO date string — যেদিন চিঠি পৌঁছাবে (optional) */
+  /** ISO date string — delivery date (optional) */
   deliverAt?: string;
-  /** কার জন্য লেখা চিঠি (optional, default: self) */
+  /** Who the letter is for (optional, default: self) */
   audience?: 'self' | 'someone_else';
 }
 
@@ -201,7 +201,7 @@ export function CapsuleSealedCard({
         </h2>
 
         <p
-          className="sealed-text mx-auto max-w-[320px] text-[14px] leading-relaxed text-zinc-600 dark:text-white/70"
+          className="sealed-text mx-auto max-w-[320px] text-[14px] leading-relaxed text-zinc-700 dark:text-white/70"
           style={{ '--delay': '2.5s' } as CSSProperties}
         >
           {isSelf
@@ -221,7 +221,7 @@ export function CapsuleSealedCard({
 
         {filesCount > 0 && (
           <p
-            className="sealed-text flex items-center justify-center gap-1.5 text-xs text-zinc-500 dark:text-white/55"
+            className="sealed-text flex items-center justify-center gap-1.5 text-xs text-zinc-600 dark:text-white/55"
             style={{ '--delay': '3s' } as CSSProperties}
           >
             <Paperclip className="h-3 w-3 shrink-0" aria-hidden />

@@ -1,5 +1,5 @@
-// components/points-badge.tsx - নেভবারে Unseal Points ব্যালেন্স (লগইন করা সাধারণ ইউজারের জন্য)। ক্লিক করলে /points।
-// ক্লেইম করার মতো অফার থাকলে ছোট একটি ডট দেখায়।
+// components/points-badge.tsx - Unseal Points balance in the navbar (logged-in regular users). Links to /points.
+// Shows a small dot when a bonus offer can be claimed.
 'use client';
 
 import Link from 'next/link';

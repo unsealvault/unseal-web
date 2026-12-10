@@ -2,12 +2,12 @@ import imageCompression from 'browser-image-compression';
 
 import { uploadFiles } from '@/lib/uploadthing';
 
-/** সিল করার ধাপ: প্রস্তুতি (ছবি কম্প্রেস) → আপলোড → চূড়ান্ত সিল */
+/** Sealing steps: prepare (compress images) → upload → final seal */
 export type SealPhase = 'preparing' | 'uploading' | 'finalizing';
 
 export interface AttachmentCallbacks {
   onPhase?: (phase: SealPhase) => void;
-  /** `attachedFiles`-এর একই ক্রমে প্রতিটি ফাইলের আপলোড অগ্রগতি (0–100) */
+  /** Upload progress (0–100) per file, in the same order as `attachedFiles` */
   onProgress?: (progress: number[]) => void;
 }
 
@@ -17,8 +17,8 @@ export interface UploadedAttachments {
   videos: string[];
   files: string[];
   /**
-   * প্রতিটি ছবির কম্প্রেসের আগের আসল সাইজ (বাইট), `images`-এর একই ক্রমে।
-   * ইউজার এই সাইজ দেখে ও পয়েন্ট এই সাইজেই ধরা হয়; আপলোড হয় কম্প্রেস করা ছবি।
+   * Original size (bytes) of each image before compression, in the same order as `images`.
+   * The user sees and points use this size; the compressed image is what gets uploaded.
    */
   imageOriginalSizes: number[];
 }
@@ -82,7 +82,7 @@ export async function prepareAndUploadAttachments(
 
     if (fileType.startsWith('image/')) {
       result.images.push(uploaded.url);
-      // কম্প্রেসের আগের আসল ফাইলের সাইজ (preparedFiles ও attachedFiles-এর ক্রম একই)
+      // Original file sizes before compression (same order as preparedFiles and attachedFiles)
       result.imageOriginalSizes.push(attachedFiles[index].size);
     } else if (fileType.startsWith('audio/')) {
       result.audio.push(uploaded.url);

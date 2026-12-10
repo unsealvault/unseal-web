@@ -52,7 +52,7 @@ const HowItWorks = () => {
             Four Simple Steps
           </h2>
 
-          <p className="mx-auto max-w-xl text-xs font-light leading-relaxed text-muted-foreground sm:text-sm md:text-base dark:text-white/50">
+          <p className="mx-auto max-w-xl text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm md:text-base dark:text-white/50">
             From your thoughts to a sealed time capsule — in just a few clicks.
           </p>
         </div>
@@ -92,7 +92,7 @@ const HowItWorks = () => {
                 </div>
 
                 {/* Description */}
-                <p className="max-w-60 text-xs font-light leading-relaxed text-muted-foreground sm:max-w-56 sm:text-sm dark:text-white/50">
+                <p className="max-w-60 text-xs font-normal leading-relaxed text-muted-foreground sm:max-w-56 sm:text-sm dark:text-white/50">
                   {item.description}
                 </p>
               </div>

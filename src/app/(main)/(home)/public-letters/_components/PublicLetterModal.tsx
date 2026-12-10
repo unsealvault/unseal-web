@@ -10,7 +10,7 @@ interface PublicLetterModalProps {
 const PublicLetterModal = ({ letter, onClose }: PublicLetterModalProps) => {
   const [copied, setCopied] = useState(false);
 
-  // Esc চাপলে মডাল বন্ধ + ব্যাকগ্রাউন্ড স্ক্রল লক
+  // Close the modal on Esc + lock background scroll
   useEffect(() => {
     if (!letter) return;
 

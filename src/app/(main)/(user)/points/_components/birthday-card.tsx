@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { useMyBirthDate, useSetBirthDate } from '@/hooks/use-points';
 import { getGraphQLErrorMessage } from '@/lib/graphql-error';
 
-// "YYYY-MM-DD" → সুন্দর তারিখ (টাইমজোনে দিন সরে না যাওয়ার জন্য UTC ধরে)
+// "YYYY-MM-DD" → readable date (parsed as UTC so the day doesn't shift with timezone)
 function formatBirthDate(value: string) {
   const d = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return value;

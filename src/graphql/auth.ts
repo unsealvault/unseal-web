@@ -137,7 +137,7 @@ export const loginUser = async (email: string, password: string) => {
   });
 };
 
-// API-র সেট করা cookie শুধু API-ই মুছতে পারে — তাই browser থেকে (credentials: include) backend-এর logout কল করতে হয়
+// Cookies set by the API can only be cleared by the API — call the backend logout from the browser (credentials: include)
 export const logoutUser = async () => {
   return graphqlRequest(LOGOUT_MUTATION);
 };
@@ -154,7 +154,7 @@ export const resendVerificationEmail = async (
   });
 };
 
-// ⚠️ mutation-এর নাম `requestPasswordReset` — lib/auth-fetch.ts-এর CAPTCHA_OPERATION-এও আছে (Turnstile token যায়)
+// ⚠️ Mutation name `requestPasswordReset` is also in CAPTCHA_OPERATION in lib/auth-fetch.ts (sends the Turnstile token)
 export const requestPasswordReset = async (
   email: string,
 ): Promise<ForgotPasswordResponse> => {
@@ -172,8 +172,8 @@ export const resetPassword = async (
   });
 };
 
-// ⚠️ mutation-এর নাম `loginWithGoogle` — lib/auth-fetch.ts-এর AUTH_OPERATION-এও আছে (ব্যর্থ হলে refresh+retry হয় না)
-// referralCode (ঐচ্ছিক) শুধু নতুন অ্যাকাউন্ট তৈরি হলে কাজ করে
+// ⚠️ Mutation name `loginWithGoogle` is also in AUTH_OPERATION in lib/auth-fetch.ts (no refresh+retry on failure)
+// referralCode (optional) only applies when a new account is created
 export const loginWithGoogleUser = async (
   idToken: string,
   referralCode?: string,

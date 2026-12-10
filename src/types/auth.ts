@@ -32,7 +32,7 @@ export interface LoginVariables {
   };
 }
 
-// signUp / verifyEmail / resendVerificationEmail — তিনটাই শুধু message ফেরত দেয়
+// signUp / verifyEmail / resendVerificationEmail only return a message
 export interface AuthMessage {
   statusCode: number;
   success: boolean;

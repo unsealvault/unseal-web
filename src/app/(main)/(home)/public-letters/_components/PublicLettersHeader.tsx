@@ -16,7 +16,7 @@ const PublicLettersHeader = ({ totalCount }: PublicLettersHeaderProps) => {
         Echoes from the Past
       </h1>
 
-      <p className="mx-auto max-w-3xl text-xs font-light leading-relaxed text-muted-foreground sm:text-sm md:text-base">
+      <p className="mx-auto max-w-3xl text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm md:text-base">
         Time capsules sealed by authors who chose to make their message public
         once their timer reaches zero. Read confessions, promises, and memories
         unlocked for the community.

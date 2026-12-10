@@ -1,5 +1,5 @@
 // app/layout.tsx
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css"; 
 import { Providers } from "@/providers"; 
@@ -12,12 +12,22 @@ const inter = Inter({
   display: "swap",
 });
 
-// Mono Font (ক্যারাক্টার কাউন্ট ও কোডের জন্য)
+// Mono font (for character count and code)
 const mono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#07080a" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://unsealme.com"),

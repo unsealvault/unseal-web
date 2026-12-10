@@ -1,7 +1,7 @@
 // lib/auth-fetch.ts
-// accessToken (১৫ মিনিট) মেয়াদ শেষ হলে API UNAUTHENTICATED দেয় — তখন চুপচাপ `refreshToken` mutation চালিয়ে
-// একবার retry করা হয়। একসাথে অনেক request ব্যর্থ হলেও refresh কল হয় মাত্র একবার (single-flight)।
-// Apollo-র HttpLink আর graphqlRequest — দুটোই এটা ব্যবহার করে।
+// When accessToken (15 min) expires the API returns UNAUTHENTICATED — we silently run the `refreshToken` mutation and
+// retry once. Even if many requests fail together, refresh runs only once (single-flight).
+// Both Apollo's HttpLink and graphqlRequest use this.
 import envconfig from "@/config/envConfig";
 import {
   TURNSTILE_HEADER,
@@ -13,11 +13,11 @@ const REFRESH_BODY = JSON.stringify({
   query: "mutation RefreshToken { refreshToken { success } }",
 });
 
-// refreshToken / logout / loginWithGoogle নিজে নিজে retry হবে না
+// refreshToken / logout / loginWithGoogle are never retried
 const AUTH_OPERATION = /\b(refreshToken|logout|loginWithGoogle)\s*[({]/;
 
-// যেসব mutation-এ API captcha (Turnstile) চায় — backend-এর TurnstileGuard-এর সাথে মিলিয়ে রাখুন।
-// এগুলো retry হয় না (token এক-ব্যবহারযোগ্য; ভুল পাসওয়ার্ডও UNAUTHENTICATED দেয়)।
+// Mutations where the API requires a captcha (Turnstile) — keep in sync with the backend TurnstileGuard.
+// These are not retried (the token is single-use; a wrong password also returns UNAUTHENTICATED).
 const CAPTCHA_OPERATION =
   /\b(login|signUp|resendVerificationEmail|requestPasswordReset|sendContactMessage)\s*[({]/;
 
@@ -32,7 +32,7 @@ async function fetchWithCaptcha(
   try {
     return await fetch(input, { ...init, headers });
   } finally {
-    resetTurnstile(); // সফল/ব্যর্থ — যাই হোক, ব্যবহৃত token বাতিল; নতুন challenge
+    resetTurnstile(); // Success or failure, the used token is discarded; new challenge
   }
 }
 
@@ -86,12 +86,12 @@ export async function fetchWithRefresh(
   try {
     json = await res.clone().json();
   } catch {
-    /* JSON নয় — কিছু করার নেই */
+    /* Not JSON — nothing to do */
   }
   if (!isUnauthorized(res, json)) return res;
 
   const refreshed = await refreshSession();
-  if (!refreshed) return res; // refresh-ও ব্যর্থ => আসল (unauthorized) response-ই ফেরত
+  if (!refreshed) return res; // If refresh also failed, return the original (unauthorized) response
 
-  return fetch(input, init); // নতুন cookie নিয়ে একবার retry
+  return fetch(input, init); // Retry once with the new cookies
 }

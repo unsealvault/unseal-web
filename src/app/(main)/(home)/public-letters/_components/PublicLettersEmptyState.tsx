@@ -20,7 +20,7 @@ const PublicLettersEmptyState = ({ hasSearchOrFilter }: PublicLettersEmptyStateP
               : 'No Public Capsules Unsealed Yet'}
           </h3>
 
-          <p className="mx-auto max-w-md text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
+          <p className="mx-auto max-w-md text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm">
             {hasSearchOrFilter
               ? 'No decrypted capsules matched your search term or filter. Try another keyword or reset the category.'
               : 'Public capsules appear here once their scheduled time-lock expires. Be among the first to seal a public message for the future.'}
@@ -51,7 +51,7 @@ const PublicLettersEmptyState = ({ hasSearchOrFilter }: PublicLettersEmptyStateP
               </span>
               <span className="font-medium text-foreground">{step.title}</span>
             </div>
-            <p className="mt-1.5 text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
+            <p className="mt-1.5 text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm">
               {step.text}
             </p>
           </li>

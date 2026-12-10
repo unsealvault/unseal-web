@@ -48,11 +48,11 @@ export function AvatarDropdown() {
 
   const handleLogout = async () => {
     try {
-      // ১) API cookie মুছবে (Set-Cookie ব্রাউজারে বসবে) — ব্যর্থ হলেও লোকাল logout চালিয়ে যাই
+      // 1) Clear API cookies (Set-Cookie in browser); continue local logout even if this fails
       await logoutUser().catch((e) => console.error("API logout failed:", e));
-      // ২) Next host-এ থাকা বাড়তি cookie (থাকলে) মোছা
+      // 2) Clear extra cookies on the Next host (if any)
       await logout();
-      await apolloClient.clearStore(); // আগের ইউজারের cached data সরানো
+      await apolloClient.clearStore(); // Drop the previous user's cached data
       setUser(null);
       router.push("/login");
       if (protectedRoutes.some((route) => pathname.match(route))) {
@@ -78,7 +78,7 @@ export function AvatarDropdown() {
             className="object-cover"
           />
 
-          <AvatarFallback className="bg-red-900/50 text-zinc-200 font-medium text-xs">
+          <AvatarFallback className="bg-red-100 text-red-900 dark:bg-red-900/50 dark:text-zinc-200 font-medium text-xs">
             {initials}
           </AvatarFallback>
         </Avatar>
@@ -89,7 +89,7 @@ export function AvatarDropdown() {
         sideOffset={8}
         className="w-56 rounded-xl border border-border/80 dark:border-white/10 bg-background/95 dark:bg-[#0c0d12]/95 backdrop-blur-xl p-1.5 shadow-xl shadow-black/20"
       >
-        {/* প্রোফাইল হেডার */}
+        {/* Profile header */}
         <DropdownMenuGroup>
           <DropdownMenuLabel className="font-normal px-2.5 py-2">
             <div className="flex flex-col space-y-1 leading-none">
@@ -118,7 +118,7 @@ export function AvatarDropdown() {
 
         <DropdownMenuSeparator className="bg-border/60 dark:bg-white/10 my-1" />
 
-        {/* লিংক মেনু আইটেম */}
+        {/* Menu links */}
         <DropdownMenuGroup className="space-y-0.5">
           <DropdownMenuItem className="cursor-pointer rounded-lg text-xs py-2 focus:bg-[#991b1b]/10 focus:text-foreground">
             <Link href="/dashboard" className="flex items-center gap-2.5 w-full">
@@ -151,7 +151,7 @@ export function AvatarDropdown() {
 
         <DropdownMenuSeparator className="bg-border/60 dark:bg-white/10 my-1" />
 
-        {/* লগআউট বাটন */}
+        {/* Logout button */}
         <DropdownMenuItem
           onClick={handleLogout}
           className="cursor-pointer rounded-lg text-xs py-2 text-rose-600 dark:text-rose-400 focus:bg-rose-500/10 focus:text-rose-600 dark:focus:text-rose-400 flex items-center gap-2.5"

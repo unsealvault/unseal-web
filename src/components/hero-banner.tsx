@@ -1,21 +1,21 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { LockKeyhole, Clock3, Sparkles, Feather, Layers3 } from 'lucide-react';
+import { LockKeyhole, Clock3, Sparkles, Feather, Layers3, Mail } from 'lucide-react';
 import { CapsuleForm } from '@/components/form/capsule-form';
 import { Button } from './ui/button';
 import { scrollToForm } from '@/lib/scroll-to-form';
 
 /**
- * টাইম ডায়াল: মাঝখানে স্পষ্ট, কিনারায় মিলিয়ে যায়।
+ * Time dial: clear in the middle, fades toward the edges.
  */
 const DIAL_MASK =
   'radial-gradient(circle at 50% 50%, #000 25%, transparent 70%)';
 
 /**
- * হালকা গ্রিড: শুধু ২৪px ছোট ঘর।
- * বাঁ পাশে (ডায়ালের চারপাশে) স্পষ্ট, ডানে মিলিয়ে যায়।
+ * Soft grid: small 24px cells only.
+ * Clear on the left (around the dial), fades out on the right.
  */
 const GRID_MASK =
   'radial-gradient(ellipse 70% 80% at 25% 50%, #000 20%, transparent 100%)';
@@ -32,8 +32,8 @@ const SOFT_GRID_STYLE: CSSProperties = {
 };
 
 /**
- * ভাসমান ধুলিকণা (বাম পাশে কেন্দ্রীভূত)।
- * বাড়াতে বা কমাতে এই অ্যারে এডিট করুন।
+ * Floating motes (concentrated on the left).
+ * Edit this array to add or remove.
  */
 const MOTES = [
   { left: '4%',  bottom: '12%', delay: '0s', dur: '11s', size: 3 },
@@ -48,7 +48,93 @@ const MOTES = [
   { left: '26%', bottom: '50%', delay: '9s', dur: '11s', size: 2 },
 ];
 
+const DIAL_SVG = (
+  <svg viewBox="0 0 800 800" fill="none" className="size-full">
+    {/* Outer hour ticks (slowly clockwise) */}
+    <g className="animate-dial-cw">
+      <circle
+        cx="400"
+        cy="400"
+        r="380"
+        stroke="currentColor"
+        strokeWidth="14"
+        strokeDasharray="1.5 18.4"
+      />
+      <circle cx="400" cy="400" r="368" stroke="currentColor" strokeWidth="1" />
+    </g>
+
+    {/* Middle ring (counter-clockwise) */}
+    <g className="animate-dial-ccw">
+      <circle
+        cx="400"
+        cy="400"
+        r="300"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeDasharray="4 10"
+      />
+      <circle
+        cx="400"
+        cy="400"
+        r="250"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeDasharray="1 14.7"
+      />
+    </g>
+
+    {/* Inner fixed ring */}
+    <circle cx="400" cy="400" r="190" stroke="currentColor" strokeWidth="1" />
+    <circle
+      cx="400"
+      cy="400"
+      r="130"
+      stroke="currentColor"
+      strokeWidth="1"
+      strokeDasharray="2 6"
+    />
+
+    {/* Clock hands */}
+    <g className="animate-dial-hand">
+      <line
+        x1="400"
+        y1="400"
+        x2="400"
+        y2="40"
+        stroke="#dc2626"
+        strokeOpacity="0.7"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <circle cx="400" cy="400" r="4" fill="#dc2626" fillOpacity="0.8" />
+    </g>
+  </svg>
+);
+
+/** Example letters, cycled in the badge (inspiration, not real data). */
+const IDEAS = [
+  { to: 'To future me', when: 'opens in 5 years' },
+  { to: 'For my daughter', when: 'opens on her 18th birthday' },
+  { to: 'Our wedding day', when: 'opens in 3 years' },
+  { to: 'A secret I kept', when: 'opens in 10 years' },
+  { to: 'To my best friend', when: 'opens in 1 year' },
+];
+
+/** Index that advances every 3s; stays 0 on the server. */
+function useIdeaIndex() {
+  return useSyncExternalStore(
+    (cb) => {
+      const id = setInterval(cb, 3000);
+      return () => clearInterval(id);
+    },
+    () => Math.floor(Date.now() / 3000) % IDEAS.length,
+    () => 0,
+  );
+}
+
 const UnsealHero = () => {
+  const idea = IDEAS[useIdeaIndex()];
+
   return (
     <section className="relative flex w-full items-center overflow-hidden bg-[#faf8f5] page-pt pb-12 dark:bg-[#07080a] sm:pb-16 md:pb-20">
       {/* Background Envelope Image */}
@@ -67,77 +153,18 @@ const UnsealHero = () => {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-1 overflow-hidden [--grid-line:153_27_27] dark:[--grid-line:255_255_255]"
       >
-        {/* হালকা গ্রিড (শুধু ছোট ঘর) */}
+        {/* Soft grid (small cells only) */}
         <div className="absolute inset-0 dark:opacity-70" style={SOFT_GRID_STYLE} />
 
-        {/* ডায়াল (বাম পাশে) */}
+        {/* Dial (left side) */}
         <div
-          className="absolute left-1/2 top-1/2 size-[640px] -translate-x-1/2 -translate-y-1/2 text-red-800/25 dark:text-red-400/20 sm:size-[780px] lg:left-[-12%] lg:right-auto lg:top-1/2 lg:size-[900px] lg:translate-x-0"
+          className="absolute hidden left-1/2 top-1/2 size-[640px] -translate-x-1/2 -translate-y-1/2 lg:block text-red-800/25 dark:text-red-400/20 sm:size-[780px] lg:left-[-12%] lg:right-auto lg:top-1/2 lg:size-[900px] lg:translate-x-0"
           style={{ WebkitMaskImage: DIAL_MASK, maskImage: DIAL_MASK }}
         >
-          <svg viewBox="0 0 800 800" fill="none" className="size-full">
-            {/* বাইরের ঘন্টার দাগ (ধীরে ঘড়ির কাঁটার দিকে) */}
-            <g className="animate-dial-cw">
-              <circle
-                cx="400"
-                cy="400"
-                r="380"
-                stroke="currentColor"
-                strokeWidth="14"
-                strokeDasharray="1.5 18.4"
-              />
-              <circle cx="400" cy="400" r="368" stroke="currentColor" strokeWidth="1" />
-            </g>
-
-            {/* মাঝের রিং (উল্টো দিকে) */}
-            <g className="animate-dial-ccw">
-              <circle
-                cx="400"
-                cy="400"
-                r="300"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeDasharray="4 10"
-              />
-              <circle
-                cx="400"
-                cy="400"
-                r="250"
-                stroke="currentColor"
-                strokeWidth="6"
-                strokeDasharray="1 14.7"
-              />
-            </g>
-
-            {/* ভেতরের স্থির রিং */}
-            <circle cx="400" cy="400" r="190" stroke="currentColor" strokeWidth="1" />
-            <circle
-              cx="400"
-              cy="400"
-              r="130"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeDasharray="2 6"
-            />
-
-            {/* সময়ের কাঁটা */}
-            <g className="animate-dial-hand">
-              <line
-                x1="400"
-                y1="400"
-                x2="400"
-                y2="40"
-                stroke="#dc2626"
-                strokeOpacity="0.7"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <circle cx="400" cy="400" r="4" fill="#dc2626" fillOpacity="0.8" />
-            </g>
-          </svg>
+          {DIAL_SVG}
         </div>
 
-        {/* ভাসমান ধুলিকণা */}
+        {/* Floating motes */}
         {MOTES.map((m, i) => (
           <span
             key={i}
@@ -168,25 +195,39 @@ const UnsealHero = () => {
 
       {/* Main Content */}
       <div className="page-container relative z-10">
-        <div className="grid grid-cols-1 items-center gap-10 sm:gap-12 md:gap-16 lg:grid-cols-12 lg:gap-8 xl:gap-14">
+        <div className="grid grid-cols-1 items-start gap-10 sm:gap-12 md:gap-16 lg:grid-cols-12 lg:gap-8 xl:gap-14">
           {/* Left Column */}
-          <div className="flex flex-col space-y-5 sm:space-y-8 lg:col-span-6">
+          <div className="relative flex flex-col space-y-5 sm:space-y-8 lg:col-span-6">
+            {/* Dial centred on the text (mobile/tablet) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 -z-10 size-130 -translate-x-1/2 -translate-y-1/2 text-red-800/25 dark:text-red-400/20 sm:size-[700px] lg:hidden"
+              style={{ WebkitMaskImage: DIAL_MASK, maskImage: DIAL_MASK }}
+            >
+              {DIAL_SVG}
+            </div>
+
+ {/* Rotating example letters */}
+              <div className="flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] md:text-[11px]">
+                <Mail className="size-3 shrink-0 text-green-600 dark:text-red-400" />
+                <span
+                  key={idea.to}
+                  className="truncate animate-in fade-in slide-in-from-bottom-1 duration-500"
+                >
+                  <span className="font-semibold text-green-600 dark:text-red-400">{idea.to}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400"> · {idea.when}</span>
+                </span>
+              </div>
+
             {/* Badge & Live Pulse */}
-            <div className="flex items-center gap-3">
+            <div className="items-center gap-3">
               <Badge
                 variant="outline"
                 className="inline-flex items-center gap-1.5 rounded-full border-red-600/30 bg-red-50 px-3 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-red-700 shadow-[0_0_15px_rgba(239,68,68,0.08)] backdrop-blur-sm dark:border-red-500/25 dark:bg-red-950/30 dark:text-red-400 dark:shadow-[0_0_15px_rgba(239,68,68,0.1)] sm:px-3.5 sm:text-[10px] sm:tracking-[0.3em]"
               >
                 <Sparkles className="size-3 text-red-600 dark:text-red-400" />
                 Digital Time Capsule
-              </Badge>
-              <div className="flex items-center gap-1.5 font-mono text-[10px] text-emerald-600 dark:text-emerald-400/80">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75 dark:bg-emerald-400" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-                </span>
-                <span>Service Online</span>
-              </div>
+              </Badge> 
             </div>
 
             <div className="group relative inline-block max-w-2xl select-none">

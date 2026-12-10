@@ -19,25 +19,25 @@ export function UnsealUnlockCard({
   onSubmit,
 }: UnsealUnlockCardProps) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0c0d12]/90 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl">
+    <div className="rounded-2xl border border-border bg-card/90 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl">
       <div className="space-y-1.5 text-center">
-        <div className="inline-flex p-3.5 rounded-full bg-red-950/40 border border-red-800/40 text-red-500 mb-2 shadow-[0_0_20px_rgba(220,38,38,0.2)]">
+        <div className="inline-flex p-3.5 rounded-full bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/40 dark:border-red-800/40 dark:text-red-500 mb-2 shadow-[0_0_20px_rgba(220,38,38,0.2)]">
           <Lock className="w-6 h-6" />
         </div>
-        <h2 className="text-2xl font-serif tracking-wide text-white">
+        <h2 className="text-2xl font-serif tracking-wide text-foreground">
           Letter Locked in Time
         </h2>
-        <p className="text-xs text-white/50 max-w-sm mx-auto">
+        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
           This capsule was sealed with our earlier browser-side encryption. Enter the key to unseal it in your browser.
         </p>
       </div>
 
       {ciphertext && (
-        <div className="p-3.5 bg-white/5 rounded-xl border border-white/10">
-          <span className="text-[10px] font-mono text-white/40 block mb-1 tracking-wider uppercase">
+        <div className="p-3.5 bg-muted/50 rounded-xl border border-border">
+          <span className="text-[10px] font-mono text-muted-foreground block mb-1 tracking-wider uppercase">
             Encrypted Payload (Ciphertext):
           </span>
-          <p className="text-[11px] font-mono break-all text-white/60 line-clamp-2">
+          <p className="text-[11px] font-mono break-all text-muted-foreground line-clamp-2">
             {ciphertext}
           </p>
         </div>
@@ -45,7 +45,7 @@ export function UnsealUnlockCard({
 
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-mono uppercase tracking-wider text-white/50">
+          <label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
             Secret Key / Recipient Email
           </label>
           <Input
@@ -54,7 +54,7 @@ export function UnsealUnlockCard({
             onChange={(e) => onKeyChange(e.target.value)}
             placeholder="Enter email or passphrase used during sealing"
             required
-            className="h-10 text-xs bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-1 focus-visible:ring-red-700"
+            className="h-10 text-xs bg-muted/40 border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-red-700"
           />
         </div>
 

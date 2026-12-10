@@ -81,13 +81,13 @@ export default function BlogPage() {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-[#991b1b]/20 selection:text-[#991b1b] dark:selection:bg-[#991b1b]/40 dark:selection:text-rose-200 transition-colors duration-300">
-      {/* ব্যাকগ্রাউন্ড সিনেমাটিক গ্লো */}
+      {/* Cinematic background glow */}
       <div className="pointer-events-none fixed inset-0 flex justify-center">
         <div className="w-175 h-85 bg-[#991b1b]/10 dark:bg-[#991b1b]/15 blur-[150px] rounded-full" />
       </div>
 
       <div className="page-container page-pt page-pb relative z-10 flex-1 space-y-12 sm:space-y-16">
-        {/* ================= ১. পেজ হেডার ================= */}
+        {/* ================= 1. Page header ================= */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#991b1b]/30 bg-[#991b1b]/5 text-[#991b1b] dark:text-rose-400 text-xs font-mono tracking-widest">
             <BookOpen className="size-3.5" />
@@ -98,15 +98,15 @@ export default function BlogPage() {
             The Chronicles of Time
           </h1>
 
-          <p className="text-sm sm:text-base text-muted-foreground font-light leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed">
             Guides, ideas, and reflections on writing to your future self, per-letter encryption, and scheduled delivery behind UnSeal.
           </p>
         </div>
 
-        {/* ================= ২. ফিচার্ড আর্টিকেল কার্ড ================= */}
+        {/* ================= 2. Featured article card ================= */}
         {featuredPost && activeCategory === 'All Articles' && !searchQuery.trim() && (
           <div className="relative rounded-3xl border border-border/80 bg-card/80 backdrop-blur-md p-7 sm:p-10 lg:p-12 shadow-xl hover:border-[#991b1b]/50 transition-all duration-300 group overflow-hidden">
-            {/* ওয়াটারমার্ক গ্লো */}
+            {/* Watermark glow */}
             <div className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-[#991b1b]/10 dark:bg-rose-950/20 blur-3xl group-hover:scale-110 transition-transform duration-500" />
 
             <div className="relative z-10 max-w-3xl space-y-6">
@@ -165,10 +165,10 @@ export default function BlogPage() {
           </div>
         )}
 
-        {/* ================= ৩. সার্চ ও ক্যাটাগরি ফিল্টার বার ================= */}
+        {/* ================= 3. Search and category filter bar ================= */}
         <div className="space-y-6 pt-2">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            {/* সার্চ ইনপুট */}
+            {/* Search input */}
             <div className="relative w-full sm:max-w-md">
               <Search className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
@@ -176,7 +176,7 @@ export default function BlogPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search essays by title, topic, or author..."
-                className="h-11 pl-10 bg-card/60 backdrop-blur-md border-border/80 text-xs text-foreground placeholder:text-muted-foreground/60 rounded-xl hover:border-border focus-visible:ring-1 focus-visible:ring-[#991b1b]"
+                className="h-11 pl-10 bg-card/60 backdrop-blur-md border-border/80 text-xs text-foreground placeholder:text-muted-foreground/75 rounded-xl hover:border-border focus-visible:ring-1 focus-visible:ring-[#991b1b]"
               />
             </div>
 
@@ -189,7 +189,7 @@ export default function BlogPage() {
             </span>
           </div>
 
-          {/* ডাইনামিক ক্যাটাগরি ফিল্টার পিলস */}
+          {/* Dynamic category filter pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
             {categories.map((cat) => (
               <button
@@ -208,14 +208,14 @@ export default function BlogPage() {
           </div>
         </div>
 
-        {/* ================= ৪. ব্লগ কার্ড গ্রিড ================= */}
+        {/* ================= 4. Blog card grid ================= */}
         {filteredPosts.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-3xl bg-card/40 p-8 space-y-3">
             <Tag className="size-10 mx-auto text-muted-foreground/40 stroke-[1.2]" />
             <h3 className="font-serif text-lg text-foreground font-medium">
               No Dispatches Found
             </h3>
-            <p className="text-xs text-muted-foreground max-w-sm mx-auto font-light">
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto font-normal">
               We couldn&apos;t find any articles matching your search criteria. Try a different query or category.
             </p>
           </div>
@@ -228,7 +228,7 @@ export default function BlogPage() {
                 className="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card/80 backdrop-blur-md p-6 sm:p-7 transition-all duration-300 hover:border-[#991b1b]/50 hover:shadow-xl hover:shadow-[#991b1b]/5 hover:-translate-y-1 cursor-pointer overflow-hidden"
               >
                 <div className="space-y-4">
-                  {/* ট্যাগ ও রিড টাইম */}
+                  {/* Tag and read time */}
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="px-2.5 py-0.5 rounded-md border border-border bg-muted/60 text-muted-foreground">
                       {post.category}
@@ -239,18 +239,18 @@ export default function BlogPage() {
                     </span>
                   </div>
 
-                  {/* টাইটেল ও বিবরণ */}
+                  {/* Title and description */}
                   <div className="space-y-2.5">
                     <h3 className="font-serif text-xl sm:text-2xl font-normal leading-snug text-foreground group-hover:text-[#991b1b] dark:group-hover:text-rose-400 transition-colors">
                       {post.title}
                     </h3>
-                    <p className="font-serif text-sm text-muted-foreground/90 leading-relaxed line-clamp-3">
+                    <p className="font-serif text-sm text-muted-foreground leading-relaxed line-clamp-3">
                       {post.excerpt}
                     </p>
                   </div>
                 </div>
 
-                {/* ফুটার মেটাডাটা */}
+                {/* Footer metadata */}
                 <div className="pt-5 mt-6 border-t border-border/60 flex items-center justify-between text-xs font-mono">
                   <div className="flex flex-col">
                     <span className="text-foreground font-medium">

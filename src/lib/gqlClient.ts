@@ -5,7 +5,7 @@ import { fetchWithRefresh } from "@/lib/auth-fetch";
 
 const GRAPHQL_ENDPOINT = envconfig.graphqlApi as string;
 
-// backend-এর error code (যেমন EMAIL_NOT_VERIFIED) ফ্রন্টএন্ডে পৌঁছে দেওয়ার জন্য
+// Passes backend error codes (e.g. EMAIL_NOT_VERIFIED) to the frontend
 export class GraphQLRequestError extends Error {
   code?: string;
   constructor(message: string, code?: string) {

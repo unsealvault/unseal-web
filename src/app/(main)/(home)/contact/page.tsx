@@ -98,7 +98,7 @@ const ContactPage = () => {
             Get in Touch
           </h1>
 
-          <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
             Questions about time-locked capsules, letter encryption, or a
             payment/refund for Unseal Points? Send a note directly to
             our desk.
@@ -276,7 +276,7 @@ const ContactPage = () => {
                 <p>
                   <strong className="text-foreground font-medium">Address:</strong>{" "}
                   <span className="font-mono text-foreground">
-                    Cuet, Raozan, Chattogram, Bangladesh.
+                    Chattogram, Bangladesh.
                   </span>
                 </p>
                 <p>

@@ -16,7 +16,7 @@ export function ImageLightbox({ media, onClose }: MediaPreviewProps) {
       onClick={onClose}
       className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200"
     >
-      {/* ক্লোজ বাটন */}
+      {/* Close button */}
       <button
         onClick={onClose}
         className="absolute top-5 right-5 p-2 rounded-full bg-white/10 text-white/70 hover:text-white hover:bg-white/20 transition-all cursor-pointer"
@@ -24,7 +24,7 @@ export function ImageLightbox({ media, onClose }: MediaPreviewProps) {
         <X className="w-5 h-5" />
       </button>
 
-      {/* কনটেন্ট রেন্ডারিং */}
+      {/* Content rendering */}
       <div 
         onClick={(e) => e.stopPropagation()} 
         className="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center"

@@ -1,4 +1,4 @@
-// components/footer.tsx  (বিকল্প ডিজাইন: কলামভিত্তিক)
+// components/footer.tsx (column layout)
 import Link from "next/link";
 import UnsealLogo from "./UnsealLogo";
 
@@ -42,7 +42,7 @@ const SOCIAL_LINKS = [
 export function Footer() {
   return (
     <footer className="relative w-full overflow-hidden border-t border-border/40 bg-background text-foreground transition-colors duration-300">
-      {/* হালকা লাল আভা */}
+      {/* Soft red glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-red-300/20 blur-[100px] dark:bg-red-950/20"
@@ -50,7 +50,7 @@ export function Footer() {
 
       <div className="page-container relative pt-12">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12 md:gap-x-8">
-          {/* ব্র্যান্ড */}
+          {/* Brand */}
           <div className="col-span-2 md:col-span-6">
             <Link href="/" className="inline-flex items-center gap-3.5">
               <div className="relative size-12">
@@ -84,7 +84,7 @@ export function Footer() {
             </div>
           </div>
 
-          {/* লিংকের কলাম */}
+          {/* Link columns */}
           {COLUMNS.map((col) => (
             <nav
               key={col.title}
@@ -110,8 +110,8 @@ export function Footer() {
           ))}
         </div>
 
-        {/* নিচের বার */}
-        <div className="mt-12 mx-auto flex flex-col items-center justify-center gap-2 border-t border-border/40 py-6 font-mono text-xs text-muted-foreground/80 sm:flex-row">
+        {/* Bottom bar */}
+        <div className="mt-12 mx-auto flex flex-col items-center justify-center gap-2 border-t border-border/40 py-6 font-mono text-xs text-muted-foreground sm:flex-row">
           <span>
             &copy; {new Date().getFullYear()} Unseal. All rights reserved.
           </span>

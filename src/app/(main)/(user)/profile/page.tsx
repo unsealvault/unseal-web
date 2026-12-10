@@ -47,7 +47,7 @@ export default function UserProfilePage() {
               <h2 className="text-lg font-medium text-zinc-900 dark:text-white">
                 Couldn&apos;t load your profile
               </h2>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+              <p className="text-sm text-zinc-700 dark:text-zinc-400 mt-1">
                 {error || "Please try again in a moment."}
               </p>
             </div>
@@ -97,15 +97,15 @@ export default function UserProfilePage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+                  <p className="text-sm text-zinc-700 dark:text-zinc-400 mt-1">
                     {profile.email}
                   </p>
                   {profile.bio && (
-                    <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1.5 max-w-xl">
+                    <p className="text-sm text-zinc-700 dark:text-zinc-400 mt-1.5 max-w-xl">
                       {profile.bio}
                     </p>
                   )}
-                  <p className="text-xs text-zinc-500 mt-1.5 flex items-center gap-2 flex-wrap">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-500 mt-1.5 flex items-center gap-2 flex-wrap">
                     <span>Member since {formatMemberSince(profile.createdAt)}</span>
                     <span>•</span>
                     <span className="text-emerald-600 dark:text-emerald-400/90 flex items-center gap-1">
@@ -121,7 +121,7 @@ export default function UserProfilePage() {
                   <div className="text-xl font-semibold text-zinc-900 dark:text-white">
                     {stats ? stats.total : "—"}
                   </div>
-                  <div className="text-[11px] uppercase tracking-wider text-zinc-500 mt-0.5">
+                  <div className="text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-500 mt-0.5">
                     Sealed
                   </div>
                 </div>
@@ -129,7 +129,7 @@ export default function UserProfilePage() {
                   <div className="text-xl font-semibold text-rose-600 dark:text-rose-400">
                     {stats ? stats.unsealed : "—"}
                   </div>
-                  <div className="text-[11px] uppercase tracking-wider text-zinc-500 mt-0.5">
+                  <div className="text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-500 mt-0.5">
                     Unsealed
                   </div>
                 </div>
@@ -151,7 +151,7 @@ export default function UserProfilePage() {
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === id
                       ? "border-rose-500 text-zinc-900 dark:text-white"
-                      : "border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                      : "border-transparent text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                   }`}
                 >
                   <Icon className="w-4 h-4" />

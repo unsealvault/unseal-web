@@ -1,4 +1,4 @@
-// lib/paddle.ts - Paddle.js লোড ও Initialize করার জন্য একটি হেল্পার ফাংশন। এটি শুধুমাত্র ব্রাউজারে কাজ করে, সার্ভার-সাইডে নয়।
+// lib/paddle.ts - Helper to load and initialize Paddle.js. Browser only, not server-side.
 import envconfig from "@/config/envConfig";
 
 export interface PaddleEvent {
@@ -37,8 +37,8 @@ declare global {
 
 const PADDLE_SCRIPT_URL = "https://cdn.paddle.com/paddle/v2/paddle.js";
 
-// Paddle.Initialize একবারই চলে, তাই eventCallback-ও একবারই বসে।
-// আগে loadPaddle(onEvent) প্রথম কলের callback-ই শুধু ধরত; এখন সবাই subscribe করে।
+// Paddle.Initialize runs once, so eventCallback is set once.
+// Previously loadPaddle(onEvent) kept only the first caller's callback; now everyone subscribes.
 type PaddleListener = (event: PaddleEvent) => void;
 const listeners = new Set<PaddleListener>();
 
@@ -61,7 +61,7 @@ function dispatchPaddleEvent(event: PaddleEvent) {
 
 let paddlePromise: Promise<PaddleInstance> | null = null;
 
-/** Paddle.js একবারই লোড ও Initialize হয়; পরের কলগুলো একই instance পায়। */
+/** Paddle.js loads and initializes once; later calls get the same instance. */
 export function loadPaddle(): Promise<PaddleInstance> {
   if (typeof window === "undefined") {
     return Promise.reject(new Error("Paddle can only load in the browser"));
@@ -77,7 +77,7 @@ export function loadPaddle(): Promise<PaddleInstance> {
         return reject(new Error("Paddle client token is not configured"));
       }
 
-      // sandbox হলে Initialize-এর আগেই environment সেট করতে হয়
+      // In sandbox, set the environment before Initialize
       if (envconfig.paddleEnv === "sandbox") {
         paddle.Environment.set("sandbox");
       }
@@ -90,9 +90,9 @@ export function loadPaddle(): Promise<PaddleInstance> {
             displayMode: "overlay",
             theme: "dark",
             locale: "en",
-            // successUrl ইচ্ছে করেই নেই: পেমেন্টের পর পেজ রিডাইরেক্ট হলে
-            // capsule form-এর লেখা ও attach করা ফাইল হারিয়ে যেত।
-            // এখন 'checkout.completed' ইভেন্ট ধরে একই পেজে pass activate হওয়ার অপেক্ষা করা হয়।
+            // successUrl is intentionally omitted: redirecting after payment
+            // lost the text and attached files in the capsule form.
+            // Now the 'checkout.completed' event is used to wait for the purchase to take effect on the same page.
           },
         },
       });
@@ -121,7 +121,7 @@ export function loadPaddle(): Promise<PaddleInstance> {
     script.onerror = () => reject(new Error("Could not load Paddle.js"));
     document.head.appendChild(script);
   }).catch((err) => {
-    paddlePromise = null; // পরের চেষ্টায় আবার লোড করার সুযোগ
+    paddlePromise = null; // Allow reloading on the next attempt
     throw err;
   });
 

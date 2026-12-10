@@ -42,7 +42,7 @@ export function FormSelect({
   className,
   containerClassName,
 }: FormSelectProps) {
-  // ui/select (base-ui) native input নয়, তাই register-এর বদলে Controller লাগে
+  // ui/select (base-ui) is not a native input, so use Controller instead of register
   const { control, formState } = useFormContext();
   const fieldError = formState.errors[name]?.message as string | undefined;
   const displayError = error || fieldError;
@@ -71,7 +71,7 @@ export function FormSelect({
             value={field.value ?? ''}
             items={options}
             onValueChange={(value) => {
-              // base-ui null পাঠাতে পারে, তাই শুধু স্ট্রিং ভ্যালু হ্যান্ডেল করা
+              // base-ui may send null, so only handle string values
               if (value) field.onChange(value);
             }}
             disabled={disabled}

@@ -22,7 +22,7 @@ export const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(
   ) => {
     const formContext = useFormContext();
 
-    // react-hook-form থাকলে অটোমেটিক রেজিস্টার হবে
+    // Registers automatically when used with react-hook-form
     const registerProps = formContext?.register(name);
     const fieldError = formContext?.formState?.errors[name]?.message as string | undefined;
     const displayError = error || fieldError;

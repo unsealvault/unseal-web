@@ -4,7 +4,7 @@ import envconfig from "@/config/envConfig";
 export async function uploadFileToR2(file: File): Promise<string> { 
   const graphqlEndpoint = envconfig.graphqlApi as string;
 
-  // ১. ব্যাকএন্ড থেকে অনুমোদিত আপলোড লিংক নেওয়া
+  // 1. Get an authorized upload link from the backend
   const res = await fetch(graphqlEndpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -27,7 +27,7 @@ export async function uploadFileToR2(file: File): Promise<string> {
   const { data } = await res.json();
   const { uploadUrl, publicUrl } = data.getPresignedUrl;
 
-  // ২. ব্রাউজার থেকে সরাসরি Cloudflare R2-তে পুট করা (বাইপাসিং ব্যাকএন্ড মেমোরি)
+  // 2. PUT directly from the browser to Cloudflare R2 (bypasses backend memory)
   await fetch(uploadUrl, {
     method: 'PUT',
     headers: { 'Content-Type': file.type },

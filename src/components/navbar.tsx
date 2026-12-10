@@ -67,15 +67,15 @@ export function Navbar() {
         >
           {/* LOGO */}
           <Link href="/" onClick={closeMobileMenu} className="group flex shrink-0 items-center gap-2.5 sm:gap-3.5">
-            <div className="relative size-12">
+            <div className="relative size-10 sm:size-12">
               <UnsealLogo />
             </div>
 
             <div>
-              <span className="text-xl sm:text-2xl font-extrabold tracking-tight transition-colors text-[#991b1b] dark:text-rose-500">
+              <span className="text-lg min-[400px]:text-xl sm:text-2xl font-extrabold tracking-tight transition-colors text-[#991b1b] dark:text-rose-500">
                 UnSeal
               </span>
-              <p className="text-[11px] sm:text-xs text-muted-foreground font-light">
+              <p className="hidden min-[400px]:block text-[11px] sm:text-xs text-muted-foreground font-normal">
                 Written for tomorrow.
               </p>
             </div>
@@ -174,7 +174,7 @@ export function Navbar() {
                       href={item.href}
                       onClick={closeMobileMenu}
                       className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${active
-                        ? 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        ? 'bg-[#991b1b]/10 text-[#991b1b] dark:bg-rose-400/10 dark:text-rose-300'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                         }`}
                     >
@@ -194,7 +194,7 @@ export function Navbar() {
                       closeMobileMenu();
                       router.push('/login');
                     }}
-                    className="h-10 text-zinc-900 rounded-xl"
+                    className="h-10 rounded-xl text-zinc-900 dark:text-foreground"
                   >
                     Log In
                   </Button>

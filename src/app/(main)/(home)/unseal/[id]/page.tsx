@@ -16,11 +16,11 @@ export default function UnsealLetterPage() {
   const params = useParams();
   const letterId = params?.id as string;
 
-  // নতুন চিঠি: লগইন করা recipient/owner হলে ডেলিভারি তারিখের পর সার্ভার লেখাটা পাঠায়।
+  // New letters: for the logged-in recipient/owner, the server sends the text after the delivery date.
   const { singleLetterById: letter, isLoading, error: fetchError } =
     useMyLetterById(letterId) as any;
 
-  // শুধু পুরনো (ব্রাউজারে এনক্রিপ্ট করা) চিঠির জন্য
+  // Only for old (browser-encrypted) letters
   const [secretKeyInput, setSecretKeyInput] = useState("");
   const [legacyMessage, setLegacyMessage] = useState<string | null>(null);
   const [legacyError, setLegacyError] = useState<string | null>(null);
@@ -71,20 +71,20 @@ export default function UnsealLetterPage() {
     "p-6 text-center border backdrop-blur-xl rounded-2xl space-y-3";
 
   return (
-    <div className="relative min-h-screen bg-[#07080a] text-foreground flex flex-col justify-between selection:bg-red-900 selection:text-white">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-red-200 selection:text-red-950 dark:selection:bg-red-900 dark:selection:text-white">
       <div className="page-pt page-pb relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center">
         {isLoading && !letter ? (
           <div className="text-center space-y-2 py-12 animate-pulse">
-            <div className="text-xs font-mono text-white/50 tracking-widest uppercase">
+            <div className="text-xs font-mono text-muted-foreground tracking-widest uppercase">
               Loading your letter...
             </div>
           </div>
         ) : needsLogin ? (
-          <div className={`${shellCard} border-white/10 bg-[#0c0d12]/90`}>
-            <div className="inline-flex p-2.5 rounded-full bg-red-500/10 text-red-400">
+          <div className={`${shellCard} border-border bg-card/90`}>
+            <div className="inline-flex p-2.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
               <Lock className="w-5 h-5" />
             </div>
-            <p className="text-sm text-white/80">
+            <p className="text-sm text-foreground/80">
               Log in with the email address this capsule was sent to, to open it.
             </p>
             <Link
@@ -95,38 +95,38 @@ export default function UnsealLetterPage() {
             </Link>
           </div>
         ) : fetchError || !letter ? (
-          <div className={`${shellCard} border-red-500/20 bg-red-950/20`}>
-            <div className="inline-flex p-2.5 rounded-full bg-red-500/10 text-red-400">
+          <div className={`${shellCard} border-red-500/30 bg-red-50 dark:border-red-500/20 dark:bg-red-950/20`}>
+            <div className="inline-flex p-2.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
               <AlertCircle className="w-5 h-5" />
             </div>
-            <p className="text-xs sm:text-sm text-red-300 font-mono">
+            <p className="text-xs sm:text-sm text-red-700 dark:text-red-300 font-mono">
               {fetchError || "Letter not found."}
             </p>
             <Button
               variant="outline"
               size="sm"
               onClick={() => window.location.reload()}
-              className="text-xs border-white/10 text-white hover:bg-white/5 cursor-pointer"
+              className="text-xs border-border text-foreground hover:bg-muted cursor-pointer"
             >
               Retry Connection
             </Button>
           </div>
         ) : isServerMode && stillSealed ? (
-          <div className={`${shellCard} border-white/10 bg-[#0c0d12]/90`}>
-            <div className="inline-flex p-3.5 rounded-full bg-red-950/40 border border-red-800/40 text-red-500">
+          <div className={`${shellCard} border-border bg-card/90`}>
+            <div className="inline-flex p-3.5 rounded-full bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/40 dark:border-red-800/40 dark:text-red-500">
               <Lock className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-serif tracking-wide text-white">
+            <h2 className="text-2xl font-serif tracking-wide text-foreground">
               Still sealed
             </h2>
-            <p className="text-xs text-white/50 max-w-sm mx-auto">
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
               This capsule opens on{" "}
               {new Date(letter.deliverAt).toLocaleDateString()}.
             </p>
           </div>
         ) : isServerMode && message === null ? (
-          <div className={`${shellCard} border-red-500/20 bg-red-950/20`}>
-            <p className="text-xs sm:text-sm text-red-300 font-mono">
+          <div className={`${shellCard} border-red-500/30 bg-red-50 dark:border-red-500/20 dark:bg-red-950/20`}>
+            <p className="text-xs sm:text-sm text-red-700 dark:text-red-300 font-mono">
               This letter can&apos;t be opened right now. Please try again later.
             </p>
           </div>
@@ -139,39 +139,39 @@ export default function UnsealLetterPage() {
               onSubmit={handleLegacyDecrypt}
             />
             {legacyError && (
-              <p className="mt-3 text-center text-xs text-red-300 font-mono">
+              <p className="mt-3 text-center text-xs text-red-700 dark:text-red-300 font-mono">
                 {legacyError}
               </p>
             )}
           </>
         ) : (
-          /* আনলক হওয়ার পর মূল কন্টেন্ট */
-          <div className="rounded-2xl border border-red-900/30 bg-[#0c0d12]/95 backdrop-blur-xl p-6 sm:p-9 space-y-8 shadow-2xl animate-in fade-in zoom-in-95 duration-500">
-            <div className="flex justify-between items-center pb-4 border-b border-white/10">
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-red-400">
+          /* Main content after unlocking */
+          <div className="rounded-2xl border border-red-900/20 bg-card/95 dark:border-red-900/30 backdrop-blur-xl p-6 sm:p-9 space-y-8 shadow-2xl animate-in fade-in zoom-in-95 duration-500">
+            <div className="flex justify-between items-center pb-4 border-b border-border">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-red-600 dark:text-red-400">
                 <Sparkles className="w-3.5 h-3.5" /> Successfully Unsealed
               </span>
-              <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">
+              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                 {isServerMode ? "Encrypted at rest" : "Decrypted Locally"}
               </span>
             </div>
 
             <div className="py-2">
-              <p className="text-base sm:text-lg leading-relaxed text-[#fbf8f3] whitespace-pre-wrap font-serif">
+              <p className="text-base sm:text-lg leading-relaxed text-foreground whitespace-pre-wrap font-serif">
                 {message}
               </p>
             </div>
 
             <UnsealMediaViewer mediaUrls={mediaUrls} />
 
-            <div className="pt-4 border-t border-white/10 text-xs text-white/40 flex justify-between items-center font-mono text-[11px]">
+            <div className="pt-4 border-t border-border text-xs text-muted-foreground flex justify-between items-center font-mono text-[11px]">
               <span>To: {letter.recipientEmail}</span>
             </div>
           </div>
         )}
       </div>
 
-      {/* ইমেজ লাইটবক্স মডাল */}
+      {/* Image lightbox modal */}
       <ImageLightbox
         media={selectedMedia}
         onClose={() => setSelectedMedia(null)}

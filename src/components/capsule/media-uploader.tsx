@@ -24,8 +24,8 @@ interface MediaUploaderProps {
 
 type MediaType = 'image' | 'audio' | 'video' | 'file';
 
-// প্রতিটি ফাইলের সীমা। আসল সীমা হলো সব ফাইল মিলিয়ে ১০টি ও মোট ৫০ MB (pricing ক্যালকুলেটরের মতো)।
-// ছবি আপলোডের আগে ভেতরে ভেতরে কম্প্রেস হয় (prepare-attachments.ts); ইউজার ও পয়েন্ট আসল সাইজেই ধরা হয়।
+// Per-file limit. The real limit is 10 files and 50 MB total (same as the pricing calculator).
+// Images are compressed before upload (prepare-attachments.ts); the user and points use the original size.
 const SIZE_LIMITS = {
   video: MAX_ATTACHMENT_MB * BYTES_PER_MB,
   audio: MAX_ATTACHMENT_MB * BYTES_PER_MB,
@@ -111,8 +111,8 @@ export function MediaUploader({
   };
 
   /**
-   * ধরন অনুযায়ী আলাদা সংখ্যার সীমা নেই — pricing ক্যালকুলেটরের মতোই
-   * সব ধরন মিলিয়ে সর্বোচ্চ ১০টি ফাইল এবং মোট ৫০ MB (API-র সীমার সাথে মেলে)।
+   * No per-type count limits, same as the pricing calculator:
+   * max 10 files and 50 MB total across all types (matches the API).
    */
   const totalRemaining = MAX_ATTACHMENT_FILES - attachedFiles.length;
   const totalBytes = totalAttachmentBytes(attachedFiles);
@@ -134,7 +134,7 @@ export function MediaUploader({
       return;
     }
 
-    // প্রতি ফাইলের সাইজ + মোট সাইজ যাচাই
+    // Check per-file size and total size
     const validFiles: File[] = [];
     let runningBytes = totalBytes;
 
@@ -261,7 +261,7 @@ export function MediaUploader({
                       {config.label}
                     </span>
 
-                    <span className="mt-0.5 block text-[10px] text-zinc-500 dark:text-white/35">
+                    <span className="mt-0.5 block text-[10px] text-zinc-600 dark:text-white/35">
                       {count} added
                     </span>
                   </span>
@@ -276,11 +276,11 @@ export function MediaUploader({
       {attachedFiles.length > 0 && (
         <div className="rounded-xl border border-black/10 bg-black/[0.03] p-2.5 dark:border-white/10 dark:bg-black/20">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-white/40">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600 dark:text-white/40">
               Selected Files
             </span>
 
-            <span className="text-[10px] text-zinc-400 dark:text-white/30">
+            <span className="text-[10px] text-zinc-500 dark:text-white/30">
               {attachedFiles.length}/{MAX_ATTACHMENT_FILES} files ·{' '}
               {formatFileSize(totalBytes)} / {MAX_ATTACHMENT_MB} MB ·{' '}
               {getAttachmentPoints({
@@ -322,7 +322,7 @@ export function MediaUploader({
                       {file.name}
                     </p>
 
-                    <p className="text-[9px] text-zinc-500 dark:text-white/30">
+                    <p className="text-[9px] text-zinc-600 dark:text-white/30">
                       {formatFileSize(file.size)}
                     </p>
                   </div>
@@ -334,7 +334,7 @@ export function MediaUploader({
                     onClick={() =>
                       removeFile(index)
                     }
-                    className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition hover:bg-red-500/10 hover:text-red-600 dark:text-white/30 dark:hover:text-red-400"
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-500 transition hover:bg-red-500/10 hover:text-red-600 dark:text-white/30 dark:hover:text-red-400"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

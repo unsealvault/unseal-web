@@ -34,10 +34,10 @@ export const useRegister = () => {
         throw new Error(signUpData?.message || 'Registration failed.');
       }
 
-      toast.success(signUpData.message || 'Account created. Please check your email.');
+      toast.success('Account created! Check your email to verify it.');
       return signUpData;
     } catch (err: any) {
-      const message = err?.message || 'Registration failed!';
+      const message = err?.message || 'Registration failed. Please try again.';
       toast.error(message);
       throw err;
     } finally {
@@ -53,7 +53,7 @@ export const useRegister = () => {
 export const useVerifyEmail = () => {
   const [isLoading, setIsLoading] = useState(false);
 
-  // toast এখানে দেওয়া হয়নি — verify পেজ নিজেই ফলাফল দেখায়
+  // No toast here — the verify page shows the result
   const verify = async (token: string) => {
     setIsLoading(true);
     try {
@@ -79,10 +79,10 @@ export const useResendVerification = () => {
     try {
       const response = await resendVerificationEmail(email);
       const data = response?.resendVerificationEmail;
-      toast.success(data?.message || 'Verification email sent.');
+      toast.success('Verification email sent. Check your inbox.');
       return data;
     } catch (err: any) {
-      toast.error(err?.message || 'Could not send verification email.');
+      toast.error(err?.message || 'Could not send the email. Please try again.');
       throw err;
     } finally {
       setIsLoading(false);
@@ -92,7 +92,7 @@ export const useResendVerification = () => {
   return { resend, isLoading };
 };
 
-// ইমেইল আছে কি না API বলে না — সবসময় generic message; তাই সফল হলে পেজ নিজেই "check your inbox" দেখায়
+// API doesn't reveal whether the email exists — always a generic message; on success the page shows "check your inbox"
 export const useRequestPasswordReset = () => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -102,11 +102,11 @@ export const useRequestPasswordReset = () => {
       const response = await requestPasswordReset(email);
       const data = response?.requestPasswordReset;
       if (!data?.success) {
-        throw new Error(data?.message || 'Could not send the reset link.');
+        throw new Error(data?.message || 'Could not send the reset link. Please try again.');
       }
       return data;
     } catch (err: any) {
-      toast.error(err?.message || 'Could not send the reset link.');
+      toast.error(err?.message || 'Could not send the reset link. Please try again.');
       throw err;
     } finally {
       setIsLoading(false);
@@ -116,7 +116,7 @@ export const useRequestPasswordReset = () => {
   return { requestReset, isLoading };
 };
 
-// toast এখানে দেওয়া হয়নি — reset পেজ নিজেই ফলাফল দেখায়
+// No toast here — the reset page shows the result
 export const useResetPassword = () => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -144,10 +144,10 @@ export const useGoogleLogin = () => {
     setIsLoading(true);
     try {
       const result = await loginWithGoogleUser(idToken, referralCode);
-      toast.success(result?.loginWithGoogle?.message || 'Logged in successfully');
+      toast.success("Welcome! You're signed in.");
       return result;
     } catch (err: any) {
-      toast.error(err?.message || 'Google sign-in failed!');
+      toast.error(err?.message || 'Google sign-in failed. Please try again.');
       throw err;
     } finally {
       setIsLoading(false);
@@ -165,10 +165,10 @@ export const useLogin = () => {
     try {
       const result = await loginUser(email, password); 
       // console.log("Login result:", result.login.message);
-      toast.success(result?.login?.message,);
+      toast.success('Welcome back!');
       return result; 
     } catch (err: any) {
-      const message = err.message || "Login failed!";
+      const message = err.message || "Login failed. Please try again.";
       toast.error(message,);
       throw err;
     } finally {

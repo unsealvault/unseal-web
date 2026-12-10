@@ -131,11 +131,11 @@ export interface BonusCampaign {
   endsAt: string;
   pointsValidityDays: number;
   isActive: boolean;
-  // ইউজার-ভিত্তিক (myBonusCampaigns)
+  // User-facing (myBonusCampaigns)
   claimed?: boolean | null;
   canClaim?: boolean | null;
   claimNote?: string | null;
-  // অ্যাডমিন (adminBonusCampaigns)
+  // Admin (adminBonusCampaigns)
   claimedCount?: number | null;
 }
 

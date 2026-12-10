@@ -38,7 +38,7 @@ const EMPTY: FormState = {
   validityDays: "",
 };
 
-// ISO → <input type="datetime-local"> মান (ব্রাউজারের লোকাল সময়ে)
+// ISO → <input type="datetime-local"> value (in browser local time)
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";

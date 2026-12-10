@@ -77,7 +77,7 @@ const FaqSection = () => {
             <br className="hidden sm:inline" /> Questions
           </h2>
 
-          <p className="max-w-md text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
+          <p className="max-w-md text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm">
             Everything you need to know about letter encryption,
             time-lock protocols, and cryptographic keys.
           </p>
@@ -146,7 +146,7 @@ const FaqSection = () => {
 
                 {isOpen && (
                   <div className="border-t border-border/40 px-4 pb-5 pt-4 pl-12 sm:px-6 sm:pb-6 sm:pl-16">
-                    <p className="text-xs font-light leading-relaxed text-muted-foreground sm:text-sm">
+                    <p className="text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm">
                       {faq.answer}
                     </p>
                   </div>

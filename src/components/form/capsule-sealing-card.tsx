@@ -13,11 +13,11 @@ import {
 import type { SealPhase } from '@/lib/prepare-attachments';
 
 interface CapsuleSealingCardProps {
-  /** ইউজারের যুক্ত করা ফাইল (আসল সাইজে) */
+  /** Files added by the user (original size) */
   files: File[];
-  /** এখন কোন ধাপ চলছে */
+  /** Current step */
   phase: SealPhase;
-  /** `files`-এর একই ক্রমে প্রতিটি ফাইলের আপলোড অগ্রগতি (0–100) */
+  /** Upload progress (0–100) per file, in the same order as `files` */
   progress: number[];
 }
 
@@ -82,7 +82,7 @@ export function CapsuleSealingCard({
 }: CapsuleSealingCardProps) {
   const hasFiles = files.length > 0;
 
-  /* ---------- অগ্রগতি (ফাইলের সাইজ অনুযায়ী ওজন করা) ---------- */
+  /* ---------- Progress (weighted by file size) ---------- */
   const totalBytes = files.reduce((sum, f) => sum + f.size, 0) || 1;
   const doneBytes = files.reduce(
     (sum, f, i) => sum + f.size * ((progress[i] ?? 0) / 100),
@@ -93,10 +93,10 @@ export function CapsuleSealingCard({
   const isFinalizing = phase === 'finalizing';
   const overall = hasFiles && isFinalizing ? 100 : Math.round(fraction * 100);
 
-  // আপলোডের আগে (প্রস্তুতি) বা ফাইল না থাকলে সঠিক শতাংশ জানা নেই → ঘুরন্ত রিং
+  // Before upload (preparing) or with no files the exact percent is unknown → spinning ring
   const isDeterminate = hasFiles && (phase === 'uploading' || isFinalizing);
 
-  /* ---------- আপলোড শুরুর পর কত সময় গেল (ETA-র জন্য) ---------- */
+  /* ---------- Time since upload started (for ETA) ---------- */
   const [uploadSeconds, setUploadSeconds] = useState(0);
 
   useEffect(() => {
@@ -115,7 +115,7 @@ export function CapsuleSealingCard({
     ? Math.max(1, Math.ceil((uploadSeconds * (1 - fraction)) / fraction))
     : 0;
 
-  /* ---------- লেখা ---------- */
+  /* ---------- Text ---------- */
   const copy = !hasFiles
     ? {
         title: 'Sealing your letter…',
@@ -209,24 +209,24 @@ export function CapsuleSealingCard({
         </div>
       </div>
 
-      {/* শতাংশ */}
+      {/* Percent */}
       <p className="mt-3 h-4 font-mono text-xs tabular-nums text-rose-700 dark:text-rose-200/90">
         {isDeterminate ? `${overall}%` : ''}
       </p>
 
-      {/* শিরোনাম (স্ক্রিন রিডার এটাই ঘোষণা করে) */}
+      {/* Title (announced by screen readers) */}
       <div className="mt-3 space-y-2" role="status" aria-live="polite">
         <h2 className="text-[22px] font-medium leading-tight tracking-tight text-zinc-900 dark:text-white">
           {copy.title}
         </h2>
-        <p className="mx-auto max-w-[320px] text-[13px] leading-relaxed text-zinc-600 dark:text-white/65">
+        <p className="mx-auto max-w-[320px] text-[13px] leading-relaxed text-zinc-700 dark:text-white/65">
           {copy.hint}
         </p>
       </div>
 
       {hasFiles && (
         <>
-          {/* ধাপ: Prepare → Upload → Seal */}
+          {/* Steps: Prepare → Upload → Seal */}
           <ol className="mx-auto mt-5 flex max-w-[280px] items-center">
             {STEPS.map((step, i) => {
               const done = i < currentStep;
@@ -253,7 +253,7 @@ export function CapsuleSealingCard({
                       className={`text-[11px] ${
                         active || done
                           ? 'font-medium text-zinc-900 dark:text-white'
-                          : 'text-zinc-500 dark:text-white/40'
+                          : 'text-zinc-600 dark:text-white/40'
                       }`}
                     >
                       {step.label}
@@ -272,9 +272,9 @@ export function CapsuleSealingCard({
             })}
           </ol>
 
-          {/* মোট অগ্রগতি বার */}
+          {/* Overall progress bar */}
           <div className="mt-5 text-left">
-            <div className="mb-1.5 flex items-center justify-between text-[11px] tabular-nums text-zinc-500 dark:text-white/50">
+            <div className="mb-1.5 flex items-center justify-between text-[11px] tabular-nums text-zinc-600 dark:text-white/50">
               <span>
                 {formatBytes(doneBytes)} of {formatBytes(totalBytes)}
               </span>
@@ -301,7 +301,7 @@ export function CapsuleSealingCard({
             </div>
           </div>
 
-          {/* ফাইলভিত্তিক তালিকা */}
+          {/* Per-file list */}
           <ul className="mt-4 space-y-1.5 text-left">
             {visibleFiles.map((file, index) => {
               const meta = TYPE_META[getType(file)];
@@ -326,7 +326,7 @@ export function CapsuleSealingCard({
                       <p className="truncate text-xs text-zinc-800 dark:text-white/80">
                         {file.name}
                       </p>
-                      <span className="shrink-0 text-[10px] tabular-nums text-zinc-500 dark:text-white/40">
+                      <span className="shrink-0 text-[10px] tabular-nums text-zinc-600 dark:text-white/40">
                         {formatBytes(file.size)}
                       </span>
                     </div>
@@ -344,7 +344,7 @@ export function CapsuleSealingCard({
                       aria-label="Uploaded"
                     />
                   ) : (
-                    <span className="w-8 shrink-0 text-right text-[10px] tabular-nums text-zinc-500 dark:text-white/40">
+                    <span className="w-8 shrink-0 text-right text-[10px] tabular-nums text-zinc-600 dark:text-white/40">
                       {pct}%
                     </span>
                   )}
@@ -354,12 +354,12 @@ export function CapsuleSealingCard({
           </ul>
 
           {hiddenCount > 0 && (
-            <p className="mt-1.5 text-left text-[11px] text-zinc-500 dark:text-white/45">
+            <p className="mt-1.5 text-left text-[11px] text-zinc-600 dark:text-white/45">
               and {hiddenCount} more {hiddenCount === 1 ? 'file' : 'files'}
             </p>
           )}
 
-          <p className="mt-4 flex items-start justify-center gap-1.5 text-[11px] leading-relaxed text-zinc-500 dark:text-white/50">
+          <p className="mt-4 flex items-start justify-center gap-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-white/50">
             <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
             <span>
               {hasHeavyMedia

@@ -41,20 +41,20 @@ export function DeleteAccountCard() {
     try {
       await deleteAccount(password);
     } catch (err) {
-      // ভুল পাসওয়ার্ড ইত্যাদি — ফর্মেই দেখাই, অ্যাকাউন্ট আগের মতোই আছে
+      // Wrong password etc. — show it in the form; the account is unchanged
       setError(getGraphQLErrorMessage(err, "Could not delete your account."));
       return;
     }
 
-    // API নিজেই auth cookie মুছে দিয়েছে; এখন লোকাল state পরিষ্কার করে হোমে
+    // The API already cleared the auth cookies; now clear local state and go home
     try {
-      await logout(); // Next host-এ বাড়তি cookie থাকলে
+      await logout(); // Extra cookies on the Next host, if any
       await apolloClient.clearStore();
     } catch (cleanupError) {
       console.error("Post-delete cleanup failed:", cleanupError);
     }
     setUser(null);
-    toast.success("Your account has been deleted.");
+    toast.success("Your account has been deleted. Take care!");
     router.replace("/");
     router.refresh();
   };
@@ -68,7 +68,7 @@ export function DeleteAccountCard() {
             Delete Account
           </h3>
           <p className="text-xs text-rose-700/85 dark:text-rose-300/70 mt-1">
-            Permanently delete your account and personal details. This cannot be undone.
+            Permanently delete your account and personal details. This cannot be undone. You can sign up again later with the same email, but it will be a new, empty account and the signup bonus is not given a second time.
           </p>
         </div>
       </div>

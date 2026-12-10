@@ -1,8 +1,8 @@
-// graphql-error.ts - GraphQL এরর থেকে ইউজারকে দেখানোর মতো মেসেজ বের করা।
+// graphql-error.ts - Extract a user-facing message from GraphQL errors.
 //
-// কেন দরকার: API-তে class-validator ফেল করলে Nest-এর GraphQL এরর-এর `message` হয়
-// "Bad Request Exception"; আসল মেসেজগুলো থাকে extensions.originalError.message-এ (অ্যারে)।
-// Apollo Client v4-এ এরর লিস্ট `errors`-এ, v3-এ `graphQLErrors`-এ — দুটোই দেখা হয়।
+// Why: when class-validator fails in the API, Nest's GraphQL error `message` is
+// "Bad Request Exception"; the real messages are in extensions.originalError.message (array).
+// Apollo Client v4 puts the error list in `errors`, v3 in `graphQLErrors` — both are checked.
 
 interface GqlErrorLike {
   message?: string;
