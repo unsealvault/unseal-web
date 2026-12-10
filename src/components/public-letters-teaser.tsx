@@ -1,33 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  ArrowUpRight,
-  CalendarCheck,
-  FileText,
-  Globe,
-  Hourglass,
-} from "lucide-react";
+import { ArrowUpRight, Globe } from "lucide-react";
 import { usePublicLetters } from "@/hooks/use-letter";
 import {
   PublicLetter,
   PublicLetterItem,
-  formatShortDate,
   mapLetterToPublicItem,
 } from "@/app/(main)/(home)/public-letters/_components/types";
 import PublicLetterPreviewCard from "@/app/(main)/(home)/public-letters/_components/PublicLetterPreviewCard";
+import PublicLetterModal from "@/app/(main)/(home)/public-letters/_components/PublicLetterModal";
 
-const PREVIEW_COUNT = 3;
+// Only one featured letter is shown for now
+const PREVIEW_COUNT = 1;
 
 const PublicLettersTeaser = () => {
-  const router = useRouter();
   const { letters: publicLetters } = usePublicLetters();
 
   const [preview, setPreview] = useState<PublicLetterItem[]>([]);
   // Starts as true so the section never flashes before the first mapping finishes
   const [isMapping, setIsMapping] = useState(true);
+  // Letter currently open in the modal
+  const [selectedLetter, setSelectedLetter] = useState<PublicLetterItem | null>(
+    null
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -71,36 +68,6 @@ const PublicLettersTeaser = () => {
     };
   }, [publicLetters]);
 
-  // Real stats computed from the public letters returned by the API
-  const stats = useMemo(() => {
-    const rawList = Array.isArray(publicLetters)
-      ? (publicLetters as unknown as PublicLetter[])
-      : [];
-
-    if (rawList.length === 0) return null;
-
-    const DAY = 1000 * 60 * 60 * 24;
-    let longestDays = 0;
-    let latestUnsealed = 0;
-
-    for (const item of rawList) {
-      const created = new Date(item.createdAt).getTime();
-      const deliver = new Date(item.deliverAt).getTime();
-      if (Number.isNaN(created) || Number.isNaN(deliver)) continue;
-
-      longestDays = Math.max(longestDays, Math.round((deliver - created) / DAY));
-      latestUnsealed = Math.max(latestUnsealed, deliver);
-    }
-
-    return {
-      total: rawList.length,
-      longestDays: Math.max(1, longestDays),
-      latestUnsealed: latestUnsealed
-        ? formatShortDate(new Date(latestUnsealed).toISOString())
-        : "—",
-    };
-  }, [publicLetters]);
-
   const hasPublicLetters =
     Array.isArray(publicLetters) && publicLetters.length > 0;
 
@@ -126,7 +93,7 @@ const PublicLettersTeaser = () => {
             </div>
 
             <h2 className="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-              Letters unlocked from the past
+              A letter unlocked from the past
             </h2>
 
             <p className="max-w-2xl text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm">
@@ -147,68 +114,29 @@ const PublicLettersTeaser = () => {
           </div>
         </div>
 
-        {/* Public letters */}
-        <div className="mt-8">
+        {/* Single featured letter, centered */}
+        <div className="mx-auto mt-8 w-full max-w-xl">
           {showLoader ? (
             <div className="rounded-2xl border border-border/60 bg-card/40 px-6 py-14 text-center text-xs font-mono text-muted-foreground">
-              Loading unsealed public letters...
+              Loading unsealed public letter...
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {preview.map((item) => (
-                <PublicLetterPreviewCard
-                  key={item.id}
-                  letter={item}
-                  onSelect={() => router.push("/public-letters")}
-                />
-              ))}
-            </div>
+            preview.map((item) => (
+              <PublicLetterPreviewCard
+                key={item.id}
+                letter={item}
+                onSelect={setSelectedLetter}
+              />
+            ))
           )}
         </div>
-
-        {/* Real stats */}
-        {stats && (
-          <div className="mt-8 grid grid-cols-1 gap-3 border-t border-border/60 pt-6 sm:grid-cols-3 sm:gap-4">
-            <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-card/40 px-4 py-3">
-              <FileText className="size-4 text-[#991b1b] dark:text-rose-400" />
-              <div>
-                <p className="text-[10px] font-mono tracking-wider text-muted-foreground">
-                  UNSEALED LETTERS
-                </p>
-                <p className="text-xs font-medium text-foreground">
-                  {stats.total.toLocaleString()} public{" "}
-                  {stats.total === 1 ? "capsule" : "capsules"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-card/40 px-4 py-3">
-              <Hourglass className="size-4 text-[#991b1b] dark:text-rose-400" />
-              <div>
-                <p className="text-[10px] font-mono tracking-wider text-muted-foreground">
-                  LONGEST WAIT
-                </p>
-                <p className="text-xs font-medium text-foreground">
-                  {stats.longestDays.toLocaleString()}{" "}
-                  {stats.longestDays === 1 ? "day" : "days"} sealed
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-card/40 px-4 py-3">
-              <CalendarCheck className="size-4 text-[#991b1b] dark:text-rose-400" />
-              <div>
-                <p className="text-[10px] font-mono tracking-wider text-muted-foreground">
-                  LATEST UNSEALED
-                </p>
-                <p className="text-xs font-medium text-foreground">
-                  {stats.latestUnsealed}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Read the letter without leaving the homepage */}
+      <PublicLetterModal
+        letter={selectedLetter}
+        onClose={() => setSelectedLetter(null)}
+      />
     </section>
   );
 };

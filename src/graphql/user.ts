@@ -10,6 +10,7 @@ export const GET_MY_PROFILE = gql`
       name
       email
       createdAt
+      profilePhoto
       penName
       bio
       backupEmail
@@ -41,6 +42,25 @@ export const UPDATE_MY_PROFILE = gql`
       penName
       bio
       backupEmail
+    }
+  }
+`;
+
+// Both return _id + profilePhoto, so the Apollo cache updates the profile page and the navbar avatar.
+export const UPDATE_MY_PROFILE_PHOTO = gql`
+  mutation UpdateMyProfilePhoto($input: UpdateProfilePhotoInput!) {
+    updateMyProfilePhoto(input: $input) {
+      _id
+      profilePhoto
+    }
+  }
+`;
+
+export const REMOVE_MY_PROFILE_PHOTO = gql`
+  mutation RemoveMyProfilePhoto {
+    removeMyProfilePhoto {
+      _id
+      profilePhoto
     }
   }
 `;

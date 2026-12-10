@@ -3,7 +3,7 @@ export interface IUser {
   name: string;
   email: string;
   role: string;
-  profilePhoto: string;
+  profilePhoto?: string | null;
   status: string;
   createdAt: string;
   updatedAt: string;
@@ -20,6 +20,7 @@ export interface IUserProfile {
   name?: string | null;
   email: string;
   createdAt: string;
+  profilePhoto?: string | null;
   penName?: string | null;
   bio?: string | null;
   backupEmail?: string | null;

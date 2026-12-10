@@ -15,6 +15,14 @@ export const ourFileRouter = {
   }).onUploadComplete(async ({ file }) => {
     return { url: file.ufsUrl };
   }),
+
+  // Profile photo: one image, max 4 MB. Keep this <= the API's PROFILE_PHOTO_MAX_BYTES (4 MB).
+  // The API re-checks host, file type and size before it saves the link.
+  profilePhoto: f({
+    image: { maxFileSize: "4MB", maxFileCount: 1 },
+  }).onUploadComplete(async ({ file }) => {
+    return { url: file.ufsUrl };
+  }),
 } satisfies FileRouter;
 
 export type OurFileRouter = typeof ourFileRouter;

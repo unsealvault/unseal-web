@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import {
   CHANGE_MY_PASSWORD,
@@ -7,7 +8,9 @@ import {
   DELETE_MY_ACCOUNT,
   GET_MY_LETTER_STATS,
   GET_MY_PROFILE,
+  REMOVE_MY_PROFILE_PHOTO,
   UPDATE_MY_PREFERENCES,
+  UPDATE_MY_PROFILE_PHOTO,
   SUSPEND_USER,
   UNSUSPEND_USER,
   UPDATE_MY_PROFILE,
@@ -20,6 +23,7 @@ import type {
   UpdatePreferencesInput,
   UpdateProfileInput,
 } from "@/types";
+import { uploadProfilePhoto } from "@/lib/profile-photo";
 
 // ---------- Queries ----------
 
@@ -71,6 +75,43 @@ export const useUpdateProfile = () => {
   };
 
   return { updateProfile, isLoading: loading };
+};
+
+type PhotoFields = Pick<IUserProfile, "_id" | "profilePhoto">;
+
+// Uploads the image to UploadThing, then saves the returned link through the API.
+// The API deletes the previous photo from UploadThing by itself.
+export const useUpdateProfilePhoto = () => {
+  const [isUploading, setIsUploading] = useState(false);
+  const [mutate, { loading }] = useMutation<
+    { updateMyProfilePhoto: PhotoFields },
+    { input: { url: string } }
+  >(UPDATE_MY_PROFILE_PHOTO);
+
+  const updatePhoto = async (file: File) => {
+    setIsUploading(true);
+    try {
+      const url = await uploadProfilePhoto(file);
+      const res = await mutate({ variables: { input: { url } } });
+      return res.data?.updateMyProfilePhoto.profilePhoto ?? null;
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return { updatePhoto, isLoading: isUploading || loading };
+};
+
+export const useRemoveProfilePhoto = () => {
+  const [mutate, { loading }] = useMutation<{
+    removeMyProfilePhoto: PhotoFields;
+  }>(REMOVE_MY_PROFILE_PHOTO);
+
+  const removePhoto = async () => {
+    await mutate();
+  };
+
+  return { removePhoto, isLoading: loading };
 };
 
 export const useUpdatePreferences = () => {

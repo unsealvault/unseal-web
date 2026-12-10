@@ -133,7 +133,7 @@ const PublicLetterModal = ({ letter, onClose }: PublicLetterModalProps) => {
               </span>
               <div className="leading-tight">
                 <span className="block text-[9px] text-muted-foreground sm:text-[10px]">
-                  AUTHORED BY
+                  Author By
                 </span>
                 <span className="block font-medium text-foreground">
                   {letter.authorName}

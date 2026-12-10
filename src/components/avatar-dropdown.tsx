@@ -34,7 +34,8 @@ export function AvatarDropdown() {
 
   // console.log("NavDropdownMenu:", user);
 
-  const initials = user?.name
+  // name can be empty (e.g. some Google accounts), so fall back to the email
+  const initials = (user?.name?.trim() || user?.email || 'U')
     .split(' ')
     .map((n: string) => n[0])
     .join('')
@@ -73,9 +74,10 @@ export function AvatarDropdown() {
       >
         <Avatar className="size-9 sm:size-10 border-2 border-amber-800/80">
           <AvatarImage
-            src={user?.profilePhoto}
+            src={user?.profilePhoto ?? undefined}
             alt={user?.name}
             className="object-cover"
+            referrerPolicy="no-referrer"
           />
 
           <AvatarFallback className="bg-red-100 text-red-900 dark:bg-red-900/50 dark:text-zinc-200 font-medium text-xs">

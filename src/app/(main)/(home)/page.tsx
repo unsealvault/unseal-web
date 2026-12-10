@@ -13,12 +13,12 @@ export default function HomePage() {
       <ComposeFocus />
       <section className="relative">
         <UnsealHero />
-        <HowItWorks />
-        <EncryptionPage />
         <PublicLettersTeaser />
+        <EncryptionPage />
+        <HowItWorks />
+        <PricingSection /> 
         <FaqSection />
         <QuoteBanner />
-        <PricingSection /> 
       </section>
     </div>
   );

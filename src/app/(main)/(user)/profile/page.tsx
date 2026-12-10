@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { AlertCircle, Bell, KeyRound, Lock, ShieldCheck, User } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useMyLetterStats, useMyProfile } from "@/hooks/use-user";
 import { GeneralTab } from "./_components/general-tab";
+import { ProfilePhotoCard } from "./_components/profile-photo-card";
 import { PreferencesTab } from "./_components/preferences-tab";
 import { ProfileSkeleton } from "./_components/profile-skeleton";
 import { SecurityTab } from "./_components/security-tab";
@@ -66,13 +68,20 @@ export default function UserProfilePage() {
             {/* Top Profile Overview Card */}
             <div className="bg-white/90 dark:bg-zinc-900/50 border border-zinc-200/90 dark:border-zinc-800/80 backdrop-blur-xl rounded-2xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm dark:shadow-none">
               <div className="flex items-center gap-5">
-                {/* Wax Seal Avatar */}
+                {/* Profile photo (display only; change it from the Profile Photo card below) */}
                 <div className="relative">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-rose-700 via-rose-900 to-zinc-950 border-2 border-rose-500/40 flex items-center justify-center shadow-[0_0_25px_rgba(225,29,72,0.25)]">
-                    <span className="font-serif text-3xl font-bold text-rose-100 tracking-wider">
+                  <Avatar className="size-20 border-2 border-rose-500/40 shadow-[0_0_25px_rgba(225,29,72,0.25)]">
+                    {profile.profilePhoto && (
+                      <AvatarImage
+                        src={profile.profilePhoto}
+                        alt={`${displayName} profile photo`}
+                        referrerPolicy="no-referrer"
+                      />
+                    )}
+                    <AvatarFallback className="bg-gradient-to-br from-rose-700 via-rose-900 to-zinc-950 font-serif text-3xl font-bold text-rose-100 tracking-wider">
                       {initial}
-                    </span>
-                  </div>
+                    </AvatarFallback>
+                  </Avatar>
                   <span
                     title="Signed in"
                     className="absolute -bottom-1 -right-1 bg-white dark:bg-zinc-950 border border-emerald-500/40 p-1.5 rounded-full text-emerald-600 dark:text-emerald-400"
@@ -160,7 +169,16 @@ export default function UserProfilePage() {
               ))}
             </div>
 
-            {activeTab === "general" && <GeneralTab key={profile._id} profile={profile} />}
+            {activeTab === "general" && (
+              <div className="space-y-6">
+                <ProfilePhotoCard
+                  photo={profile.profilePhoto}
+                  initial={initial}
+                  name={displayName}
+                />
+                <GeneralTab key={profile._id} profile={profile} />
+              </div>
+            )}
             {activeTab === "security" && <SecurityTab />}
             {activeTab === "preferences" && (
               <PreferencesTab key={profile._id} initial={profile.preferences} />

@@ -40,7 +40,8 @@ export const GET_PUBLIC_LETTERS_QUERY = gql`
     audio
     videos
     files
-    createdAt 
+    createdAt
+    deliverAt
     }
   }
 `;

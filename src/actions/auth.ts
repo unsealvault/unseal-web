@@ -13,7 +13,7 @@ type GetMeQuery = {
     name: string;
     email: string;
     role: string;
-    profilePhoto?: string;
+    profilePhoto?: string | null;
     status: boolean;
     createdAt: string;
     updatedAt: string;
