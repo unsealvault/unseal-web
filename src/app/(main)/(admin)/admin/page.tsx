@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Loader2, Search } from "lucide-react";
-import { toast } from "sonner";
+import { toast, confirmDialog } from "@/lib/toast";
 import { useAdminUsers, useSetUserSuspended } from "@/hooks/use-user";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
 import { AdminNav } from "./_components/admin-nav";
@@ -19,7 +19,15 @@ const Admin = () => {
     const question = suspend
       ? `Suspend ${email}? They will be signed out immediately and cannot log in until restored.`
       : `Restore access for ${email}?`;
-    if (!window.confirm(question)) return;
+    if (
+      !(await confirmDialog({
+        title: suspend ? "Suspend user?" : "Restore user?",
+        message: question,
+        confirmText: suspend ? "Suspend" : "Restore",
+        destructive: suspend,
+      }))
+    )
+      return;
 
     setPendingId(id);
     try {

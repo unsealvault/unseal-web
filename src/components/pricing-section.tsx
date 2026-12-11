@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ArrowRight, Check, Gift, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { scrollToForm } from '@/lib/scroll-to-form';

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Loader2, Mail, Save, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useUpdateProfile } from "@/hooks/use-user";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
 import { useUser } from "@/providers/user.provider";

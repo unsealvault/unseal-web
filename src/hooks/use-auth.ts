@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toast } from 'sonner';   
+import { toast } from '@/lib/toast';   
 import { useQuery } from "@apollo/client/react"; 
 import { IUser } from '@/types'; 
 import {

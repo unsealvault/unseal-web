@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useUpdatePreferences } from "@/hooks/use-user";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
 import type { IUserPreferences } from "@/types";

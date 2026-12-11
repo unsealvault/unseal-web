@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Camera, Loader2, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast, confirmDialog } from "@/lib/toast";
 import {
   Avatar,
   AvatarFallback,
@@ -54,7 +54,15 @@ export function ProfilePhotoEditor({ photo, initial, name }: ProfilePhotoEditorP
 
   const handleRemove = async () => {
     if (busy) return;
-    if (!window.confirm("Remove your profile photo?")) return;
+    if (
+      !(await confirmDialog({
+        title: "Remove photo?",
+        message: "Remove your profile photo?",
+        confirmText: "Remove",
+        destructive: true,
+      }))
+    )
+      return;
 
     try {
       await removePhoto();

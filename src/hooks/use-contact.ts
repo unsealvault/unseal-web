@@ -1,7 +1,7 @@
 "use client";
 import { SEND_CONTACT_MESSAGE } from "@/graphql/contact";
 import { useMutation } from "@apollo/client/react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export type ContactTopic =
   | "General Support"

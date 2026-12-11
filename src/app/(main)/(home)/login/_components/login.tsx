@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import Link from 'next/link';
+import { AuthSwitch } from '@/components/auth-switch';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Sparkles } from 'lucide-react';
@@ -72,6 +73,9 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
             {/* Main Container */}
             <div className="page-pt page-pb relative z-10 w-full max-w-lg mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center">
                 <div className="rounded-2xl border border-border/80 bg-card text-card-foreground p-7 sm:p-9 shadow-xl shadow-black/5 dark:shadow-2xl dark:shadow-black/60 space-y-6">
+
+                    {/* Log In / Register switch */}
+                    <AuthSwitch active="login" redirect={redirect} />
 
                     {/* Header */}
                     <div className="space-y-1.5 text-center">
@@ -186,15 +190,6 @@ const LoginPage = ({ redirect }: LoginPageProps) => {
                         </div>
                     </ReusableForm>
 
-                    {/* Footer Card */}
-                    <div className="pt-2 border-t border-border/60 text-center space-y-2.5">
-                        <p className="text-xs text-muted-foreground">
-                            Don&apos;t have an account?{' '}
-                            <Link href="/register" className="text-[#991b1b] dark:text-rose-400 font-medium hover:underline">
-                                Create Account
-                            </Link>
-                        </p>
-                    </div>
 
                 </div>
             </div>

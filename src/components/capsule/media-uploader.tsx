@@ -1,6 +1,7 @@
 // components/media-uploader.tsx
 'use client';
 
+import { toast } from '@/lib/toast';
 import { ChangeEvent, useRef } from 'react';
 import {
   BYTES_PER_MB,
@@ -129,7 +130,7 @@ export function MediaUploader({
     }
 
     if (totalRemaining <= 0) {
-      alert(`You can attach up to ${MAX_ATTACHMENT_FILES} files in total.`);
+      toast.warning(`You can attach up to ${MAX_ATTACHMENT_FILES} files in total.`);
       event.target.value = '';
       return;
     }
@@ -140,7 +141,7 @@ export function MediaUploader({
 
     for (const file of files) {
       if (file.size > SIZE_LIMITS[type]) {
-        alert(
+        toast.error(
           `"${file.name}" is too large! Maximum allowed size for ${type} is ${formatFileSize(
             SIZE_LIMITS[type],
           )}.`,
@@ -151,7 +152,7 @@ export function MediaUploader({
       const nextBytes = runningBytes + file.size;
 
       if (nextBytes > totalLimitBytes) {
-        alert(
+        toast.error(
           `"${file.name}" can't be added: all attachments together can be at most ${MAX_ATTACHMENT_MB} MB.`,
         );
         continue;
@@ -164,7 +165,7 @@ export function MediaUploader({
     const selectedFiles = validFiles.slice(0, totalRemaining);
 
     if (validFiles.length > totalRemaining) {
-      alert(`You can attach up to ${MAX_ATTACHMENT_FILES} files in total.`);
+      toast.warning(`You can attach up to ${MAX_ATTACHMENT_FILES} files in total.`);
     }
 
     if (selectedFiles.length > 0) {

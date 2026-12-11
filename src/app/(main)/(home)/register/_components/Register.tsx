@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AuthSwitch } from '@/components/auth-switch';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Gift, MailCheck } from 'lucide-react';
 import { FieldValues, SubmitHandler } from 'react-hook-form'; 
@@ -139,6 +140,9 @@ const Register = () => {
                     ) : (
                         <>
 
+                    {/* Log In / Register switch */}
+                    <AuthSwitch active="register" />
+
                     {/* Header */}
                     <div className="space-y-1.5 text-center">
                         <h1 className="text-2xl font-serif font-medium tracking-tight text-foreground">
@@ -151,7 +155,7 @@ const Register = () => {
 
                     {/* Error Notice */}
                     {error && (
-                        <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-rose-300 text-xs text-center font-mono">
+                        <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-rose-600 text-xs text-center font-mono">
                             {error}
                         </div>
                     )}
@@ -247,15 +251,6 @@ const Register = () => {
                     </p>
 
 
-                    {/* Footer Card */}
-                    <div className="pt-2 border-t border-border/60 text-center space-y-2.5">
-                        <p className="text-xs text-muted-foreground">
-                            Already have an account?{' '}
-                            <Link href="/login" className="text-[#991b1b] dark:text-rose-400 font-medium hover:underline">
-                                Log In
-                            </Link>
-                        </p>
-                    </div>
                         </>
                     )}
                 </div>

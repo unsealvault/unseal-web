@@ -2,7 +2,7 @@
 
 import { Check, Copy, Link2, Users } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import { Button } from '@/components/ui/button';
 import { useMyReferral } from '@/hooks/use-points';

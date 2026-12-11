@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { logout } from "@/actions/auth";
 import { useDeleteAccount } from "@/hooks/use-user";
 import { apolloClient } from "@/lib/apollo-client";

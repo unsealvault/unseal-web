@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarClock, Cake, CheckCircle2, Loader2, PartyPopper } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import { Button } from '@/components/ui/button';
 import { useClaimBonus, useMyBonusCampaigns } from '@/hooks/use-points';

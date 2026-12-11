@@ -16,7 +16,7 @@ import {
 import { MY_POINTS } from "@/graphql/points";
 import { SealLetterData, UserLetter } from "@/types";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const useSealLetter = () => {
   const [sealLetterMutation, { loading: isLoading }] = useMutation<

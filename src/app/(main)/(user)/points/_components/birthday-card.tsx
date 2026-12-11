@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Cake, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast, confirmDialog } from '@/lib/toast';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,9 +36,11 @@ export function BirthdayCard() {
   const handleSave = async () => {
     if (!value) return;
     if (
-      !window.confirm(
-        `Save ${formatBirthDate(value)} as your birth date? It cannot be changed later.`,
-      )
+      !(await confirmDialog({
+        title: 'Save birth date?',
+        message: `Save ${formatBirthDate(value)} as your birth date? It cannot be changed later.`,
+        confirmText: 'Save',
+      }))
     ) {
       return;
     }

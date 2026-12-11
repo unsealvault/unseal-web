@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Globe2, Loader2, Mail, Settings2, Trash2, Unlock } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast, confirmDialog } from "@/lib/toast";
 
 import {
   useAdminCampaigns,
@@ -166,7 +166,15 @@ const CampaignsAdmin = () => {
     const question = next
       ? `Enable "${c.title}" again?`
       : `Disable "${c.title}"? Users will no longer be able to claim it. Points already claimed are not affected.`;
-    if (!window.confirm(question)) return;
+    if (
+      !(await confirmDialog({
+        title: next ? "Enable campaign?" : "Disable campaign?",
+        message: question,
+        confirmText: next ? "Enable" : "Disable",
+        destructive: !next,
+      }))
+    )
+      return;
 
     setPendingId(c._id);
     try {
