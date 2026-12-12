@@ -99,7 +99,7 @@ const FaqSection = () => {
               size="sm"
               className="h-9 cursor-pointer rounded-full px-4 text-xs font-mono"
             >
-              <Link href="mailto:support@unseal.com" target="_blank" rel="noopener noreferrer">
+              <Link href="/contact" className="flex items-center gap-2">
                 Contact Support
               </Link>
             </Button>

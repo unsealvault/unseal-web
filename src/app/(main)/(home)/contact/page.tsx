@@ -276,7 +276,7 @@ const ContactPage = () => {
                 <p>
                   <strong className="text-foreground font-medium">Address:</strong>{" "}
                   <span className="font-mono text-foreground">
-                    Chattogram, Bangladesh.
+                    Kadalpur, Raozan, Chattogram, Bangladesh.
                   </span>
                 </p>
                 <p>
