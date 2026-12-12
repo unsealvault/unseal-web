@@ -178,8 +178,7 @@ const PrivacyPage = () => {
             </ul>
 
             <p className="text-xs sm:text-sm font-medium text-foreground pt-1">
-              We never sell your personal data, run invasive ad trackers, or scan private capsule
-              contents for advertising.
+              We never sell your personal data or scan private capsule contents for advertising.
             </p>
           </section>
 

@@ -20,8 +20,7 @@ const WRAPPER =
 const LINK =
   'font-medium underline underline-offset-2 text-[#991b1b] dark:text-rose-400';
 
-export function PointsCostSummary({
-  isLoggedIn,
+export function PointsCostSummary({ 
   balance,
   spend,
   limitError,
