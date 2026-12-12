@@ -1,5 +1,8 @@
 // components/footer.tsx (column layout)
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import UnsealLogo from "./UnsealLogo";
 
 const COLUMNS = [
@@ -40,6 +43,12 @@ const SOCIAL_LINKS = [
 ];
 
 export function Footer() {
+  const pathname = usePathname();
+
+  // Active when on the link's page or any page below it
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
   return (
     <footer className="relative w-full overflow-hidden border-t border-border/40 bg-background text-foreground transition-colors duration-300">
       {/* Soft red glow */}
@@ -52,7 +61,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12 md:gap-x-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-6">
-            <Link href="/" className="inline-flex items-center gap-3.5">
+            <Link href="/" className="inline-flex items-center gap-3.5 transition-opacity duration-200 hover:opacity-80">
               <div className="relative size-12">
                 <UnsealLogo />
               </div>
@@ -95,16 +104,31 @@ export function Footer() {
                 {col.title}
               </h3>
               <ul className="mt-4 space-y-3">
-                {col.links.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
+                {col.links.map((l) => {
+                  const active = isActive(l.href);
+                  return (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`group relative inline-flex items-center text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#991b1b] ${
+                          active
+                            ? "font-medium text-[#991b1b] dark:text-rose-400"
+                            : "text-muted-foreground hover:translate-x-0.5 hover:text-[#991b1b] dark:hover:text-rose-400"
+                        }`}
+                      >
+                        {l.label}
+                        {/* Underline: grows on hover, stays full on the active page */}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -bottom-0.5 left-0 h-px bg-current transition-all duration-300 ${
+                            active ? "w-full" : "w-0 group-hover:w-full"
+                          }`}
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           ))}
