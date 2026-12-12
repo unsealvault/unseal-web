@@ -11,6 +11,8 @@ import {
   Calendar,
   Mail,
   ArrowLeft,
+  Globe,
+  Scale,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -59,7 +61,7 @@ const PrivacyPage = () => {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Dec 9, 2026</span>
+              <span>Updated: Dec 12, 2026</span>
             </div>
           </div>
 
@@ -259,6 +261,78 @@ When you buy Unseal Points, payment credentials (such as card details) are colle
                 support@unsealme.com
               </a>
               .
+            </p>
+          </section>
+
+          {/* 6. International Data Transfers */}
+          <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
+                <Globe className="size-4" />
+              </div>
+              <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
+                6. International Data Transfers
+              </h2>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              UnSeal is operated from Bangladesh. The service providers listed above (for example Paddle, UploadThing, Resend, Cloudflare and our hosting and database providers) may process data in countries other than your own, including countries that do not have the same data protection laws as your country.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              Where the law requires it, for example when personal data of people in the European Economic Area or the United Kingdom is transferred abroad, we rely on appropriate safeguards such as the European Commission&apos;s Standard Contractual Clauses or an adequacy decision, usually provided through our service providers. You can contact us at <a href="mailto:support@unsealme.com" className="font-mono text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400">support@unsealme.com</a> for more information about these safeguards.
+            </p>
+          </section>
+
+          {/* 7. Legal Bases for Processing (GDPR) */}
+          <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
+                <Scale className="size-4" />
+              </div>
+              <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
+                7. Legal Bases for Processing (GDPR)
+              </h2>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              If the GDPR or the UK GDPR applies to you, we process your personal data on these legal bases:
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Contract</strong> (performing our agreement with you): creating and running your account, storing, time-locking and delivering your letters, processing Unseal Points purchases and refunds, and answering support requests.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Legitimate interests</strong>: keeping the service secure, preventing spam, fraud and abuse (including IP address and audit logs, and bot protection on forms), and improving reliability. We balance these interests against your rights and freedoms.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Legal obligation</strong>: keeping payment and invoice records for accounting and tax purposes and responding to lawful requests.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Consent</strong>: optional items such as adding your date of birth for the birthday bonus or publishing a letter to the public archive. You can withdraw consent at any time (for example by deleting the date of birth, switching a letter back to private or deleting it) without affecting processing done before.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              In addition to the rights in section 5, you may ask us to restrict or object to processing, ask for a copy of your data in a portable format, and complain to your local data protection authority. Email <a href="mailto:support@unsealme.com" className="font-mono text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400">support@unsealme.com</a> and we will reply within a reasonable time.
+            </p>
+          </section>
+
+          {/* 8. Children's Privacy */}
+          <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
+                <ShieldCheck className="size-4" />
+              </div>
+              <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
+                8. Children&apos;s Privacy
+              </h2>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              UnSeal is intended for people aged 18 and over and is not directed at children. We do not knowingly collect personal data from anyone under 18. If you believe a child has given us personal data, contact us and we will delete it.
             </p>
           </section>
         </div>

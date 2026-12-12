@@ -102,7 +102,7 @@ const RefundPage = () => {
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
               Changed your mind? You can ask for a refund within{' '}
               <strong className="text-foreground font-medium">14 days</strong> of buying a points
-              package. You do not need to give a reason. We give back the money for the points you
+              package. We give back the money for the points you
               have <strong className="text-foreground font-medium">not used yet</strong>. If you
               have not used any, you get your full payment back.
             </p>
@@ -115,6 +115,20 @@ const RefundPage = () => {
               <li>Free bonus points, like the ones you get at signup.</li>
               <li>Points you have gifted to someone else.</li>
             </ul>
+
+            <p className="text-sm text-muted-foreground font-normal leading-relaxed">
+              Paddle, as our Merchant of Record, also has its own{' '}
+              <a
+                href="https://www.paddle.com/legal/refund-policy"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400 transition-colors"
+              >
+                Refund Policy
+              </a>
+              , which explains how refunds and withdrawal rights are handled for purchases made
+              through Paddle. Where it gives you more rights than this page, those rights apply.
+            </p>
 
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
               After a refund, the unused points of that package are taken off your balance. Letters

@@ -12,6 +12,8 @@ import {
   Mail,
   Calendar,
   ArrowLeft,
+  UserCheck,
+  Copyright,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -60,7 +62,7 @@ const TermsPage = () => {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Dec 9, 2026</span>
+              <span>Updated: Dec 12, 2026</span>
             </div>
           </div>
 
@@ -139,6 +141,15 @@ const TermsPage = () => {
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Gifting points.</strong> You can gift
+              purchased points to another UnSeal user from the Points page (minimum 100 points; your
+              email must be verified). Once sent, a gift cannot be taken back or exchanged for money.
+              Points you have gifted count as used points, and gifted points you receive have no cash
+              value and are not refundable. Gifting is not a way to transfer money, and we may
+              block or reverse gifts that look like fraud or abuse.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
               <strong className="text-foreground font-medium">Account deletion.</strong>{' '}
               If you delete
               your account, every letter you sealed, including letters not yet delivered, is
@@ -147,14 +158,58 @@ const TermsPage = () => {
             </p>
           </section>
 
-          {/* 2. Encryption */}
+          {/* 2. Eligibility & Your Account */}
+          <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
+                <UserCheck className="size-4" />
+              </div>
+              <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
+                2. Eligibility &amp; Your Account
+              </h2>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Age requirement.</strong> You must be at least <strong className="text-foreground font-medium">18 years old</strong>, or the age of legal majority where you live if that is higher, to create an account, buy Unseal Points or seal letters. UnSeal is not intended for children. If we learn that an account belongs to someone under that age, we may close it.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              You agree to give accurate account information, to keep your password and email access secure, and you are responsible for activity on your account. Please tell us right away at <a href="mailto:support@unsealme.com" className="font-mono text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400">support@unsealme.com</a> if you think someone else is using it.
+            </p>
+          </section>
+
+          {/* 3. Intellectual Property */}
+          <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
+                <Copyright className="size-4" />
+              </div>
+              <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
+                3. Intellectual Property
+              </h2>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Your content.</strong> You keep all rights to the letters, text, images, audio, video and files you upload (&ldquo;Your Content&rdquo;). You give UnSeal only the limited permission needed to store, encrypt, process and deliver Your Content to you and the recipient you choose and, for letters you mark public, to display them as described in section 7. You confirm that you own Your Content or have the right to use it, and that it does not infringe anyone else&apos;s rights.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              <strong className="text-foreground font-medium">Our content.</strong> The UnSeal name, logo, website design, software and text (other than Your Content) belong to UnSeal and its operator and are protected by intellectual property laws. You may not copy, resell, reverse engineer or misuse them without our written permission.
+            </p>
+
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
+              If you believe content on UnSeal infringes your rights, email <a href="mailto:support@unsealme.com" className="font-mono text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400">support@unsealme.com</a> with the details and we will review it and may remove it.
+            </p>
+          </section>
+
+          {/* 4. Encryption */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <Lock className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                2. Encryption &amp; User Responsibility
+                4. Encryption &amp; User Responsibility
               </h2>
             </div>
 
@@ -176,14 +231,14 @@ const TermsPage = () => {
             </p>
           </section>
 
-          {/* 3. Prohibited Content */}
+          {/* 5. Prohibited Content */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <ShieldAlert className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                3. Prohibited Content &amp; Acceptable Use
+                5. Prohibited Content &amp; Acceptable Use
               </h2>
             </div>
 
@@ -213,14 +268,14 @@ const TermsPage = () => {
             </p>
           </section>
 
-          {/* 4. Payments & Merchant of Record */}
+          {/* 6. Payments & Merchant of Record */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <CreditCard className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                4. Payments &amp; Merchant of Record (Paddle)
+                6. Payments &amp; Merchant of Record (Paddle)
               </h2>
             </div>
 
@@ -229,7 +284,16 @@ const TermsPage = () => {
               <strong className="text-foreground font-medium">Paddle</strong> (or the applicable
               Paddle entity), acting as our{' '}
               <strong className="text-foreground font-medium">Merchant of Record</strong>. Checkout,
-              applicable taxes (VAT/GST), and payment processing follow Paddle&apos;s checkout terms.
+              applicable taxes (VAT/GST), and payment processing follow{' '}
+              <a
+                href="https://www.paddle.com/legal/checkout-buyer-terms"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400 transition-colors"
+              >
+                Paddle&apos;s Buyer Terms
+              </a>
+              .
               Our order process is conducted by our online reseller Paddle.com, which is the
               Merchant of Record for all our orders and handles order-related customer service
               inquiries, invoices and returns. You can contact Paddle at{' '}
@@ -252,14 +316,14 @@ const TermsPage = () => {
             </p>
           </section>
 
-          {/* 5. Public Letters & Service Availability */}
+          {/* 7. Public Letters & Service Availability */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <Server className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                5. Public Letters &amp; Service Availability
+                7. Public Letters &amp; Service Availability
               </h2>
             </div>
 
@@ -280,14 +344,14 @@ const TermsPage = () => {
             </p>
           </section>
 
-          {/* 6. Limitation of Liability & Governing Law */}
+          {/* 8. Limitation of Liability & Governing Law */}
           <section className="rounded-2xl border border-border/80 bg-card/50 p-7 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#991b1b]/10 text-[#991b1b] dark:text-rose-400">
                 <Scale className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                6. Limitation of Liability &amp; Governing Law
+                8. Limitation of Liability &amp; Governing Law
               </h2>
             </div>
 

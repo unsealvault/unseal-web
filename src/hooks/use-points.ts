@@ -46,9 +46,11 @@ export const useMyPoints = (enabled = true) => {
   };
 };
 
-export const usePointPackages = () => {
+// skip = true when the packages were already loaded on the server (Pricing page)
+export const usePointPackages = ({ skip = false }: { skip?: boolean } = {}) => {
   const { data, loading, error } = useQuery<{ pointPackages: PointPackage[] }>(
     POINT_PACKAGES,
+    { skip },
   );
 
   return {

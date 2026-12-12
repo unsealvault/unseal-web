@@ -229,13 +229,9 @@ const PricingSection = () => {
           </div>
         </div>
 
-        <p className="mx-auto mt-6 max-w-xl text-center text-[12px] leading-relaxed text-muted-foreground">
+        <p className="mx-auto mt-6 max-w-xl text-center text-[13px] leading-relaxed text-muted-foreground">
           Prices are in USD. Applicable taxes are calculated and shown at
-          checkout. Within 14 days, unused purchased points can be refunded; see our{' '}
-          <a href="/refund" className="underline underline-offset-4">
-            Refund Policy
-          </a>
-          .
+          checkout. 
         </p>
       </div>
     </section>
