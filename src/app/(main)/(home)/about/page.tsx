@@ -77,7 +77,7 @@ export default function AboutPage() {
             <span>ABOUT UNSEAL</span>
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-foreground leading-[1.12]">
+          <h1 className="font-serif text-4xl sm:text-[45px] font-semibold tracking-tight text-foreground leading-[1.12]">
             Letters that wait for the right day.
           </h1>
 
