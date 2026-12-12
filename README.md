@@ -26,6 +26,8 @@ To learn more about Next.js, take a look at the following resources:
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+ 
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+
+https://www.emailtofuture.com/refund-policy এদের রিফান্ড পলিসি পড়ে দেখো, যেগুলো আমার রিফান্ড পলিসিতে নাই, সেগুলো এড করো, আর আমার রিফান্ড পলিসি সামান্য পরিবর্তন আনছি, সেটা হলো এই নিয়মে...   আংশিক রিফান্ড ব্যবস্থা রাখো, তবে আংশিক রিফান্ড হবে যেমন- ১০ ডলার = ১২৫০পয়েন্ট, ব্যবহার করা পয়েন্ট ৫০০, অব্যবহৃত পয়েন্ট ৭৫০, তাহলে ফেরত পয়েন্ট পেমেন্ট ব্যবহৃত পয়েন্ট ৫০০ + এক্সটা পয়েন্ট ২৫০ = ৭৫০,  মোট পয়েন্ট ১২৫০ - ৭৫০ = ৫০০ ফেরত, তুমি কি বলো? প্রথম ব্যাকএন্ড আপডেট করে দাও

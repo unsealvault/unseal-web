@@ -42,3 +42,20 @@ export const MY_PAYMENTS = gql`
     }
   }
 `;
+
+// Estimate of what a refund would return for one payment (calls Paddle, so it is fetched on demand)
+export const MY_REFUND_QUOTE = gql`
+  query MyRefundQuote($transactionId: String!) {
+    myRefundQuote(transactionId: $transactionId) {
+      transactionId
+      eligible
+      reason
+      usedPoints
+      unusedPoints
+      extraPoints
+      refundPoints
+      refundAmountCents
+      currency
+    }
+  }
+`;

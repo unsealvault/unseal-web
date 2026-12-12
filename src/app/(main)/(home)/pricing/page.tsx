@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Separator } from "@/components/ui/separator";
 import { CheckoutStatusNote } from "@/components/checkout-status-note";
+import { RefundConsent, useRefundConsent } from "@/components/refund-consent";
 import { usePointsCheckout } from "@/hooks/use-payment";
 import { usePointPackages } from "@/hooks/use-points";
 import { useUser } from "@/providers/user.provider";
@@ -132,6 +133,10 @@ const FAQS = [
         a: `Yes. Deleting is free and works at any time. Changing the recipient email (before the delivery date) costs ${LETTER_UPDATE_POINTS} points, unsealing a letter early costs ${LETTER_UNSEAL_NOW_POINTS} points, and switching a public letter back to private costs ${LETTER_MAKE_PRIVATE_POINTS} points (making it public is free).`,
     },
     {
+        q: "Can I get a refund?",
+        a: "Yes. Within 14 days of purchase you can get a refund for the purchased points you have not used. The refund is calculated on unused points only, extra points that come with a package are not refundable, and points already spent on letters are not returned. See the Refund Policy for an example.",
+    },
+    {
         q: "Is there a yearly fee?",
         a: "No. There is no yearly or subscription fee. You spend points when you seal a letter; the optional actions listed under \"After You Seal\" cost points only if you use them.",
     },
@@ -142,6 +147,7 @@ const PricingPage = () => {
     const router = useRouter();
     const { user, isLoading: isUserLoading } = useUser();
     const checkout = usePointsCheckout();
+    const consent = useRefundConsent();
     const { packages, isLoading: isPackagesLoading } = usePointPackages();
 
     // Buy a package: log in first if needed (then buy from /points)
@@ -151,6 +157,8 @@ const PricingPage = () => {
             router.push("/login?redirect=/points");
             return;
         }
+        // Buyer must accept the refund terms first
+        if (!consent.ensure()) return;
         void checkout.startCheckout(packageSlug);
     };
 
@@ -565,6 +573,7 @@ const PricingPage = () => {
                             </p>
                         </div>
 
+                        <RefundConsent consent={consent} className="mx-auto mt-4 max-w-xl md:max-w-2xl" />
                         <CheckoutStatusNote phase={checkout.phase} onRecheck={checkout.recheck} />
 
                         {isPackagesLoading ? (
@@ -677,7 +686,7 @@ const PricingPage = () => {
                         )}
                         <p className="text-center text-xs text-muted-foreground">
                             All points from a package, including the extra points, never expire and
-                            work for every letter type. Bonus points we give on occasions like signup have a validity period. Prices are in USD; applicable taxes (VAT/GST) are calculated and shown at checkout. Payments are processed by Paddle, our Merchant of Record; see our{" "}<Link href="/refund" className="underline underline-offset-4">Refund Policy</Link>.
+                            work for every letter type. Bonus points we give on occasions like signup have a validity period. Prices are in USD; applicable taxes (VAT/GST) are calculated and shown at checkout. Payments are processed by Paddle, our Merchant of Record.
                         </p>
                     </section>
 

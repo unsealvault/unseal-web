@@ -9,12 +9,13 @@ import { toast } from "@/lib/toast";
 import {
   CREATE_PAYMENT_CHECKOUT,
   MY_PAYMENTS,
+  MY_REFUND_QUOTE,
   PAYMENT_STATUS,
 } from "@/graphql/payment";
 import { MY_POINTS } from "@/graphql/points";
 import { getGraphQLErrorMessage } from "@/lib/graphql-error";
 import { loadPaddle, subscribePaddleEvents } from "@/lib/paddle";
-import type { PaymentHistoryItem } from "@/types";
+import type { PaymentHistoryItem, RefundQuote } from "@/types";
 
 // idle       = nothing running
 // opening    = creating/opening checkout
@@ -251,5 +252,29 @@ export const useMyPayments = () => {
     isLoading: loading && !data,
     error: error?.message || null,
     refetch,
+  };
+};
+
+interface RefundQuoteData {
+  myRefundQuote: RefundQuote;
+}
+
+// Refund estimate for one payment; runs only when `enabled` is true (the server asks Paddle)
+export const useRefundQuote = (
+  transactionId: string | null | undefined,
+  enabled: boolean,
+) => {
+  const { data, loading, error } = useQuery<RefundQuoteData>(MY_REFUND_QUOTE, {
+    variables: { transactionId: transactionId ?? "" },
+    skip: !enabled || !transactionId,
+    fetchPolicy: "network-only",
+  });
+
+  return {
+    quote: data?.myRefundQuote ?? null,
+    isLoading: loading,
+    error: error
+      ? getGraphQLErrorMessage(error, "Could not load the refund estimate.")
+      : null,
   };
 };

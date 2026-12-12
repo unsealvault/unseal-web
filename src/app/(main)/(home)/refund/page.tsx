@@ -14,12 +14,12 @@ import {
 export const metadata: Metadata = {
   title: 'Refund Policy — UnSeal',
   description:
-    'UnSeal refund policy: request a refund of any points package within 14 days of purchase, plus how billing errors and duplicate payments are handled.',
+    'UnSeal refund policy: ask for a refund within 14 days of buying points and get your money back for the points you have not used.',
   alternates: { canonical: '/refund' },
   openGraph: {
     title: 'Refund Policy — UnSeal',
     description:
-      'UnSeal refund policy: request a refund of any points package within 14 days of purchase, plus how billing errors and duplicate payments are handled.',
+      'UnSeal refund policy: ask for a refund within 14 days of buying points and get your money back for the points you have not used.',
     url: '/refund',
     type: 'website',
   },
@@ -57,7 +57,7 @@ const RefundPage = () => {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <Calendar className="w-3 h-3 text-[#991b1b] dark:text-rose-400" />
-              <span>Updated: Dec 9, 2026</span>
+              <span>Updated: Dec 12, 2026</span>
             </div>
           </div>
 
@@ -91,27 +91,35 @@ const RefundPage = () => {
                 <CheckCircle2 className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                1. 14-Day Refund Policy
+                1. Refund Within 14 Days
               </h2>
             </div>
 
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
-              UnSeal sells Unseal Points, which are spent to seal letters (100 points = $1).
-              Packages are a one-time payment: Basic $5 (500 + 75 extra points), Plus $10
-              (1,000 + 250), Pro $20 (2,000 + 700) and Corporate / Institute $50 (5,000 + 2,500). There are no
-              recurring subscription or annual charges, and purchased points do not expire.
+              Unseal Points are a one-time purchase. There are no subscriptions or yearly charges.
             </p>
 
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
-              You can request a refund of any points package within{' '}
-              <strong className="text-foreground font-medium">14 calendar days</strong> of purchase,
-              for any reason. Your statutory rights under the consumer protection laws of your
-              region are not affected.
+              Changed your mind? You can ask for a refund within{' '}
+              <strong className="text-foreground font-medium">14 days</strong> of buying a points
+              package. You do not need to give a reason. We give back the money for the points you
+              have <strong className="text-foreground font-medium">not used yet</strong>. If you
+              have not used any, you get your full payment back.
             </p>
 
+            <p className="text-sm text-muted-foreground font-normal leading-relaxed">What we cannot refund:</p>
+
+            <ul className="list-disc pl-5 space-y-1.5 text-sm text-muted-foreground font-normal leading-relaxed">
+              <li>Points you have already used (deleting a letter does not bring them back).</li>
+              <li>The extra points that come free with a package.</li>
+              <li>Free bonus points, like the ones you get at signup.</li>
+              <li>Points you have gifted to someone else.</li>
+            </ul>
+
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
-              Free bonus points that we give (for example at signup) were not paid for, have no cash
-              value and are not part of any refund.
+              After a refund, the unused points of that package are taken off your balance. Letters
+              you already sealed stay sealed. Your rights under the consumer laws of your country
+              are not affected.
             </p>
           </section>
 
@@ -121,14 +129,13 @@ const RefundPage = () => {
                 <HeartHandshake className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                2. Billing Errors and Duplicate Payments
+                2. Charged by Mistake?
               </h2>
             </div>
 
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
-              If you were charged incorrectly, including a duplicate payment or an amount that does
-              not match the package you selected, contact us or Paddle as soon as you can and we will
-              correct it or refund the payment.
+              If you were charged by mistake, for example a double payment or the wrong amount,
+              please tell us or Paddle as soon as you can. We will fix it or refund you.
             </p>
           </section>
 
@@ -138,14 +145,14 @@ const RefundPage = () => {
                 <CreditCard className="size-4" />
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-normal tracking-tight text-foreground">
-                3. Merchant of Record &amp; How to Request a Refund
+                3. How to Ask for a Refund
               </h2>
             </div>
 
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
-              All payments on UnSeal are processed by{' '}
-              <strong className="text-foreground font-medium">Paddle</strong>, our
-              Merchant of Record. To request a refund, visit{' '}
+              Payments are handled by{' '}
+              <strong className="text-foreground font-medium">Paddle</strong>, our payment partner.
+              To ask for a refund, go to{' '}
               <a
                 href="https://paddle.net"
                 target="_blank"
@@ -154,7 +161,7 @@ const RefundPage = () => {
               >
                 paddle.net
               </a>{' '}
-              and enter the email address used at checkout, or email us at{' '}
+              and enter the email you used at checkout, or email us at{' '}
               <a
                 href="mailto:support@unsealme.com"
                 className="font-mono text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400 transition-colors"
@@ -162,14 +169,13 @@ const RefundPage = () => {
                 support@unsealme.com
               </a>{' '}
               with your <strong className="text-foreground font-medium">Paddle Order ID</strong> and
-              the email address used at checkout.
+              that email.
             </p>
 
             <p className="text-sm text-muted-foreground font-normal leading-relaxed">
-              Refunds are issued to your original payment method, usually within 5–10 business days
-              depending on your bank or card provider. When a refund or chargeback is processed, the
-              points from that purchase are removed from your balance. Letters already sealed with
-              those points stay sealed, and your balance may go negative until you top up again.
+              Your money goes back to the same card or payment method, usually within 5–10 business
+              days. If you dispute a payment with your bank instead, the points from that purchase
+              are taken off your balance, and it can go below zero until you top up again.
             </p>
           </section>
         </div>

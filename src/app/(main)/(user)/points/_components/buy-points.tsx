@@ -4,12 +4,14 @@ import { Check, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { CheckoutStatusNote } from '@/components/checkout-status-note';
+import { RefundConsent, useRefundConsent } from '@/components/refund-consent';
 import { usePointsCheckout } from '@/hooks/use-payment';
 import { usePointPackages } from '@/hooks/use-points';
 
 export function BuyPoints() {
   const { packages, isLoading, error } = usePointPackages();
   const checkout = usePointsCheckout();
+  const consent = useRefundConsent();
 
   return (
     <section className="space-y-4">
@@ -21,6 +23,7 @@ export function BuyPoints() {
         </p>
       </div>
 
+      <RefundConsent consent={consent} />
       <CheckoutStatusNote phase={checkout.phase} onRecheck={checkout.recheck} />
 
       {isLoading && (
@@ -79,7 +82,10 @@ export function BuyPoints() {
 
               <Button
                 type="button"
-                onClick={() => checkout.startCheckout(pkg.id)}
+                onClick={() => {
+                  // Buyer must accept the refund terms first
+                  if (consent.ensure()) void checkout.startCheckout(pkg.id);
+                }}
                 disabled={checkout.isBusy}
                 className={`w-full cursor-pointer ${
                   popular

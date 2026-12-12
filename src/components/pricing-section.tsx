@@ -11,6 +11,7 @@ import { scrollToForm } from '@/lib/scroll-to-form';
 import { usePointPackages } from '@/hooks/use-points';
 import { usePointsCheckout } from '@/hooks/use-payment';
 import { CheckoutStatusNote } from '@/components/checkout-status-note';
+import { RefundConsent, useRefundConsent } from '@/components/refund-consent';
 import { useUser } from '@/providers/user.provider';
 
 const bonusFeatures = [
@@ -34,6 +35,7 @@ const PricingSection = () => {
   const router = useRouter();
   const { user } = useUser();
   const checkout = usePointsCheckout();
+  const consent = useRefundConsent();
 
   // Buy a package: log in first if needed (same as the pricing page)
   const handleBuy = (packageId: string) => {
@@ -42,6 +44,8 @@ const PricingSection = () => {
       router.push('/login?redirect=/points');
       return;
     }
+    // Buyer must accept the refund terms first
+    if (!consent.ensure()) return;
     void checkout.startCheckout(packageId);
   };
 
@@ -194,6 +198,7 @@ const PricingSection = () => {
                 </p>
               )}
 
+              <RefundConsent consent={consent} className="mx-auto mt-4 max-w-xl" />
               <CheckoutStatusNote phase={checkout.phase} onRecheck={checkout.recheck} />
 
               <div className="my-3 h-px bg-border/60" />
@@ -226,7 +231,7 @@ const PricingSection = () => {
 
         <p className="mx-auto mt-6 max-w-xl text-center text-[12px] leading-relaxed text-muted-foreground">
           Prices are in USD. Applicable taxes are calculated and shown at
-          checkout. See our{' '}
+          checkout. Within 14 days, unused purchased points can be refunded; see our{' '}
           <a href="/refund" className="underline underline-offset-4">
             Refund Policy
           </a>

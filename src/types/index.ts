@@ -89,7 +89,7 @@ export interface PaymentHistoryItem {
   transactionId?: string | null;
   invoiceNumber?: string | null;
   paymentMethod?: string | null;
-  // completed | refunded | chargeback
+  // completed | partially_refunded | refunded | chargeback
   status: string;
   packageName?: string | null;
   points: number;
@@ -101,12 +101,49 @@ export interface PaymentHistoryItem {
   refundedAt?: string | null;
 }
 
+// Refund estimate for one payment (matches the server's RefundQuote)
+export interface RefundQuote {
+  transactionId: string;
+  eligible: boolean;
+  reason?: string | null;
+  usedPoints: number;
+  unusedPoints: number;
+  extraPoints: number;
+  refundPoints: number;
+  refundAmountCents: number;
+  currency: string;
+}
+
 // ---------- Unseal Points ----------
 export interface MyPoints {
   purchased: number;
   bonus: number;
   total: number;
   bonusExpiresAt?: string | null;
+}
+
+export interface GiftablePoints {
+  purchased: number;
+  locked: number;
+  giftable: number;
+  minimum: number;
+  minPurchaseAgeDays: number;
+  nextUnlockAt?: string | null;
+}
+
+export interface PointGiftItem {
+  _id: string;
+  direction: 'sent' | 'received';
+  points: number;
+  otherParty: string;
+  message?: string | null;
+  createdAt: string;
+}
+
+export interface SendPointGiftInput {
+  recipientEmail: string;
+  points: number;
+  message?: string;
 }
 
 export interface PointPackage {

@@ -6,6 +6,7 @@ import { BonusOffers } from './_components/bonus-offers';
 import { BuyPoints } from './_components/buy-points';
 import { ReferralCard } from './_components/referral-card';
 import { BirthdayCard } from './_components/birthday-card';
+import { GiftPointsCard } from './_components/gift-points-card';
 
 export const metadata: Metadata = {
   title: 'My Points & Offers | UnSeal',
@@ -31,6 +32,7 @@ export default function PointsPage() {
       <BalanceCards />
       <BonusOffers />
       <BuyPoints />
+      <GiftPointsCard />
       <ReferralCard />
       <BirthdayCard />
     </div>

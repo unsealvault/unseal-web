@@ -12,6 +12,47 @@ export const MY_POINTS = gql`
   }
 `;
 
+export const MY_GIFTABLE_POINTS = gql`
+  query MyGiftablePoints {
+    myGiftablePoints {
+      purchased
+      locked
+      giftable
+      minimum
+      minPurchaseAgeDays
+      nextUnlockAt
+    }
+  }
+`;
+
+export const MY_POINT_GIFTS = gql`
+  query MyPointGifts($limit: Int) {
+    myPointGifts(limit: $limit) {
+      _id
+      direction
+      points
+      otherParty
+      message
+      createdAt
+    }
+  }
+`;
+
+export const SEND_POINT_GIFT = gql`
+  mutation SendPointGift($input: SendPointGiftInput!) {
+    sendPointGift(input: $input) {
+      points
+      recipientEmail
+      balance {
+        purchased
+        bonus
+        total
+        bonusExpiresAt
+      }
+    }
+  }
+`;
+
 // Public — the server is the only source of prices
 export const POINT_PACKAGES = gql`
   query PointPackages {

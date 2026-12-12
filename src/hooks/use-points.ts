@@ -8,6 +8,9 @@ import {
   ADMIN_UPDATE_BONUS_CAMPAIGN,
   CLAIM_BONUS_CAMPAIGN,
   MY_BIRTH_DATE,
+  MY_GIFTABLE_POINTS,
+  MY_POINT_GIFTS,
+  SEND_POINT_GIFT,
   MY_BONUS_CAMPAIGNS,
   MY_POINTS,
   MY_REFERRAL,
@@ -17,7 +20,10 @@ import {
 import type {
   BonusCampaign,
   CreateBonusCampaignInput,
+  GiftablePoints,
   MyPoints,
+  PointGiftItem,
+  SendPointGiftInput,
   PointPackage,
   ReferralInfo,
   UpdateBonusCampaignInput,
@@ -122,6 +128,54 @@ export const useSetBirthDate = () => {
   };
 
   return { setBirthDate, isLoading: loading };
+};
+
+// ---------- Gifting ----------
+
+export const useMyGiftable = () => {
+  const { data, loading, error } = useQuery<{ myGiftablePoints: GiftablePoints }>(
+    MY_GIFTABLE_POINTS,
+    { fetchPolicy: "cache-and-network" },
+  );
+
+  return {
+    giftable: data?.myGiftablePoints ?? null,
+    isLoading: loading && !data,
+    error: error?.message || null,
+  };
+};
+
+export const useMyPointGifts = (limit = 20) => {
+  const { data, loading } = useQuery<{ myPointGifts: PointGiftItem[] }>(
+    MY_POINT_GIFTS,
+    { variables: { limit }, fetchPolicy: "cache-and-network" },
+  );
+
+  return { gifts: data?.myPointGifts ?? [], isLoading: loading && !data };
+};
+
+export const useSendPointGift = () => {
+  const [mutate, { loading }] = useMutation<
+    {
+      sendPointGift: {
+        points: number;
+        recipientEmail: string;
+        balance: MyPoints;
+      };
+    },
+    { input: SendPointGiftInput }
+  >(SEND_POINT_GIFT, {
+    // Refresh balance, giftable amount and history
+    refetchQueries: [MY_POINTS, MY_GIFTABLE_POINTS, MY_POINT_GIFTS],
+    awaitRefetchQueries: true,
+  });
+
+  const sendGift = async (input: SendPointGiftInput) => {
+    const res = await mutate({ variables: { input } });
+    return res.data?.sendPointGift ?? null;
+  };
+
+  return { sendGift, isLoading: loading };
 };
 
 // ---------- Admin ----------

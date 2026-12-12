@@ -125,9 +125,17 @@ const TermsPage = () => {
               validity period shown when they are granted, have no cash value and are not
               refundable; they are spent first. Points already spent on a letter are not returned to your balance. Changing
               a letter&apos;s recipient email and unsealing a letter early cost points (see Pricing);
-              deleting a letter is free. If a payment is refunded or charged back, the points from
-              that payment are removed from your balance, which can leave it negative until you top
-              up again.
+              deleting a letter is free. Within 14 days of purchase, the unused part of a purchased package can be refunded as
+              described in our{' '}
+              <Link
+                href="/refund"
+                className="text-foreground underline underline-offset-4 hover:text-[#991b1b] dark:hover:text-rose-400 transition-colors"
+              >
+                Refund Policy
+              </Link>
+              ; extra points are not refundable. If a payment is charged back, the points from that
+              payment are removed from your balance, which can leave it negative until you top up
+              again.
             </p>
 
             <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">

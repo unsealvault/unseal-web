@@ -14,15 +14,16 @@ import {
     X,
     Loader2,
 } from "lucide-react";
-import { useMyPayments } from "@/hooks/use-payment";
+import { useMyPayments, useRefundQuote } from "@/hooks/use-payment";
 import type { PaymentHistoryItem } from "@/types";
  
-type PaymentStatus = "Paid" | "Refunded" | "Disputed";
+type PaymentStatus = "Paid" | "Partially refunded" | "Refunded" | "Disputed";
 
-const STATUS_FILTERS = ["All", "Paid", "Refunded", "Disputed"] as const;
+const STATUS_FILTERS = ["All", "Paid", "Partially refunded", "Refunded", "Disputed"] as const;
 
 function toUiStatus(status: string): PaymentStatus {
     if (status === "refunded") return "Refunded";
+    if (status === "partially_refunded") return "Partially refunded";
     if (status === "chargeback") return "Disputed";
     return "Paid";
 }
@@ -77,6 +78,14 @@ function StatusBadge({ status }: { status: PaymentStatus }) {
             </span>
         );
     }
+    if (status === "Partially refunded") {
+        return (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-400 border border-sky-500/25">
+                <RotateCcw className="w-3.5 h-3.5" />
+                Partially refunded
+            </span>
+        );
+    }
     if (status === "Disputed") {
         return (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/25">
@@ -90,6 +99,80 @@ function StatusBadge({ status }: { status: PaymentStatus }) {
             <RotateCcw className="w-3.5 h-3.5" />
             Refunded
         </span>
+    );
+}
+
+// Refund estimate for one payment (loaded on demand because the server asks Paddle)
+function RefundEstimate({ payment }: { payment: PaymentHistoryItem }) {
+    const [enabled, setEnabled] = useState(false);
+    const { quote, isLoading, error } = useRefundQuote(payment.transactionId, enabled);
+
+    const mailto = `mailto:support@unsealme.com?subject=${encodeURIComponent(
+        `Refund request ${payment.transactionId ?? ""}`
+    )}&body=${encodeURIComponent(
+        `Please refund my unused points.\nTransaction ID: ${payment.transactionId ?? ""}\nEmail used at checkout: `
+    )}`;
+
+    return (
+        <div className="no-print rounded-xl border border-border/70 bg-muted/30 p-4 text-xs space-y-2.5">
+            <div className="font-medium text-foreground text-sm">Refund</div>
+
+            {!enabled && (
+                <>
+                    <p className="text-muted-foreground leading-relaxed">
+                        Within 14 days of purchase, unused purchased points can be refunded.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => setEnabled(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+                    >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Check refund estimate
+                    </button>
+                </>
+            )}
+
+            {enabled && isLoading && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Calculating…
+                </div>
+            )}
+
+            {enabled && error && (
+                <p role="alert" className="text-rose-500">
+                    {error}
+                </p>
+            )}
+
+            {quote && quote.eligible && (
+                <div className="space-y-2">
+                    <p className="text-muted-foreground leading-relaxed">
+                        You would get back about{" "}
+                        <strong className="text-foreground font-semibold">
+                            {formatMoney(quote.refundAmountCents, quote.currency)}
+                        </strong>{" "}
+                        for {quote.refundPoints.toLocaleString()} refundable points. Used:{" "}
+                        {quote.usedPoints.toLocaleString()}, extra points (not refundable):{" "}
+                        {quote.extraPoints.toLocaleString()}. Unused points of this package will be
+                        removed from your balance.
+                    </p>
+                    <a
+                        href={mailto}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors"
+                    >
+                        Request this refund
+                    </a>
+                </div>
+            )}
+
+            {quote && !quote.eligible && (
+                <p className="text-muted-foreground leading-relaxed">
+                    {quote.reason ?? "This payment cannot be refunded."}
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -129,7 +212,7 @@ export default function PaymentHistoryPage() {
         });
     }, [payments, searchQuery, statusFilter]);
 
-    // Total Paid / Points: completed payments only (excludes refund/chargeback)
+    // Total Paid / Points: completed payments only (excludes refunded, partially refunded and disputed)
     const { totalSpent, paidCount, pointsBought } = useMemo(() => {
         const paid = payments.filter((p) => p.status === "completed");
         const cents = paid.reduce((acc, p) => acc + (p.amountCents ?? 0), 0);
@@ -434,7 +517,11 @@ export default function PaymentHistoryPage() {
                             {selectedInvoice.refundedAt && (
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">
-                                        {selectedInvoice.status === "chargeback" ? "Disputed on" : "Refunded on"}
+                                        {selectedInvoice.status === "chargeback"
+                                            ? "Disputed on"
+                                            : selectedInvoice.status === "partially_refunded"
+                                                ? "Partially refunded on"
+                                                : "Refunded on"}
                                     </span>
                                     <span>{formatDate(selectedInvoice.refundedAt)}</span>
                                 </div>
@@ -471,6 +558,10 @@ export default function PaymentHistoryPage() {
                                 </span>
                             </div>
                         </div>
+
+                        {selectedInvoice.status === "completed" && selectedInvoice.transactionId && (
+                            <RefundEstimate key={selectedInvoice._id} payment={selectedInvoice} />
+                        )}
 
                         <div className="no-print flex items-center justify-end gap-2.5 pt-2">
                             <Link
