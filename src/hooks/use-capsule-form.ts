@@ -312,6 +312,7 @@ export function useCapsuleForm() {
 
     // points
     isLoggedIn: !!user,
+    isAuthLoading: isUserLoading,
     isBalanceLoading,
     balance,
     cost,

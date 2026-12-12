@@ -30,6 +30,7 @@ export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
     isSealing,
     isFormValid,
     isLoggedIn,
+    isAuthLoading,
     balance,
     spend,
     insufficientPoints,
@@ -61,6 +62,7 @@ export function CapsuleFormBody({ form }: CapsuleFormBodyProps) {
           content={content}
           setContent={setContent}
           audience={audience}
+          locked={!isLoggedIn && !isAuthLoading}
         />
 
         <DeliverySettings

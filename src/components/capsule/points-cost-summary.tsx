@@ -36,20 +36,7 @@ export function PointsCostSummary({
     );
   }
 
-  if (!isLoggedIn) {
-    return (
-      <div id="letter-points" className={WRAPPER} role="status">
-        <Link href="/login" className={LINK}>
-          Log in
-        </Link>{' '}
-        or{' '}
-        <Link href="/register" className={LINK}>
-          create an account
-        </Link>{' '}
-        to seal a letter.
-      </div>
-    );
-  }
+
 
   if (balance && spend && !spend.enough) {
     return (
